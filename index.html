@@ -148,6 +148,18 @@ label>input,label>select,label>textarea{color:var(--ink)}
 
 /* 속성 목록 (노션 페이지 속성) */
 .props{display:grid;gap:2px}
+.props.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:28px}
+.tis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ti{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.ti .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ti .h b{white-space:nowrap}
+.ti .gain{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ti .st{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.ti .ins{display:flex;gap:8px;flex-wrap:wrap}
+.ti .ins label{flex:1 1 120px;font-size:13px;color:var(--mute);display:grid;gap:2px;margin:0}
+.ti .ins input{width:100%;max-width:none}
+.ti.off{opacity:.7}
+#tHist input{width:8.5em}
 .prop{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px;align-items:center;min-height:44px}
 .prop>span{color:var(--mute);font-size:15px}
 .prop input,.prop select{max-width:16em}
@@ -461,10 +473,15 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div id="tCardBar"></div>
     <div class="scroll" style="margin-top:12px"><table class="stack" id="tCardTable"></table></div>
 
-    <h2>🎁 세액공제 항목</h2>
-    <div class="scroll"><table class="stack" id="tCredit"></table></div>
+    <h2>🎯 공제 항목 <span class="r small mute" id="tItemSum"></span></h2>
+    <div class="tis" id="tItems"></div>
+    <details class="tg" id="tOff" style="margin-top:10px"><summary>💤 지금은 해당 없는 항목 <span class="mute small" id="tOffN"></span></summary><div class="in tis" id="tItemsOff"></div></details>
 
-    <details class="tg" style="margin-top:24px"><summary>🔎 내용(메모)으로 찾은 내역</summary><div class="in scroll" id="tHits"></div></details>
+    <h2>📜 지난 연말정산</h2>
+    <div class="scroll"><table class="stack" id="tHist"></table></div>
+
+    <details class="tg" id="taxbase" style="margin-top:24px"><summary>⚙️ 기본 정보</summary><div class="in"><div class="props two" id="taxBaseBox"></div></div></details>
+    <details class="tg"><summary>🔎 내용(메모)으로 찾은 내역</summary><div class="in scroll" id="tHits"></div></details>
     <details class="tg"><summary>📐 계산 과정 보기</summary><div class="in scroll" id="tSteps"></div></details>
     <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이라, 세법이 바뀌면 코드의 <code>TAX</code> 값을 고쳐 주세요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
   </div>
@@ -497,10 +514,6 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h2 id="goalHead">🐷 저축 목표</h2>
     <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
-
-    <h2 id="taxbase">🧾 연말정산 기본 정보</h2>
-    <p class="small mute" style="margin-top:-4px">연말정산 계산에 쓰는 값.</p>
-    <div class="box"><div class="props" id="taxBaseBox"></div></div>
 
     <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
     <h3 style="margin-top:6px">☁️ 구글 드라이브 동기화</h3>
@@ -683,7 +696,7 @@ function emptyData() {
     fx: { USD: 1400 },
     snapshots: [],        // { month, assets, cost, liabilities, net }
     pension: { age: 35, retireAge: 60, startAge: 65, years: 25, ret: 5, infl: 2.5, need: 2500000, nps: 0, sim: { years: 20, rates: [3, 5, 7], monthly: null, start: null, goal: 100000000, view: 'nominal' } }, // 연금 계좌는 accts(연금저축·IRP·DC)에서 가져와요
-    tax: { salary: 0, dependents: 0, children: 0, homeless: true, paid: null, wRate: 100, social: null, basis: 'proj', ov: {} }
+    tax: { salary: 0, dependents: 0, children: 0, homeless: true, paid: null, wRate: 100, social: null, basis: 'proj', ov: {}, hist: {} }
   };
 }
 function normalize(d) {
@@ -734,7 +747,7 @@ function normalize(d) {
   o.pension.sim = { ...e.pension.sim, ...obj(d.pension?.sim) };
   o.pension.sim.rates = [0, 1, 2].map(i => Array.isArray(o.pension.sim.rates) && o.pension.sim.rates[i] != null ? num(o.pension.sim.rates[i]) : e.pension.sim.rates[i]);
   delete o.pension.accounts;
-  o.tax = { ...e.tax, ...(d.tax || {}), ov: obj(d.tax?.ov) };
+  o.tax = { ...e.tax, ...(d.tax || {}), ov: obj(d.tax?.ov), hist: obj(d.tax?.hist) };
   if (!num(o.tax.paid)) o.tax.paid = null; // 0 = 안 넣음 → 자동 추정
   if (v < 5) { // v4 이하: 분류 이름의 ‘/’를 ‘·’로 (편의점/카페 → 편의점·카페)
     const fx = x => String(x).replace(/\//g, '·');
@@ -842,7 +855,7 @@ function sampleData() {
   }
   upsertSnapshot(d);
   d.pension = { age: 30, retireAge: 60, startAge: 65, years: 25, ret: 5, infl: 2.5, need: 2500000, nps: 950000, sim: { years: 20, rates: [3, 5, 7], monthly: null, start: null, goal: 200000000, view: 'nominal' } };
-  d.tax = { salary: 52000000, dependents: 0, children: 0, homeless: true, paid: null, wRate: 100, social: null, basis: 'proj', ov: {} };
+  d.tax = { salary: 52000000, dependents: 0, children: 0, homeless: true, paid: null, wRate: 100, social: null, basis: 'proj', ov: {}, hist: {} };
   return d;
 }
 
@@ -1546,7 +1559,7 @@ function ledgerYear() {
     }
     if (GLASSES_RE.test(m)) { r.glasses += t.amount; hit('👓 안경·렌즈'); }
     else if (has('medical', c)) r.medical += t.amount;
-    if (donate) { r[home ? 'hometown' : 'donation'] += t.amount; hit(home ? '🏡 고향사랑기부' : '🎁 기부금'); }
+    if (donate) { r[home ? 'hometown' : 'donation'] += t.amount; hit(home ? '💝 고향사랑기부' : '🎁 기부금'); }
     if (insure) { r.insurance += t.amount; if (!has('insurance', c)) hit('🛡️ 보험료'); }
     if (rent) { r.rent += t.amount; hit('🏠 월세'); }
   }
@@ -1593,18 +1606,21 @@ function taxCalc(extra = {}) {
   const special = medical + donation + insurance + education + rent, useStd = special < TAX.standard;
   const credits = workCredit(calc, g) + childCredit(num(T.children)) + pension + (useStd ? TAX.standard : special);
   const finalTax = Math.max(0, calc - credits), total = Math.round(finalTax * 1.1);
-  return { housingDed, housingSavDed, g, v, used, ded, cardTotal, dedRaw, baseLim, cardDed, social, earned, personal, base, calc, medical, donation, insurance, education, rent, pension, penRate, penRoom: Math.max(0, P.total - penBase), special, useStd, credits, finalTax, total, lowSal, floor: g * C.floor, marg: marginal(base), workC: workCredit(calc, g), childC: childCredit(num(T.children)), medBase };
+  const hometownC = h1 * 100 / 110 + h2 * Dn.home2Rate + h3 * Dn.rate;
+  return { hometownC, housingDed, housingSavDed, g, v, used, ded, cardTotal, dedRaw, baseLim, cardDed, social, earned, personal, base, calc, medical, donation, insurance, education, rent, pension, penRate, penRoom: Math.max(0, P.total - penBase), special, useStd, credits, finalTax, total, lowSal, floor: g * C.floor, marg: marginal(base), workC: workCredit(calc, g), childC: childCredit(num(T.children)), medBase };
 }
 function renderTax() {
   const T = D.tax, g = num(T.salary);
   $$('[data-basis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.basis === T.basis));
   if (!g) {
-    $('#tCards').innerHTML = ''; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>먼저 <a href="#data">데이터·설정</a>의 ‘연말정산 기본 정보’에 총급여를 넣어 주세요.</b> 연봉에서 비과세 식대 등을 뺀 금액이에요. 나머지는 가계부에서 자동으로 채워요.</div></div>';
-    $('#tCardBar').innerHTML = ''; $('#tCardTable').innerHTML = ''; $('#tHits').innerHTML = ''; $('#tCredit').innerHTML = ''; $('#tSteps').innerHTML = ''; return;
+    $('#tCards').innerHTML = ''; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>아래 ‘⚙️ 기본 정보’에 총급여를 넣어 주세요.</b> 나머지는 가계부에서 채워요.</div></div>';
+    $('#tCardBar').innerHTML = ''; $('#tCardTable').innerHTML = ''; $('#tHits').innerHTML = ''; $('#tItems').innerHTML = ''; $('#tItemsOff').innerHTML = ''; $('#tSteps').innerHTML = ''; $('#tItemSum').textContent = '';
+    $('#taxBaseBox').innerHTML = taxBaseHtml(); $('#taxbase').open = true; renderTaxHist(null); return;
   }
   const t = taxCalc(), { L, proj } = taxInputs(), paid = paidOf(), autoPaid = T.paid == null || T.paid === '', refund = paid ? Math.round(paid * 1.1) - t.total : null;
-  $('#tCards').innerHTML = [['💳 카드 소득공제', won(t.cardDed), `절세 효과 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용'],
-    ['🧮 예상 결정세액', won(t.total), `지방소득세 포함 · 한계세율 ${Math.round(t.marg * 110)}%`], refund == null ? ['💰 예상 환급', '—', '원천징수 세액을 넣으면 계산돼요'] : [refund >= 0 ? '💰 예상 환급' : '😢 예상 추가 납부', `<span class="${refund >= 0 ? 'up' : 'down'}">${won(Math.abs(refund))}</span>`, `지방소득세 포함 · 뗀 세금 ${wonK(Math.round(paid * 1.1))}${autoPaid ? ' (자동 추정)' : ''}`]]
+  const last = histRefund(D.tax.hist[TAX.year - 1]);
+  $('#tCards').innerHTML = [refund == null ? ['💰 예상 환급', '—', '원천징수 세액을 넣으면 계산돼요'] : [refund >= 0 ? '💰 예상 환급' : '😢 예상 추가 납부', `<span class="${refund >= 0 ? 'up' : 'down'}">${won(Math.abs(refund))}</span>`, last == null ? `뗀 세금 ${wonK(Math.round(paid * 1.1))}${autoPaid ? ' (추정)' : ''}` : `작년 ${last >= 0 ? '환급' : '납부'} ${wonK(Math.abs(last))} · ${refund - last >= 0 ? '▲' : '▼'} ${wonK(Math.abs(refund - last))}`],
+    ['🧮 예상 결정세액', won(t.total), `실효세율 ${(t.total / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 카드 진행 막대
@@ -1623,14 +1639,7 @@ function renderTax() {
         <td class="n">${Math.round(TAX.card.rate[k] * 100)}%</td><td class="n mute">${won(t.used[k] || 0)}</td><td class="n">${won(t.ded[k] || 0)}</td></tr>`;
     }).join('') + `<tr><td><b>합계</b> <span class="small mute">한도 ${won(t.baseLim)}</span></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b></td></tr></tbody>`;
 
-  const crow = (k, label, credit, note = '', auto = true) => `<tr><td>${label}${note ? `<br><span class="small mute">${note}</span>` : ''}</td><td class="n"><input type="number" step="10000" value="${ov[k] ?? ''}" placeholder="${auto ? t.v[k] ?? 0 : 0}" data-ov="${k}" aria-label="${label}"></td><td class="n">${credit == null ? '<span class="mute small">↓ 아래와 합산</span>' : typeof credit === 'string' ? credit : won(credit)}</td></tr>`;
-  $('#tCredit').innerHTML = `<thead><tr><th>항목</th><th class="n">올해 금액</th><th class="n">세액공제</th></tr></thead><tbody>` +
-    crow('medical', '💊 의료비', null, `총급여 3%(${wonK(g * .03)}) 넘는 부분의 15%`) + crow('glasses', '👓 안경·렌즈', t.medical, `1인 50만 원까지 의료비에 합산 · 의료비 합계 ${won(t.medBase)}`) +
-    crow('donation', '🎁 기부금', null, '15% (1천만 원 초과분 30%)') + crow('hometown', '🏡 고향사랑기부', t.donation, '10만 원까지 전액, 10~20만 원 40% · 기부금 합산 공제액') +
-    crow('pensionSav', '🧓 연금저축', null, '연 600만 원까지') + crow('irp', '🧓 IRP', t.pension, `연금저축과 합쳐 900만 원까지 ${Math.round(t.penRate * 100)}%`) +
-    crow('insurance', '🛡️ 보장성 보험료', t.insurance, '100만 원까지 12%') + crow('education', '📚 교육비', t.education, '15%') + crow('rent', '🏠 월세', t.rent, '총급여 8천만 원 이하 무주택 세대주, 1천만 원까지 · 내용에 ‘월세’가 있는 내역') +
-    `<tr><td colspan="3" class="small mute" style="padding-top:14px"><b>🏠 주택자금 소득공제</b> (세액공제가 아니라 과세표준에서 빼요 · 무주택 세대주)</td></tr>` +
-    crow('jeonse', '🏦 전세대출 원리금·이자', null, '상환액의 40% · 가계부 ‘전세대출 이자’') + crow('housingSav', '🏡 주택청약', won(t.housingDed) + ' <span class="small mute">소득공제</span>', `총급여 7천만 원 이하 · 연 300만 원까지 40% · 합쳐 400만 원까지`) + '</tbody>';
+  renderTaxItems(t);
 
   // 더 받을 수 있는 방법
   const tips = [], base = t.total;
@@ -1639,14 +1648,75 @@ function renderTax() {
   else if (!reachFull) { const need = (t.baseLim - t.dedRaw) / .3, s = base - taxCalc({ check: need }).total; tips.push(['🏧', 'b', `문턱은 넘었어요! 이제부터는 체크카드·현금영수증이 유리해요(30%). 기본한도까지 <b>${won(need)}</b> 더 쓰면 약 <b>${won(s)}</b> 더 돌려받지만, 공제를 위해 일부러 쓸 필요는 없어요.`]); }
   else tips.push(['🎉', 'g', '카드 공제 기본한도를 다 채웠어요. 남은 기간에는 혜택(할인·적립) 좋은 카드를 쓰는 편이 이득이에요.']);
   if (t.medBase > 0 && t.medical === 0) tips.push(['💊', '', `의료비 ${won(t.medBase)}는 총급여 3%(${won(g * .03)})를 넘지 않아 공제가 없어요. 맞벌이라면 소득이 적은 쪽에 몰아주는 게 유리해요.`]);
-  if (t.housingDed) tips.push(['🏠', 'g', `전세대출 이자·주택청약으로 소득공제 <b>${won(t.housingDed)}</b>을 받는 것으로 계산했어요 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 무주택 세대주이고, 대출이 금융기관에서 받은 전세자금대출이어야 해요. 회사에 ‘주택임차차입금 원리금상환증명서’를 내야 반영돼요.`]);
+  if (t.housingDed) tips.push(['🏦', 'g', `전세대출 원리금 소득공제 <b>${won(t.housingDed)}</b> 반영 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 회사에 ‘주택임차차입금 원리금상환증명서’ 내기.`]);
   $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
   $('#tTips').innerHTML = tips.map(([e, c, h]) => `<div class="callout ${c}"><span class="ci">${e}</span><div>${h}</div></div>`).join('');
 
   const st = [['총급여', t.g], ['− 근로소득공제', workDed(t.g)], ['= 근로소득금액', t.earned], ['− 인적공제 (1인 150만)', t.personal], ['− 4대보험료', t.social], ['− 카드 소득공제', t.cardDed], ['− 주택자금 소득공제', t.housingDed], ['= 과세표준', t.base], ['× 세율 → 산출세액', t.calc],
     ['− 근로소득세액공제', t.workC], ['− 자녀세액공제', t.childC], ['− 연금계좌 세액공제', t.pension], [t.useStd ? '− 표준세액공제' : '− 특별세액공제 (의료·기부·보험·교육·월세)', t.useStd ? TAX.standard : t.special], ['= 결정세액', t.finalTax], ['+ 지방소득세 10%', t.total]];
   $('#tSteps').innerHTML = `<table><tbody>${st.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${won(v)}</td></tr>`).join('')}</tbody></table>`;
+  $('#taxBaseBox').innerHTML = taxBaseHtml(); renderTaxHist(t, refund);
 }
+/* 연말정산 기본 정보 (연말정산 탭 아래 ⚙️) */
+function taxBaseHtml() {
+  const T = D.tax, g = num(T.salary), tp = (k, label, suf, ph = '', note = '') => `<div class="prop"><span>${label}${note ? `<br><span class="small mute">${note}</span>` : ''}</span><div class="row" style="flex-wrap:nowrap"><input type="number" step="${k === 'dependents' || k === 'children' ? 1 : 10000}" min="0" value="${T[k] ?? ''}" placeholder="${ph}" data-tax="${k}" aria-label="${label}"><span class="mute small">${suf}</span></div></div>`;
+  return tp('salary', '💼 총급여', '원', '50000000', '비과세(식대 등) 뺀 금액') +
+    tp('paid', '🧾 원천징수된 소득세', '원', g ? '자동 ' + won(withholdAuto()) : '자동', '비우면 추정 · 지방소득세 빼고') +
+    `<div class="prop"><span>📐 원천징수 비율</span><select data-wrate style="width:auto" aria-label="원천징수 비율">${[80, 100, 120].map(r => `<option value="${r}"${(num(T.wRate) || 100) === r ? ' selected' : ''}>${r}%</option>`).join('')}</select></div>` +
+    tp('social', '🏥 4대보험 본인부담 (연)', '원', g ? '자동 ' + won(Math.round(socialAuto(g))) : '자동', '비우면 자동') +
+    `<div class="prop"><span>🏠 무주택 세대주</span><label class="chk"><input type="checkbox" data-taxhome${T.homeless === false ? '' : ' checked'}>맞아요</label></div>` +
+    tp('dependents', '👨‍👩‍👧 부양가족', '명', '0', '본인 빼고') + tp('children', '🧒 자녀세액공제 자녀', '명', '0', '8세 이상');
+}
+/* 지난 연말정산: 원천징수영수증의 총급여·결정세액·기납부세액(소득세) */
+const histRefund = h => h && h.paid != null && h.decided != null ? Math.round((h.paid - h.decided) * 1.1) : null;
+function renderTaxHist(t, refund) {
+  const H = D.tax.hist, years = [...new Set([...Object.keys(H).map(Number), TAX.year - 1, TAX.year - 2, TAX.year - 3])].filter(y => y < TAX.year).sort((a, b) => b - a);
+  const cell = (y, f, v) => `<td class="n"><input type="number" step="1" value="${v ?? ''}" data-th="${y}:${f}" aria-label="${y}년 ${f}"></td>`;
+  const rf = v => v == null ? '<span class="mute">·</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '' : '−'}${won(Math.abs(v))}</span>`;
+  const now = t ? `<tr class="now"><td><b>${TAX.year} 예상</b></td><td class="n">${won(t.g)}</td><td class="n">${won(t.finalTax)}</td><td class="n">${won(paidOf())}</td><td class="n"><b>${rf(refund)}</b></td><td class="n">${(t.finalTax / t.g * 100).toFixed(1)}%</td></tr>` : '';
+  $('#tHist').innerHTML = `<thead><tr><th>연도</th><th class="n">총급여</th><th class="n">결정세액</th><th class="n">기납부세액</th><th class="n">환급 (지방세 포함)</th><th class="n">실효세율</th></tr></thead><tbody>${now}` +
+    years.map(y => { const h = H[y] || {}; return `<tr><td>${y}</td>${cell(y, 'gross', h.gross)}${cell(y, 'decided', h.decided)}${cell(y, 'paid', h.paid)}<td class="n">${rf(histRefund(h))}</td><td class="n">${h.gross && h.decided != null ? (h.decided / h.gross * 100).toFixed(1) + '%' : '<span class="mute">·</span>'}</td></tr>`; }).join('') +
+    `</tbody><tfoot><tr><td colspan="6" class="small mute">원천징수영수증의 소득세 기준 (지방소득세 빼고). 환급은 ×1.1로 계산.</td></tr></tfoot>`;
+}
+/* 공제 항목 카드: 한도 막대 + 금액 입력 + 채우면 더 받는 돈 */
+function renderTaxItems(t) {
+  const T = D.tax, g = t.g, ov = T.ov, v = t.v, home = T.homeless !== false, base0 = t.total;
+  const H = TAX.housing, P = TAX.pension, R = TAX.rent, Dn = TAX.donation, M = TAX.medical;
+  const gain = ex => Math.max(0, base0 - taxCalc(ex).total);
+  const sx = c => c * 1.1, ix = c => c * t.marg * 1.1; // 세액공제·소득공제 → 실제 줄어드는 세금 (지방세 포함)
+  const items = [
+    { e: '🧓', n: '연금저축·IRP', keys: [['pensionSav', '연금저축'], ['irp', 'IRP']], have: Math.min(v.pensionSav, P.sav) + v.irp, lim: P.total, save: sx(t.pension), note: `연금저축 600만 포함 900만까지 ${(t.penRate * 110).toFixed(1)}%`, room: t.penRoom ? { irp: t.penRoom } : null, ok: true },
+    { e: '🛡️', n: '보장성 보험', keys: [['insurance', '보험료']], have: v.insurance, lim: TAX.insurance.max, save: sx(t.insurance), note: '100만까지 12%', ok: true },
+    { e: '🏦', n: '전세대출 원리금', keys: [['jeonse', '갚은 원금+이자']], have: v.jeonse, lim: Math.max(0, H.max - t.housingSavDed) / H.rate, save: ix(t.housingDed - t.housingSavDed), note: '40% 소득공제, 400만까지 · 금융기관 대출은 소득 제한 없음', ok: home, why: '무주택 세대주만' },
+    { e: '💝', n: '고향사랑기부', keys: [['hometown', '기부액']], have: v.hometown, lim: Dn.home2, save: sx(t.hometownC), note: '10만까지 전액, 10~20만 40%', ok: true },
+    { e: '🎁', n: '기부금', keys: [['donation', '기부액']], have: v.donation, save: sx(t.donation - t.hometownC), note: '15% (1천만 넘는 부분 30%)', ok: true, opt: true },
+    { e: '💊', n: '의료비·안경', keys: [['medical', '의료비'], ['glasses', '안경·렌즈']], have: t.medBase, floor: g * M.floor, save: sx(t.medical), note: `총급여 3%(${wonK(g * M.floor)}) 넘는 부분 15% · 안경 1인 50만까지`, ok: true, opt: true },
+    { e: '📚', n: '교육비', keys: [['education', '교육비']], have: v.education, save: sx(t.education), note: '본인 대학원 등 15%', ok: true, opt: true },
+    { e: '🏠', n: '월세', keys: [['rent', '월세']], have: v.rent, lim: R.max, save: sx(t.rent), note: `1천만까지 ${g <= R.cut1 ? 17 : 15}%`, ok: home && g <= R.cut2, why: home ? '총급여 8천만 이하만' : '무주택 세대주만' },
+    { e: '🏡', n: '주택청약', keys: [['housingSav', '납입액']], have: v.housingSav, lim: H.savMax, save: ix(t.housingSavDed), note: '300만까지 40% 소득공제 (전세대출과 합쳐 400만)', ok: home && g <= H.savCut, why: home ? '총급여 7천만 이하만' : '무주택 세대주만' },
+  ];
+  const card = it => {
+    const ins = it.keys.map(([k, l]) => `<label>${l}<input type="number" step="10000" value="${ov[k] ?? ''}" placeholder="${v[k] ?? 0}" data-ov="${k}" aria-label="${it.n} ${l}"></label>`).join('');
+    let bar = '', st = '';
+    if (it.ok && it.lim) {
+      const pct = Math.min(100, it.have / it.lim * 100), left = Math.max(0, it.lim - it.have), more = left ? gain(it.room || { [it.keys[0][0]]: left }) : 0;
+      bar = `<div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:${pct >= 100 ? 'var(--c3)' : 'var(--c1)'}"></div></div>`;
+      st = `<div class="st"><span>${wonK(it.have)} / ${wonK(it.lim)}</span><span>${left ? `${wonK(left)} 더 채우면 <b>+${wonK(more)}</b>` : '✅ 한도 다 채움'}</span></div>`;
+    } else if (it.ok && it.floor) {
+      const sc = Math.max(it.floor * 1.25, it.have), over = it.have > it.floor;
+      bar = `<div class="track"><div class="fill" style="width:${(it.have / sc * 100).toFixed(1)}%;background:${over ? 'var(--c3)' : 'var(--cx)'}"></div><div class="mk" style="left:${(it.floor / sc * 100).toFixed(1)}%"></div></div>`;
+      st = `<div class="st"><span>${wonK(it.have)}</span><span>${over ? '문턱 넘음' : `문턱까지 ${wonK(it.floor - it.have)}`}</span></div>`;
+    } else if (it.ok) st = `<div class="st"><span>${it.have ? wonK(it.have) : '기록 없음'}</span><span></span></div>`;
+    return `<div class="ti${it.ok ? '' : ' off'}"><div class="h"><b>${it.e} ${it.n}</b><span class="gain">${it.ok ? (it.save >= 1 ? `−${won(it.save)}` : '<span class="mute small">0원</span>') : `<span class="mute small">${it.why}</span>`}</span></div>${bar}${st}<div class="ins">${ins}</div><div class="small mute">${it.note}</div></div>`;
+  };
+  // 해당 없음: 자격이 안 되거나, 안 써도 되는 항목(기부·의료·교육)인데 금액이 없을 때
+  const on = items.filter(it => it.ok && !(it.opt && !it.have)), off = items.filter(it => !on.includes(it));
+  $('#tItems').innerHTML = on.map(card).join('');
+  $('#tItemsOff').innerHTML = off.map(card).join('');
+  $('#tOffN').textContent = off.length ? `${off.length}개` : ''; $('#tOff').hidden = !off.length;
+  $('#tItemSum').textContent = `줄어드는 세금 약 ${wonK(on.reduce((a, it) => a + it.save, 0))}${t.useStd ? ' · 표준세액공제 적용 중' : ''}`;
+}
+
 
 /* =====================================================================
    12. 데이터·설정 화면
@@ -1658,12 +1728,6 @@ function renderData() {
   $('#goalBox').innerHTML = `<div class="box" style="margin-bottom:10px"><div class="row" style="gap:8px 14px"><b>🐷 저축·투자</b><label class="chk">기준 수입의<input type="number" id="goalPct" value="${G.savePct}" min="0" max="100" style="width:5em" aria-label="저축 목표 비율">% 이상</label></div>
       <div class="small mute" style="margin:8px 0 4px">기준 수입 (체크한 수입 분류의 합)</div><div>${D.categories.income.map(c => `<label class="chk"><input type="checkbox" data-gbase="${esc(c)}"${G.saveBase.includes(c) ? ' checked' : ''}>${esc(emo(c))} ${esc(c)}</label>`).join('')}</div>
       <div class="small mute" style="margin-top:6px">‘${esc(D.tree.filter(g => g.saving).map(g => g.name).join(', ') || '저축·투자로 계산하는 대분류 없음')}’ 대분류에 기록한 금액이 저축·투자로 계산돼요.</div></div>`;
-  // 연말정산 기본 정보
-  const T = D.tax, g = num(T.salary), tp = (k, label, suf, ph = '', note = '') => `<div class="prop"><span>${label}${note ? `<br><span class="small mute">${note}</span>` : ''}</span><div class="row" style="flex-wrap:nowrap"><input type="number" step="${k === 'dependents' || k === 'children' ? 1 : 10000}" min="0" value="${T[k] ?? ''}" placeholder="${ph}" data-tax="${k}" aria-label="${label}"><span class="mute small">${suf}</span></div></div>`;
-  $('#taxBaseBox').innerHTML = tp('salary', '💼 총급여 (연봉)', '원', '50000000', '비과세(식대 월 20만 원 등)를 뺀 금액') + tp('dependents', '👨‍👩‍👧 부양가족 (본인 제외)', '명', '0', '1명당 150만 원 기본공제') + tp('children', '🧒 자녀세액공제 대상 자녀', '명', '0', '8세 이상 자녀') +
-    `<div class="prop"><span>🏠 무주택 세대주<br><span class="small mute">전세대출 이자·주택청약 소득공제, 월세 세액공제 조건</span></span><label class="chk"><input type="checkbox" data-taxhome${T.homeless === false ? '' : ' checked'}>맞아요</label></div>` +
-    tp('social', '🏥 4대보험 본인부담 (연)', '원', g ? '자동 ' + won(Math.round(socialAuto(g))) : '자동 계산', '비우면 총급여로 자동 계산') + tp('paid', '🧾 올해 원천징수된 소득세', '원', g ? '자동 ' + won(withholdAuto()) : '자동 계산', '비우면 간이세액표로 자동 추정 · 정확한 값은 급여명세서 합계 (지방소득세 제외)') +
-    `<div class="prop"><span>📐 원천징수 비율<br><span class="small mute">회사에 낸 ‘소득세 원천징수 비율’</span></span><select data-wrate style="width:auto" aria-label="원천징수 비율">${[80, 100, 120].map(r => `<option value="${r}"${(num(T.wRate) || 100) === r ? ' selected' : ''}>${r}%</option>`).join('')}</select></div>`;
   // 분류 트리
   $('#treeBox').innerHTML = D.tree.map((g, gi) => `<div class="box"><div class="gh"><input type="text" value="${esc(g.emoji)}" data-tg="${gi}:emoji" style="width:3.4em;text-align:center" aria-label="대분류 이모지"><input type="text" value="${esc(g.name)}" data-tg="${gi}:name" style="flex:1 1 140px;font-weight:700" aria-label="대분류 이름">
       <label class="chk"><input type="checkbox" data-tg="${gi}:saving"${g.saving ? ' checked' : ''}>저축·투자로 계산</label><span class="sp"></span><button class="q" data-add-mid="${gi}">➕ 중분류</button><button class="q" data-del-group="${gi}" aria-label="대분류 삭제">🗑️</button></div>
@@ -1995,6 +2059,7 @@ document.addEventListener('change', e => {
   if ('wrate' in ds) commit(d => d.tax.wRate = num(el.value) || 100);
   if ('taxhome' in ds) commit(d => d.tax.homeless = el.checked);
   if (ds.tax) commit(d => d.tax[ds.tax] = el.value === '' ? (ds.tax === 'social' || ds.tax === 'paid' ? null : 0) : num(el.value));
+  if (ds.th) { const [y, f] = ds.th.split(':'); commit(d => { const h = d.tax.hist[y] = d.tax.hist[y] || {}; if (el.value === '') delete h[f]; else h[f] = num(el.value); if (!Object.keys(h).length) delete d.tax.hist[y]; }); }
   if (ds.ov) commit(d => { if (el.value === '') delete d.tax.ov[ds.ov]; else d.tax.ov[ds.ov] = num(el.value); });
   if (el.id === 'goalPct') commit(d => d.goals.savePct = Math.max(0, num(el.value)));
   if (ds.gbase) commit(d => { const c = ds.gbase; d.goals.saveBase = el.checked ? [...new Set([...d.goals.saveBase, c])] : d.goals.saveBase.filter(x => x !== c); });
