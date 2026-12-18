@@ -843,6 +843,7 @@ const hValue = (d, h) => h.qty * h.price * fxOf(d, h);
 const hCost = (d, h) => h.qty * h.avgPrice * fxOf(d, h); // 미국 주식도 지금 환율로 (산 날 환율은 따지지 않아요)
 /* 투자 계좌: 평가액 = 보유 종목 (CMA·예적금은 잔액), 원금 = 기록 전 원금 + 납입 기록 + 연결한 가계부 소분류 */
 const kindOf = a => KINDS[a.kind] || KINDS.general;
+const acctIcon = a => (a.kind === 'deposit' && D.emoji[a.name]) || kindOf(a)[0]; // 예적금 계좌는 가계부 분류 이모지(주택청약 🏡)와 맞춤
 const isCashKind = a => a.kind === 'deposit' || a.kind === 'cma';
 const acctHold = (a, d = D) => d.holdings.filter(h => h.account === a.name);
 function acctFlows(a, d = D) {
@@ -1336,7 +1337,7 @@ function renderInvest() {
 
   // 종목 지도
   if (UI.tmSel !== 'all' && !UI.tmSel.startsWith('g:') && !D.accts.some(a => a.id === UI.tmSel)) UI.tmSel = 'all';
-  $('#tmSel').innerHTML = [['all', '🌐 전체'], ...AGROUPS.filter(([k]) => D.accts.filter(a => kindOf(a)[2] === k && acctHold(a).length).length > 1).map(([k, l]) => ['g:' + k, l + ' 전체']), ...D.accts.filter(a => acctHold(a).length).map(a => [a.id, `${kindOf(a)[0]} ${a.name}`])]
+  $('#tmSel').innerHTML = [['all', '🌐 전체'], ...AGROUPS.filter(([k]) => D.accts.filter(a => kindOf(a)[2] === k && acctHold(a).length).length > 1).map(([k, l]) => ['g:' + k, l + ' 전체']), ...D.accts.filter(a => acctHold(a).length).map(a => [a.id, `${acctIcon(a)} ${a.name}`])]
     .map(([v, l]) => `<option value="${esc(v)}"${v === UI.tmSel ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const inSel = a => UI.tmSel === 'all' || (UI.tmSel.startsWith('g:') ? kindOf(a)[2] === UI.tmSel.slice(2) : a.id === UI.tmSel);
   const tmMap = new Map(); // 같은 종목(코드)은 계좌가 달라도 한 칸으로
@@ -1359,7 +1360,7 @@ function renderInvest() {
   $('#acCards').innerHTML = accs.map(x => {
     const gg = x.v - x.c, hs = acctHold(x.a), k = kindOf(x.a);
     return `<button class="acc" data-acc-card="${esc(x.a.id)}" aria-pressed="${UI.hAcct === x.a.id}">
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${k[0]} ${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${acctIcon(x.a)} ${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
       <div class="v">${won(x.v)}</div>
       <div class="small ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${won(gg)}${x.c ? ` (${pct(gg / x.c * 100)})` : ''}</div>
       <ul><li><span>🧱 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
@@ -1441,7 +1442,7 @@ function renderAcMonth() {
       const tip = `${mLabel(m)} · ${a.name}${led ? `\n📒 가계부 ${won(led)}` : ''}${man ? `\n✍️ 직접 ${won(man)}${inM.filter(f => f.src === 'manual' && f.memo).length ? ' (' + inM.filter(f => f.src === 'manual').map(f => f.memo).filter(Boolean).join(', ') + ')' : ''}` : ''}${!t ? '\n넣은 돈 없음' : ''}`;
       return `<td class="${m === cur ? 'now' : ''}"><button type="button" class="mc${man ? ' man' : ''}${todo ? ' todo' : ''}${!t && !todo ? ' none' : ''}" data-mcell="${esc(a.id)}|${m}" title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g, ' · '))}">${t ? wonK(t) : todo ? `＋${wonK(a.monthly)}?` : '·'}</button></td>`;
     }).join('');
-    return `<tr><td><button type="button" class="nm" data-edit-acct="${esc(a.id)}" title="${esc(a.name)} · 눌러서 계좌 설정">${k[0]} <span>${esc(a.name)}</span>${a.link ? '<span class="small">📒</span>' : ''}</button></td>${cells}<td class="tot">${wonK(acctPrincipal(a))}</td></tr>`;
+    return `<tr><td><button type="button" class="nm" data-edit-acct="${esc(a.id)}" title="${esc(a.name)} · 눌러서 계좌 설정">${acctIcon(a)} <span>${esc(a.name)}</span>${a.link ? '<span class="small">📒</span>' : ''}</button></td>${cells}<td class="tot">${wonK(acctPrincipal(a))}</td></tr>`;
   }).join('');
   const snapOf = m => D.snapshots.find(x => x.month === m);
   const cost = months.map(m => m > cur ? 0 : principalAt(D, m)), val = months.map(m => m === cur ? netWorth(D).assets : snapOf(m)?.assets || 0);
