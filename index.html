@@ -480,10 +480,10 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h2>📜 지난 연말정산</h2>
     <div class="scroll"><table class="stack" id="tHist"></table></div>
 
-    <details class="tg" id="taxbase" style="margin-top:24px"><summary>⚙️ 기본 정보</summary><div class="in"><div class="props two" id="taxBaseBox"></div></div></details>
-    <details class="tg"><summary>🔎 내용(메모)으로 찾은 내역</summary><div class="in scroll" id="tHits"></div></details>
+    <details class="tg" style="margin-top:24px"><summary>🔎 내용(메모)으로 찾은 내역</summary><div class="in scroll" id="tHits"></div></details>
+    <details class="tg" id="taxbase"><summary>⚙️ 기본 정보</summary><div class="in"><div class="props two" id="taxBaseBox"></div></div></details>
     <details class="tg"><summary>📐 계산 과정 보기</summary><div class="in scroll" id="tSteps"></div></details>
-    <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이라, 세법이 바뀌면 코드의 <code>TAX</code> 값을 고쳐 주세요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
+    <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이에요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
   </div>
 </section>
 
@@ -627,10 +627,10 @@ const TAX_CATS = {
   jeonse: ['전세대출 이자'], housingSav: ['주택청약']
 };
 /* 메모(내용)로 알아보는 연말정산 항목 — 분류와 상관없이 적용 */
-const INSURE_RE = /보험/;
+const INSURE_RE = /보험/, NOT_INSURE_RE = /청구|대행|수수료|환급|해지/; // 보험금 청구 대행료 등은 보험료가 아님
 const DONATE_RE = /기부|후원|헌금|유니세프|월드비전|굿네이버스|적십자/;
 const GLASSES_RE = /안경|렌즈|다비치|으뜸50|글라스/;
-const MARKET_RE = /전통시장|시장/;
+const MARKET_RE = /전통시장|시장/, NOT_MARKET_RE = /주차|주유/; // 시장 주차장은 전통시장 사용분 아님
 const TRANSIT_RE = /버스|지하철|교통카드|티머니|캐시비|철도|코레일|KTX|SRT|고속|시외/i;
 const CULTURE_RE = /도서|서점|교보|영풍|yes24|알라딘|공연|영화|CGV|메가박스|롯데시네마|박물관|미술관|전시|신문|헬스|피트니스|수영/i;
 
@@ -1546,14 +1546,14 @@ function ledgerYear() {
   for (const t of D.transactions) {
     if (t.type !== 'expense' || !t.date.startsWith(y)) continue;
     const c = t.category, m = t.memo, ty = accType(t.account), hit = k => r.hits.push({ k, t });
-    const home = /고향사랑/.test(m), donate = home || DONATE_RE.test(m), insure = has('insurance', c) || INSURE_RE.test(m), rent = /월세/.test(m);
+    const home = /고향사랑/.test(m), donate = home || DONATE_RE.test(m), insure = (has('insurance', c) || INSURE_RE.test(m)) && !NOT_INSURE_RE.test(m), rent = /월세/.test(m);
     if (has('pension', c)) r.pension += t.amount;
     if (has('jeonse', c)) r.jeonse += t.amount;
     if (has('housingSav', c)) r.housingSav += t.amount;
     const card = ty !== 'none' && !isSaving(c) && !has('noCard', c) && !donate && !insure && !rent;
     if (card) {
       if (has('transit', c)) r.transit += t.amount;
-      else if (MARKET_RE.test(m)) { r.market += t.amount; hit('🏮 전통시장'); }
+      else if (MARKET_RE.test(m) && !NOT_MARKET_RE.test(m)) { r.market += t.amount; hit('🏮 전통시장'); }
       else if (low && has('culture', c) && CULTURE_RE.test(m)) r.culture += t.amount;
       else r[ty === 'credit' ? 'credit' : 'check'] += t.amount;
     }
@@ -1637,7 +1637,7 @@ function renderTax() {
       return `<tr><td>${label}${off ? ' <span class="small mute">(총급여 7천만 원 초과는 대상 아님)</span>' : ''}</td><td class="n mute">${k === 'market' ? '직접 입력' : won(Math.round(L[k] * proj))}</td>
         <td class="n"><input type="number" step="10000" value="${ov[k] ?? ''}" placeholder="${t.v[k]}" data-ov="${k}" aria-label="${label} 금액"></td>
         <td class="n">${Math.round(TAX.card.rate[k] * 100)}%</td><td class="n mute">${won(t.used[k] || 0)}</td><td class="n">${won(t.ded[k] || 0)}</td></tr>`;
-    }).join('') + `<tr><td><b>합계</b> <span class="small mute">한도 ${won(t.baseLim)}</span></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b></td></tr></tbody>`;
+    }).join('') + `<tr><td><b>합계</b></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b><br><span class="small mute">기본한도 ${won(t.baseLim)}</span></td></tr></tbody>`;
 
   renderTaxItems(t);
 
