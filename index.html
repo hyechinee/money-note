@@ -273,8 +273,10 @@ td input.num{text-align:right;max-width:9.5em}
 .seg button{border:0;background:transparent;min-height:36px;border-radius:6px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .monthnav{display:flex;align-items:center;gap:4px}
-.monthnav select{width:auto;min-height:40px;padding:4px 28px 4px 10px;font-size:18px;font-weight:700;border-color:transparent;background-color:var(--call);cursor:pointer}
-.monthnav select:hover{border-color:var(--line)}
+.monthnav{gap:6px}.monthnav select+select{margin-left:0}
+.monthnav select{appearance:none;-webkit-appearance:none;width:auto;min-height:44px;padding:2px 22px 2px 6px;margin-left:-6px;font-size:24px;font-weight:700;letter-spacing:-.01em;color:var(--ink);border:0;border-radius:8px;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23787774'/%3E%3C/svg%3E") no-repeat right 6px center}
+.monthnav select:hover{background-color:var(--hover)}.monthnav select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.monthnav select option{font-size:16px;font-weight:400}
 
 /* 입력 폼 */
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:10px}
@@ -365,7 +367,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">📒</div>
     <h1>가계부</h1>
     <div class="row" style="margin:6px 0 16px">
-      <div class="monthnav"><button class="q" data-mnav="-1" aria-label="이전 달">◀</button><select id="mYear" aria-label="연도"></select><select id="mMon" aria-label="월"></select><button class="q" data-mnav="1" aria-label="다음 달">▶</button></div>
+      <div class="monthnav"><select id="mYear" aria-label="연도"></select><select id="mMon" aria-label="월"></select></div>
       <span class="sp"></span>
       <button id="btnInbox">📥 확인 대기 <b id="inboxN">0</b>건</button>
     </div>
@@ -1777,7 +1779,6 @@ const csvCell = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g, '""')}"`
 addEventListener('hashchange', route);
 $('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼, 데이터·설정의 연동·백업 안에도 있어요
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
-$$('[data-mnav]').forEach(b => b.onclick = () => { UI.month = addMonth(UI.month, +b.dataset.mnav); render(); });
 $('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').value}-${pad($('#mMon').value)}`; render(); };
 $('#btnInbox').onclick = openReview;
 
