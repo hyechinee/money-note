@@ -310,7 +310,6 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
   <a href="#data"><span class="e">🗂️</span>데이터·설정</a>
   <div class="grow"></div>
   <div class="foot">
-    <button id="btnUndo" disabled>↩️ 되돌리기</button>
     <span id="saveInfo">💾 이 브라우저에 저장됨</span>
   </div>
 </aside>
@@ -1073,7 +1072,7 @@ function route() {
   render(); scrollTo(0, 0);
 }
 function render() {
-  $('#btnUndo').disabled = $('#btnUndo2').disabled = !undoStack.length;
+  $('#btnUndo2').disabled = !undoStack.length;
   $$('.mlabel').forEach(e => e.textContent = mLabel(UI.month));
   $('#inboxN').textContent = D.inbox.length;
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
@@ -1809,7 +1808,7 @@ const csvCell = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g, '""')}"`
    16. 이벤트
    ===================================================================== */
 addEventListener('hashchange', route);
-$('#btnUndo').onclick = $('#btnUndo2').onclick = undo;
+$('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $$('[data-mnav]').forEach(b => b.onclick = () => { UI.month = addMonth(UI.month, +b.dataset.mnav); render(); });
 $('#btnInbox').onclick = openReview;
