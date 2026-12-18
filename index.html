@@ -439,7 +439,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="scroll"><table class="stack" id="hTable"></table></div>
 
     <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2>
-    <p class="small mute" style="margin-top:-4px">📒 = 가계부에서 자동. 빈 칸·월말 평가액은 눌러서 입력, 계좌 이름은 설정.</p>
+    <p class="small mute" style="margin-top:-4px" id="mHelp"></p>
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
 
     <h2>🏠 주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
@@ -1430,6 +1430,7 @@ function renderHousing() {
 function renderAcMonth() {
   const cur = thisMonth(), Y = UI.mYearA && UI.mYearA < thisYear() ? UI.mYearA : thisYear(), months = Array.from({ length: 12 }, (_, i) => `${Y}-${pad(i + 1)}`);
   $('#mRange').textContent = `${Y}년`;
+  $('#mHelp').textContent = `칸을 누르면 그 달 납입액·월말 평가액 입력, 계좌 이름을 누르면 설정. 이번 달 평가액은 자동.${D.accts.some(a => a.link) ? ' 📒 = 가계부에서 자동으로 들어온 돈.' : ''}`;
   $$('[data-mshift="12"]').forEach(b => b.disabled = Y >= thisYear());
   if (!D.accts.length) { $('#acMonth').innerHTML = '<tbody><tr><td><div class="empty">계좌를 먼저 추가하세요.</div></td></tr></tbody>'; return; }
   const colTot = months.map(() => 0);
