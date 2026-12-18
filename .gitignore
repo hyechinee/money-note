@@ -1,0 +1,4 @@
+data/
+*.backup.json
+money-note-*.json
+.DS_Store
