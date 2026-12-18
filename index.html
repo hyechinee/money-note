@@ -667,7 +667,7 @@ const KEYWORDS = [
    ===================================================================== */
 function emptyData() {
   return {
-    version: 8, updatedAt: new Date().toISOString(), isSample: false,
+    version: 9, updatedAt: new Date().toISOString(), isSample: false,
     tree: treeDefault(),  // [{ name, emoji, saving, mids: [{ name, emoji, subs: [소분류] }] }]
     categories: { income: INCOME_DEF.slice() },
     emoji: { ...EMOJI_DEF }, // { 소분류·수입 분류: 이모지 }
@@ -751,7 +751,18 @@ function normalize(d) {
     const dep = o.accts.find(a => a.name === '예적금' && a.kind === 'deposit');
     if (dep && !o.accts.some(a => a.name === '주택청약')) { o.holdings.forEach(h => { if (h.account === '예적금') h.account = '주택청약'; }); dep.name = '주택청약'; }
   }
-  o.version = 8;
+  if (v < 9) { // v8 이하: 연결 안 한 계좌를 가계부 저축·투자 소분류에 연결 — 가계부 마지막 기록 다음 달부터 (그 전은 직접 기록 그대로)
+    const subs = new Set(o.tree.filter(g => g.saving).flatMap(g => g.mids.flatMap(m => m.subs))), free = o.accts.filter(a => !a.link);
+    const last = o.transactions.reduce((m, t) => t.date > m ? t.date : m, '').slice(0, 7), from = last ? addMonth(last, 1) : '';
+    const pens = free.filter(a => ['pension', 'irp'].includes(a.kind)), gens = o.accts.filter(a => a.kind === 'general');
+    const pick = a => a.kind === 'isa' ? 'ISA' : a.kind === 'general' && gens.length === 1 ? '주식 계좌' : ['pension', 'irp'].includes(a.kind) ? '연금저축·IRP' : a.kind === 'deposit' ? a.name : '';
+    for (const a of free) {
+      const c = pick(a); if (!c || !subs.has(c)) continue;
+      a.link = c; a.from = from;
+      if (c === '연금저축·IRP' && pens.length > 1 && !a.kw) a.kw = a.kind === 'irp' ? 'IRP' : '연금저축';
+    }
+  }
+  o.version = 9;
   return o;
 }
 function treeDefault() { return TREE_DEF.map(([name, emoji, saving, mids]) => ({ name, emoji, saving, mids: mids.map(([name, emoji, subs]) => ({ name, emoji, subs: subs.slice() })) })); }
