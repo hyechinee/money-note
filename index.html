@@ -304,8 +304,8 @@ td input.num{text-align:right;max-width:9.5em}
 details.tg{border-radius:8px}
 details.tg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:6px;font-weight:600;min-height:44px}
 details.tg>summary::-webkit-details-marker{display:none}
-details.tg>summary::before{content:"▸";color:var(--mute);transition:transform .15s;display:inline-block;width:1em}
-details.tg[open]>summary::before{transform:rotate(90deg)}
+details.tg>summary::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin:0 3px 0 2px}
+details.tg[open]>summary::before{transform:rotate(45deg)}
 details.tg>summary:hover{background:var(--hover)}
 details.tg>.in{padding:6px 6px 12px 30px}
 
@@ -481,14 +481,14 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <h2>🎯 공제 항목 <span class="r small mute" id="tItemSum"></span></h2>
     <div class="tis" id="tItems"></div>
-    <details class="tg" id="tOff" style="margin-top:10px"><summary>💤 지금은 해당 없는 항목 <span class="mute small" id="tOffN"></span></summary><div class="in tis" id="tItemsOff"></div></details>
+    <details class="sec" id="tOff"><summary><h2>💤 지금은 해당 없는 항목 <span class="r mute small" id="tOffN"></span></h2></summary><div class="tis" id="tItemsOff"></div></details>
 
     <h2>📜 지난 연말정산</h2>
     <div class="scroll"><table class="stack" id="tHist"></table></div>
 
-    <details class="tg" style="margin-top:24px"><summary>🔎 내용(메모)으로 찾은 내역</summary><div class="in scroll" id="tHits"></div></details>
-    <details class="tg" id="taxbase"><summary>⚙️ 기본 정보</summary><div class="in"><div class="props two" id="taxBaseBox"></div></div></details>
-    <details class="tg"><summary>📐 계산 과정 보기</summary><div class="in scroll" id="tSteps"></div></details>
+    <details class="sec" id="tHitsSec" data-keep><summary><h2>🔎 내용(메모)으로 찾은 내역</h2></summary><div class="scroll" id="tHits"></div></details>
+    <details class="sec" id="taxbase"><summary><h2>⚙️ 기본 정보</h2></summary><div class="box"><div class="props two" id="taxBaseBox"></div></div></details>
+    <details class="sec" id="tStepsSec" data-keep><summary><h2>📐 계산 과정</h2></summary><div class="scroll" id="tSteps"></div></details>
     <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이에요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
   </div>
 </section>
@@ -2177,7 +2177,7 @@ reindex(); writeLocal(true);
 /* 접기 상태: 기기마다 따로 기억 (동기화 안 함). 처음엔 폰에서 data-mclose 항목을 접어 둠 */
 { const UK = 'fin-ui-v1', mob = matchMedia('(max-width:860px)').matches; let st = {}; try { st = JSON.parse(localStorage.getItem(UK) || '{}'); } catch {}
   document.querySelectorAll('details[data-keep]').forEach(el => {
-    el.open = el.id in st ? !!st[el.id] : !(mob && 'mclose' in el.dataset);
+    el.open = el.id in st ? !!st[el.id] : el.open && !(mob && 'mclose' in el.dataset); // 기본: HTML의 open, 폰에서는 data-mclose면 접기
     el.addEventListener('toggle', () => { st[el.id] = el.open; try { localStorage.setItem(UK, JSON.stringify(st)); } catch {} if (el.id === 'secMonth' && el.open) renderAcMonth(); });
   });
   // 제목 줄의 버튼·선택 상자를 눌러도 접히지 않게
