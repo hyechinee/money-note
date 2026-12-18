@@ -1345,7 +1345,11 @@ function renderInvest() {
     const k = (h.ticker || h.name).toUpperCase(), x = tmMap.get(k) || tmMap.set(k, { name: h.name, v: 0, c: 0, by: [] }).get(k);
     x.v += v; x.c += c; x.by.push(`${esc(a.name)} ${won(v)}`);
   }
-  const tmItems = [...tmMap.values()].map(x => ({ name: x.name, v: x.v, ret: x.c ? (x.v - x.c) / x.c * 100 : null, tip: `<b>${esc(x.name)}</b><br>평가 ${won(x.v)} · 매입 ${won(x.c)} · ${x.c ? pct((x.v - x.c) / x.c * 100) : ''}<br><span class="small">${x.by.join('<br>')}</span>` }));
+  const retOf = x => x.c ? (x.v - x.c) / x.c * 100 : null, tmAll = [...tmMap.values()], tmTot = tmAll.reduce((a, x) => a + x.v, 0);
+  const tmBig = tmAll.filter(x => x.v / tmTot >= .03), tmSmall = tmAll.filter(x => x.v / tmTot < .03).sort((a, b) => b.v - a.v);
+  const tmItems = (tmSmall.length > 1 ? tmBig : tmAll).map(x => ({ name: shortName(x.name), v: x.v, ret: retOf(x), tip: `<b>${esc(x.name)}</b><br>평가 ${won(x.v)} · 매입 ${won(x.c)} · ${x.c ? pct(retOf(x)) : ''}<br><span class="small">${x.by.join('<br>')}</span>` }));
+  if (tmSmall.length > 1) { const v = tmSmall.reduce((a, x) => a + x.v, 0), c = tmSmall.reduce((a, x) => a + x.c, 0); // 비중 3% 미만은 ‘기타’ 한 칸
+    tmItems.push({ name: `기타 ${tmSmall.length}종목`, v, ret: c ? (v - c) / c * 100 : null, last: true, tip: `<b>기타 ${tmSmall.length}종목</b> · ${won(v)}<br><span class="small">${tmSmall.map(x => `${esc(shortName(x.name))} ${wonK(x.v)} (${x.c ? pct(retOf(x)) : '-'})`).join('<br>')}</span>` }); }
   drawTree($('#tmap'), tmItems);
 
   // 계좌 카드
@@ -1449,6 +1453,8 @@ function renderAcMonth() {
     `<tfoot>${foot.map(([l, cs, t]) => `<tr><td>${l}</td>${cs.map((c, i) => `<td class="${months[i] === cur ? 'now' : ''}">${c}</td>`).join('')}<td class="tot">${t}</td></tr>`).join('')}</tfoot>`;
   $('#mWrap').scrollLeft = Y === thisYear() ? 9999 : 0;
 }
+/* 종목 지도에 쓰는 짧은 이름: 운용사 브랜드(TIGER·KODEX…) 떼기 */
+const shortName = n => n.replace(/^(TIGER|KODEX|ACE|TIME|SOL|PLUS|RISE|KBSTAR|HANARO|ARIRANG|KOSEF|KIWOOM|WON|BNK|1Q|HK|마이티|에셋플러스)\s+/i, '');
 /* 종목 지도 (squarified treemap) — HTML 타일이라 글자가 저절로 줄바꿈돼요 */
 function squarify(vals, x, y, w, h) {
   const out = []; let i0 = 0;
@@ -1464,14 +1470,14 @@ function squarify(vals, x, y, w, h) {
   return out;
 }
 function drawTree(el, items) {
-  items = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  items = items.filter(x => x.v > 0).sort((a, b) => (!!a.last - !!b.last) || b.v - a.v);
   if (!items.length) { el.innerHTML = '<div class="empty" style="border:0">종목이 없어요.</div>'; return; }
   const W = el.clientWidth || 600, Hh = el.clientHeight || 330, tot = items.reduce((s, x) => s + x.v, 0);
   const rects = squarify(items.map(x => x.v / tot * W * Hh), 0, 0, W, Hh);
   el.innerHTML = items.map((it, i) => {
     const [x, y, w, h] = rects[i], p = it.ret == null ? 0 : Math.min(1, Math.abs(it.ret) / 40);
     const bg = it.ret == null ? 'var(--call)' : `color-mix(in srgb, var(--${it.ret >= 0 ? 'rise' : 'fall'}) ${Math.round(16 + p * 54)}%, var(--bg))`;
-    return `<div class="tile" data-i="${i}" style="left:${(x / W * 100).toFixed(3)}%;top:${(y / Hh * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h / Hh * 100).toFixed(3)}%;background:${bg}">${w > 46 && h > 26 ? `<b>${esc(it.name)}</b>${h > 50 ? `<span>${it.ret == null ? wonK(it.v) : pct(it.ret)} · ${(it.v / tot * 100).toFixed(1)}%</span>` : ''}` : ''}</div>`;
+    return `<div class="tile" data-i="${i}" style="left:${(x / W * 100).toFixed(3)}%;top:${(y / Hh * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h / Hh * 100).toFixed(3)}%;background:${bg}">${w > 54 && h > 30 ? `<b style="-webkit-line-clamp:${Math.max(1, Math.floor((h - 12 - (h > 46 ? 16 : 0)) / 16.5))}">${esc(it.name)}</b>${h > 46 ? `<span>${it.ret == null ? wonK(it.v) : pct(it.ret)}${w > 100 && h > 62 ? ` · ${(it.v / tot * 100).toFixed(1)}%` : ''}</span>` : ''}` : ''}</div>`;
   }).join('');
   el.querySelectorAll('.tile').forEach(t => { const it = items[+t.dataset.i]; t.onpointermove = e => showTip(it.tip + `<br>비중 ${(it.v / tot * 100).toFixed(1)}%`, e.clientX, e.clientY); t.onpointerleave = hideTip; });
 }
