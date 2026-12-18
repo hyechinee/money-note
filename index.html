@@ -507,11 +507,10 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
     <p class="small mute" style="margin-top:8px">복원하면 지금 데이터가 파일 내용으로 통째로 바뀌고, 드라이브에 연결돼 있으면 드라이브의 data.json도 덮어써요.</p>
+    <h3 style="margin-top:22px">🧹 되돌리기·초기화</h3>
+    <div class="row"><button id="btnUndo" disabled>↩️ 되돌리기</button><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
+    <p class="small mute">‘되돌리기’는 방금 한 일을 하나씩 되돌려요 (PC는 Ctrl+Z). 복원·지우기 직후에도 되돌릴 수 있어요.</p>
     </details>
-
-    <h2>🧹 초기화</h2>
-    <div class="row"><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
-    <p class="small mute">실행 전 상태는 ‘되돌리기’로 복구할 수 있어요.</p>
   </div>
 </section>
 </main>
@@ -1082,7 +1081,7 @@ function route() {
   render(); scrollTo(0, 0);
 }
 function render() {
-  $('#btnUndo2').disabled = !undoStack.length;
+  $('#btnUndo').disabled = $('#btnUndo2').disabled = !undoStack.length;
   $$('.mlabel').forEach(e => e.textContent = mLabel(UI.month));
   $('#inboxN').textContent = D.inbox.length;
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
@@ -1748,7 +1747,7 @@ const csvCell = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g, '""')}"`
    16. 이벤트
    ===================================================================== */
 addEventListener('hashchange', route);
-$('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼
+$('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼, 데이터·설정의 연동·백업 안에도 있어요
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $$('[data-mnav]').forEach(b => b.onclick = () => { UI.month = addMonth(UI.month, +b.dataset.mnav); render(); });
 $('#btnInbox').onclick = openReview;
