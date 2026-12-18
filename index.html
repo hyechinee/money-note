@@ -1620,7 +1620,7 @@ function renderTax() {
   const t = taxCalc(), { L, proj } = taxInputs(), paid = paidOf(), autoPaid = T.paid == null || T.paid === '', refund = paid ? Math.round(paid * 1.1) - t.total : null;
   const last = histRefund(D.tax.hist[TAX.year - 1]);
   $('#tCards').innerHTML = [refund == null ? ['💰 예상 환급', '—', '원천징수 세액을 넣으면 계산돼요'] : [refund >= 0 ? '💰 예상 환급' : '😢 예상 추가 납부', `<span class="${refund >= 0 ? 'up' : 'down'}">${won(Math.abs(refund))}</span>`, last == null ? `뗀 세금 ${wonK(Math.round(paid * 1.1))}${autoPaid ? ' (추정)' : ''}` : `작년 ${last >= 0 ? '환급' : '납부'} ${wonK(Math.abs(last))} · ${refund - last >= 0 ? '▲' : '▼'} ${wonK(Math.abs(refund - last))}`],
-    ['🧮 예상 결정세액', won(t.total), `지방세 포함 · 실효세율 ${(t.finalTax / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
+    ['🧮 예상 결정세액', won(t.total), `지방세 포함 · 실효세율 ${(t.total / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 카드 진행 막대
@@ -1667,16 +1667,16 @@ function taxBaseHtml() {
     `<div class="prop"><span>🏠 무주택 세대주</span><label class="chk"><input type="checkbox" data-taxhome${T.homeless === false ? '' : ' checked'}>맞아요</label></div>` +
     tp('dependents', '👨‍👩‍👧 부양가족', '명', '0', '본인 빼고') + tp('children', '🧒 자녀세액공제 자녀', '명', '0', '8세 이상');
 }
-/* 지난 연말정산: 원천징수영수증의 총급여·결정세액·기납부세액(소득세) */
-const histRefund = h => h && h.paid != null && h.decided != null ? Math.round((h.paid - h.decided) * 1.1) : null;
+/* 지난 연말정산: 원천징수영수증의 총급여·결정세액·기납부세액 (소득세+지방소득세 합계) */
+const histRefund = h => h && h.paid != null && h.decided != null ? h.paid - h.decided : null; // 둘 다 지방소득세 포함 금액
 function renderTaxHist(t, refund) {
   const H = D.tax.hist, years = [...new Set([...Object.keys(H).map(Number), TAX.year - 1, TAX.year - 2, TAX.year - 3])].filter(y => y < TAX.year).sort((a, b) => b - a);
   const cell = (y, f, v) => `<td class="n"><input type="number" step="1" value="${v ?? ''}" data-th="${y}:${f}" aria-label="${y}년 ${f}"></td>`;
   const rf = v => v == null ? '<span class="mute">·</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '' : '−'}${won(Math.abs(v))}</span>`;
-  const now = t ? `<tr class="now"><td><b>${TAX.year} 예상</b></td><td class="n">${won(t.g)}</td><td class="n">${won(t.finalTax)}</td><td class="n">${won(paidOf())}</td><td class="n"><b>${rf(refund)}</b></td><td class="n">${(t.finalTax / t.g * 100).toFixed(1)}%</td></tr>` : '';
-  $('#tHist').innerHTML = `<thead><tr><th>연도</th><th class="n">총급여</th><th class="n">결정세액 (소득세)</th><th class="n">기납부세액 (소득세)</th><th class="n">환급 (지방세 포함)</th><th class="n">실효세율</th></tr></thead><tbody>${now}` +
+  const now = t ? `<tr class="now"><td><b>${TAX.year} 예상</b></td><td class="n">${won(t.g)}</td><td class="n">${won(t.total)}</td><td class="n">${won(Math.round(paidOf() * 1.1))}</td><td class="n"><b>${rf(refund)}</b></td><td class="n">${(t.total / t.g * 100).toFixed(1)}%</td></tr>` : '';
+  $('#tHist').innerHTML = `<thead><tr><th>연도</th><th class="n">총급여</th><th class="n">결정세액</th><th class="n">기납부세액</th><th class="n">환급</th><th class="n">실효세율</th></tr></thead><tbody>${now}` +
     years.map(y => { const h = H[y] || {}; return `<tr><td>${y}</td>${cell(y, 'gross', h.gross)}${cell(y, 'decided', h.decided)}${cell(y, 'paid', h.paid)}<td class="n">${rf(histRefund(h))}</td><td class="n">${h.gross && h.decided != null ? (h.decided / h.gross * 100).toFixed(1) + '%' : '<span class="mute">·</span>'}</td></tr>`; }).join('') +
-    `</tbody><tfoot><tr><td colspan="6" class="small mute">원천징수영수증의 소득세 기준 (지방소득세 빼고). 환급은 ×1.1로 계산.</td></tr></tfoot>`;
+    `</tbody><tfoot><tr><td colspan="6" class="small mute">원천징수영수증의 소득세+지방소득세 합계로 넣기. 환급 = 기납부 − 결정.</td></tr></tfoot>`;
 }
 /* 공제 항목 카드: 한도 막대 + 금액 입력 + 채우면 더 받는 돈 */
 function renderTaxItems(t) {
