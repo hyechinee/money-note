@@ -24,7 +24,7 @@
 - 계좌(`D.accts`)마다 종류(`KINDS`)가 있고, 분포 도넛은 일반 위탁 / ISA / 연금(퇴직·개인) / 예적금 / 현금(CMA)으로 묶습니다(`AGROUPS`).
 - **평가액** = 그 계좌 종목 평가금액. CMA·예적금은 잔액(`cash`)이고, 잔액을 0으로 두면 납입 원금을 잔액으로 봅니다. 투자 계좌에는 예수금을 두지 않습니다(남는 돈은 CMA로).
 - 🗺️ 종목 지도(트리맵, `drawTree`): 크기는 평가금액, 색은 수익률(±40%에서 가장 진함, 상승 빨강·하락 파랑)입니다. 칸에는 종목 이름과 수익률·비중을 씁니다. 작은 칸은 색만 보이고, 마우스를 올리면 상세가 나옵니다.
-- **납입 원금** = 기록 전 원금(`base`) + 직접 적은 납입(`flows`) + 연결한 가계부 소분류(`link`, 내용 키워드 `kw`) 내역. 수익률은 이 원금 기준입니다. 종목별 손익은 매입금액 기준입니다.
+- **납입 원금** = 기록 전 원금(`base`) + 직접 적은 납입(`flows`) + 연결한 가계부 소분류(`link`, 내용 키워드 `kw`, 연결 시작 월 `from`부터) 내역. 수익률은 이 원금 기준입니다. 종목별 손익은 매입금액 기준입니다.
 - 연말정산은 연금저축·IRP 계좌의 올해 납입을 가져옵니다. (연금 관리 탭은 없앴습니다. `D.pension` 값은 예전 백업과 맞추려고 남겨 둡니다.)
 - 투자 손익 색은 한국식(빨강=오름, 파랑=내림, `--rise`/`--fall`)이고, 가계부 쪽 색(`--up`/`--down`)과 따로 둡니다.
 - 트리에서 소분류 목록을 고치면, 남은 이름은 그대로 두고 사라진 이름과 새 이름을 순서대로 짝지어 **이름 바꾸기**로 처리합니다(내역·규칙도 함께 바뀜). 지운 소분류의 내역은 ‘미분류’로 남습니다.
@@ -77,7 +77,7 @@
   transactions: [{ id, date: "2026-12-17", type: "expense" | "income", category, amount, memo, account, src: "" | "sms" | "statement", mine? }], // mine: 나눠 낸 결제의 내 몫(선택). 소비 통계는 mine, 연말정산·결제수단 사용액은 amount 전액
   inbox: [{ id, date, time, amount, merchant, account, category, raw, src, cancel }],
   rules: { "스타벅스": "편의점·카페" },
-  accts: [{ id, name, kind: "general" | "isa" | "pension" | "irp" | "dc" | "deposit" | "cma", cash, base, monthly, link: "ISA", kw: "", flows: [{ id, date, amount, memo }] }],
+  accts: [{ id, name, kind: "general" | "isa" | "pension" | "irp" | "dc" | "deposit" | "cma", cash, base, monthly, link: "ISA", from?: "2027-01", kw: "", flows: [{ id, date, amount, memo }] }],
   holdings: [{ id, account: "계좌 이름", name, ticker, currency: "KRW" | "USD", sector, qty, avgPrice, price, updatedAt }],  // avgKrw는 예전 데이터 호환용, 계산에 안 씀
   liabilities: [{ id, name, kind: "jeonse"|"other", balance, rate, rates: [{ from: "2026-09-15", rate: 3.85 }], resetMonths: 6, memo }],
   home: { name, deposit, start: "2025-03-15", end: "2027-03-14", memo },   // 전세: 내 돈 = deposit − 전세 대출(kind jeonse) 잔액

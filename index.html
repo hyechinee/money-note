@@ -676,7 +676,7 @@ function emptyData() {
     transactions: [],     // { id, date, type, category, amount, memo, account, src }
     inbox: [],            // 확인 대기: { id, date, time, amount, merchant, account, category, raw, src, cancel }
     rules: {},            // { 가맹점키: 분류 }
-    accts: [],            // 투자 계좌 { id, name, kind, cash(잔액: CMA·예적금만), base(기록 전 원금), monthly(월 납입 계획), link(가계부 소분류), kw(메모 키워드), flows: [{ id, date, amount, memo }] }
+    accts: [],            // 투자 계좌 { id, name, kind, cash(잔액: CMA·예적금만), base(기록 전 원금), monthly(월 납입 계획), link(가계부 소분류), from(연결 시작 월 YYYY-MM, 그 전 가계부 내역은 안 셈), kw(메모 키워드), flows: [{ id, date, amount, memo }] }
     holdings: [],         // { id, account(계좌 이름), name, ticker, currency: KRW|USD, sector, qty, avgPrice, price, updatedAt } — 미국 주식 원금도 지금 환율로 계산 (avgKrw는 쓰지 않음)
     liabilities: [],      // 대출 { id, name, kind: jeonse|other, balance, rate(지금 금리), rates: [{ from: 'YYYY-MM-DD', rate }], resetMonths(변동 주기, 0=고정), memo }
     home: { name: '', deposit: 0, start: '', end: '', memo: '' }, // 전세: 보증금 = 내 돈 + 전세 대출(kind jeonse)
@@ -708,7 +708,7 @@ function normalize(d) {
   o.inbox = o.inbox.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), time: String(t.time || ''), amount: Math.abs(num(t.amount)), merchant: String(t.merchant || ''), account: String(t.account || ''), category: mapC(String(t.category || '기타')), raw: String(t.raw || ''), src: String(t.src || 'sms'), cancel: !!t.cancel }));
   o.holdings = o.holdings.map(h => ({ id: h.id || uid(), name: String(h.name || '이름 없음'), ticker: String(h.ticker || ''), account: String(h.account || '').trim() || '계좌 미지정', currency: h.currency === 'USD' ? 'USD' : 'KRW', sector: String(h.sector || ''), qty: num(h.qty), avgPrice: num(h.avgPrice), avgKrw: num(h.avgKrw), price: num(h.price), updatedAt: h.updatedAt || '', _cls: h.assetClass }));
   // 투자 계좌
-  const normA = a => ({ id: a.id || uid(), name: String(a.name || '계좌'), kind: KINDS[a.kind] ? a.kind : 'general', cash: ['cma', 'deposit'].includes(a.kind) ? num(a.cash) : 0, /* 투자 계좌는 예수금 없음 (남는 돈은 CMA로) */ base: num(a.base), monthly: num(a.monthly), link: String(a.link || ''), kw: String(a.kw || ''),
+  const normA = a => ({ id: a.id || uid(), name: String(a.name || '계좌'), kind: KINDS[a.kind] ? a.kind : 'general', cash: ['cma', 'deposit'].includes(a.kind) ? num(a.cash) : 0, /* 투자 계좌는 예수금 없음 (남는 돈은 CMA로) */ base: num(a.base), monthly: num(a.monthly), link: String(a.link || ''), from: /^\d{4}-\d{2}$/.test(a.from) ? a.from : '', kw: String(a.kw || ''),
     flows: arr(a.flows, []).map(f => ({ id: f.id || uid(), date: String(f.date || todayStr()).slice(0, 10), amount: num(f.amount), memo: String(f.memo || '') })) });
   o.accts = arr(d.accts, []).map(normA);
   if (v < 4) { // v3 이하: 보유 자산의 계좌 이름과 연금 계좌로 투자 계좌를 만듭니다
@@ -848,7 +848,7 @@ const isCashKind = a => a.kind === 'deposit' || a.kind === 'cma';
 const acctHold = (a, d = D) => d.holdings.filter(h => h.account === a.name);
 function acctFlows(a, d = D) {
   const out = a.flows.map(f => ({ ...f, src: 'manual' })), kw = a.kw.trim().toLowerCase();
-  if (a.link) for (const t of d.transactions) if (t.type === 'expense' && t.category === a.link && (!kw || t.memo.toLowerCase().includes(kw))) out.push({ id: t.id, date: t.date, amount: t.amount, memo: t.memo, src: 'ledger' });
+  if (a.link) for (const t of d.transactions) if (t.type === 'expense' && t.category === a.link && (!a.from || t.date >= a.from) && (!kw || t.memo.toLowerCase().includes(kw))) out.push({ id: t.id, date: t.date, amount: t.amount, memo: t.memo, src: 'ledger' });
   return out.sort((x, y) => x.date.localeCompare(y.date));
 }
 const acctPrincipal = (a, d = D, upto = '9999') => a.base + acctFlows(a, d).filter(f => f.date <= upto).reduce((s, f) => s + f.amount, 0);
@@ -1439,7 +1439,7 @@ function renderAcMonth() {
     const cells = months.map((m, i) => {
       const inM = fl.filter(f => f.date.startsWith(m)), led = inM.filter(f => f.src === 'ledger').reduce((x, f) => x + f.amount, 0), man = inM.filter(f => f.src === 'manual').reduce((x, f) => x + f.amount, 0), t = led + man;
       colTot[i] += t;
-      const todo = !t && m === cur && !a.link && a.monthly > 0;
+      const todo = !t && m === cur && (!a.link || (a.from && m < a.from)) && a.monthly > 0;
       const tip = `${mLabel(m)} · ${a.name}${led ? `\n📒 가계부 ${won(led)}` : ''}${man ? `\n✍️ 직접 ${won(man)}${inM.filter(f => f.src === 'manual' && f.memo).length ? ' (' + inM.filter(f => f.src === 'manual').map(f => f.memo).filter(Boolean).join(', ') + ')' : ''}` : ''}${!t ? '\n넣은 돈 없음' : ''}`;
       return `<td class="${m === cur ? 'now' : ''}"><button type="button" class="mc${man ? ' man' : ''}${todo ? ' todo' : ''}${!t && !todo ? ' none' : ''}" data-mcell="${esc(a.id)}|${m}" title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g, ' · '))}">${t ? wonK(t) : todo ? `＋${wonK(a.monthly)}?` : '·'}</button></td>`;
     }).join('');
@@ -1884,13 +1884,14 @@ document.addEventListener('click', async e => {
     const r = await dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '🗑️ 계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
       { id: 'kind', label: '종류', type: 'select', options: Object.entries(KINDS).map(([k, [e, l]]) => [k, `${e} ${l}`]), value: a.kind },
       { id: 'link', label: '가계부 소분류 연결 (여기로 이체한 돈 = 납입 원금)', html: `<option value="">연결 안 함</option>` + subs.map(c => `<option value="${esc(c)}"${c === a.link ? ' selected' : ''}>${esc(emo(c))} ${esc(c)}</option>`).join('') },
+      { id: 'from', label: '연결 시작 월 (비우면 처음부터, 그 전 달은 직접 기록만)', type: 'month', value: a.from || '' },
       { id: 'kw', label: '내용 키워드 (한 소분류를 여러 계좌가 나눠 쓸 때, 예: IRP)', value: a.kw },
       { id: 'cash', label: '잔액 — CMA·예적금만 (비우면 납입 원금으로)', type: 'number', value: a.cash || '' }, { id: 'base', label: '기록 전 원금 (납입 기록을 시작하기 전까지 넣은 돈)', type: 'number', value: a.base || '' },
       { id: 'monthly', label: '월 납입 계획', type: 'number', value: a.monthly || '' }] });
     if (r && r._extra) return delAcct(a);
     if (r) {
       const nm = r.name.trim(); if (!nm) return; if (D.accts.some(x => x.name === nm && x !== a)) return toast('이미 있는 계좌 이름이에요');
-      commit(d => { const old = a.name; Object.assign(a, r, { name: nm, kw: r.kw.trim(), cash: ['cma', 'deposit'].includes(r.kind) ? r.cash : 0 }); if (old && old !== nm) d.holdings.forEach(h => { if (h.account === old) h.account = nm; }); if (!d.accts.includes(a)) d.accts.push(a); });
+      commit(d => { const old = a.name; Object.assign(a, r, { name: nm, kw: r.kw.trim(), from: r.link ? r.from : '', cash: ['cma', 'deposit'].includes(r.kind) ? r.cash : 0 }); if (old && old !== nm) d.holdings.forEach(h => { if (h.account === old) h.account = nm; }); if (!d.accts.includes(a)) d.accts.push(a); });
       if (!ds.editAcct) UI.hAcct = a.id; render();
     }
   }
