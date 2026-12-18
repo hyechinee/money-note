@@ -174,7 +174,7 @@ td input.num{text-align:right;max-width:9.5em}
   /* 가계부 내역: 폰에서는 두 줄 한 칸 (내용 · 금액 / 분류 · 날짜 · 결제수단 · 버튼) */
   .txl tr{grid-template-columns:auto auto minmax(0,1fr) 7.6em;grid-template-areas:"m m m n" "c d p a";gap:2px 8px;align-items:center;padding-block:8px}
   .txl td{padding:0}.txl td::before{display:none}
-  .txl td:nth-child(1){grid-area:d;font-size:13px;color:var(--mute)}.txl td:nth-child(2){grid-area:c}.txl td:nth-child(3){grid-area:m;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .txl td:nth-child(1){grid-area:d;font-size:13px;color:var(--mute)}.txl td:nth-child(2){grid-area:c}.txl td:nth-child(5){grid-area:m;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .txl td:nth-child(4){grid-area:p;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txl td.n{grid-area:n;text-align:right;font-weight:600}.txl td.a{grid-area:a;display:flex;justify-content:flex-end}.txl td.a .q{padding:0 5px}.txl td:nth-child(2),.txl td:nth-child(1){min-width:max-content}
 }
 
@@ -373,14 +373,14 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     </div>
     <div class="cards" id="lCards"></div>
 
-    <h2>📊 분류별 지출 <span class="r mute small">▲▼는 직전 3개월 평균과 비교 (진행 중인 달은 오늘까지 비율로)</span></h2>
+    <h2>📊 분류별 지출 <span class="r mute small">▲▼ 직전 3개월 평균 대비</span></h2>
     <div id="lBreak"></div>
 
     <h2>🗓️ 최근 12개월 흐름 <span class="r mute small" id="flowRange"></span></h2>
     <div class="cards" id="flowCards"></div>
-    <div class="legend" style="margin-top:14px"><span><i class="sw" style="background:var(--c1)"></i>수입</span><span><i class="sw" style="background:var(--c2)"></i>소비</span><span><i class="sw" style="background:var(--c3)"></i>저축·투자</span><span class="small">· 막대를 누르면 그 달로 이동해요</span></div>
+    <div class="legend" style="margin-top:14px"><span><i class="sw" style="background:var(--c1)"></i>수입</span><span><i class="sw" style="background:var(--c2)"></i>소비</span><span><i class="sw" style="background:var(--c3)"></i>저축·투자</span><span class="small">· 막대 클릭 = 그 달로</span></div>
     <div class="chart"><svg id="chFlow" height="260" role="img" aria-label="최근 12개월 수입, 소비, 저축·투자"></svg></div>
-    <h3 style="margin:26px 0 4px">🏷️ 분류별 12개월 <span class="small mute" style="font-weight:400">· 막대에 마우스를 올리면 그 달 금액이 보여요</span></h3>
+    <h3 style="margin:26px 0 4px">🏷️ 분류별 12개월</h3>
     <div id="flowTable"></div>
 
     <h2>✍️ 기록하기</h2>
@@ -395,7 +395,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <button class="pri" type="submit">➕ 추가</button>
     </form>
     
-    <p class="small mute" style="margin-top:8px">💡 내용에 <b>안경</b>·<b>렌즈</b>, <b>기부</b>·<b>후원</b>, <b>고향사랑</b>, <b>월세</b>, <b>보험</b>, <b>시장</b>이 들어가면 분류와 상관없이 연말정산에 알아서 반영돼요 (예: ‘다비치안경’, ‘유니세프 후원’). 연말정산 화면에서 찾은 내역을 확인할 수 있어요.</p>
+    <p class="small mute" style="margin-top:8px">💡 내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
 
     <h2>🧾 내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2>
     <div class="row" style="margin-bottom:10px">
@@ -431,12 +431,12 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="acgrid" id="acCards"></div>
 
     <h2>💼 보유 종목 <span class="r row"><button type="button" id="btnFx" title="USD 환율 (미국 종목 원화 환산에 써요) · 눌러서 고치기"></button><button id="btnPricePaste">📋 현재가 한 번에</button><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2>
-    <p class="small mute" style="margin-top:-4px">수량·평균단가 칸은 바로 고칠 수 있어요. 미국 주식은 달러로 적고, 원화는 지금 환율로 계산해요 (산 날 환율은 따지지 않아요). 현재가와 환율은 앱을 열 때마다 구글 시트(GOOGLEFINANCE)에서 알아서 받아 와요 (드라이브 연결 필요). 국내는 6자리 코드, 미국은 티커를 적어 두세요. 못 찾는 종목은 ✏️에서 고치거나 ‘📋 현재가 한 번에’로 넣어요.</p>
+    <p class="small mute" style="margin-top:-4px">미국 주식은 달러, 원화는 지금 환율로 계산. 현재가·환율은 앱 열 때 자동(국내 6자리 코드, 미국 티커).</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
 
     <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 12개월">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 12개월">▶</button></span></h2>
-    <p class="small mute" style="margin-top:-4px">계좌별로 그달 넣은 돈이에요. 계좌 이름을 누르면 설정이 열려요. 📒 계좌는 가계부에 적으면 자동으로 채워지고, 퇴직연금 DC처럼 회사가 넣는 돈은 그달 칸을 눌러 적어요. 아래 ‘월말 평가액’ 칸을 누르면 지난달 평가액을 적을 수 있고(이번 달은 자동), 홈 ‘자산 현황 추이’ 그래프가 이 표를 써요.</p>
+    <p class="small mute" style="margin-top:-4px">📒 = 가계부에서 자동. 빈 칸·월말 평가액은 눌러서 입력, 계좌 이름은 설정.</p>
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
 
     <h2>🏠 주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
@@ -475,11 +475,11 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h1>데이터·설정</h1>
 
     <h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2>
-    <p class="small mute" style="margin-top:-4px">종류에 따라 연말정산 카드 공제율이 달라져요. 현금성(체크카드·페이·지역화폐·현금영수증) 30%, 신용카드 15%, 계좌이체는 공제 제외.</p>
+    <p class="small mute" style="margin-top:-4px">공제율: 현금성 30% · 신용카드 15% · 계좌이체 제외</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
 
     <details class="sec"><summary><h2>🏷️ 가계부 분류</h2></summary>
-    <p class="small mute" style="margin-top:-4px">대분류 › 중분류 › 소분류 순서예요. 소분류는 쉼표로 구분해 ‘이모지 이름’으로 적어요 (예: <code>☕ 편의점·카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역과 규칙도 함께 바뀌고, 지운 소분류의 내역은 ‘미분류’로 남아요.</p>
+    <p class="small mute" style="margin-top:-4px">소분류는 쉼표로 구분 (<code>☕ 편의점·카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역도 같이 바뀌어요.</p>
     <div class="tree" id="treeBox"></div>
     <div class="row" style="margin-top:10px"><button id="btnAddGroup">➕ 대분류 추가</button></div>
     <h3 style="margin-top:18px">💰 수입 분류</h3>
@@ -487,37 +487,37 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     </details>
 
     <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2></summary>
-    <p class="small mute" style="margin-top:-4px">확인 목록에서 분류를 고르면 가맹점별로 기억해서 다음부터 자동으로 골라요.</p>
+    <p class="small mute" style="margin-top:-4px">가맹점별로 고른 분류를 기억해요.</p>
     <div id="ruleList" class="row"></div>
     </details>
 
     <h2 id="goalHead">🐷 저축 목표</h2>
-    <p class="small mute" style="margin-top:-4px">기준 수입(월급여)의 몇 % 이상을 저축·투자로 보낼지 정해요. 가계부·홈의 저축·투자 카드와 홈 알림이 이 목표를 기준으로 나와요.</p>
+    <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
 
     <h2 id="taxbase">🧾 연말정산 기본 정보</h2>
-    <p class="small mute" style="margin-top:-4px">해마다 크게 바뀌지 않는 정보예요. 한 번 넣어 두면 연말정산 화면이 이 값으로 계산해요. 연봉이 바뀌면 여기서만 고치면 돼요.</p>
+    <p class="small mute" style="margin-top:-4px">연말정산 계산에 쓰는 값.</p>
     <div class="box"><div class="props" id="taxBaseBox"></div></div>
 
     <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
     <h3 style="margin-top:6px">☁️ 구글 드라이브 동기화</h3>
     <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
-    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">바꾼 내용은 바로 드라이브의 ‘머니 노트/data.json’에 저장되고, 매일 새벽 ‘백업’ 폴더에 사본이 남아요. 폰에서 읽은 카드 문자·알림도 여기로 들어와 확인을 기다려요.</p>
+    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">드라이브 ‘머니 노트/data.json’에 바로 저장, 매일 새벽 백업.</p>
     <div id="syncForm">
     <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
     </div>
     <h3 style="margin-top:22px">💾 백업과 복원</h3>
-    <p class="small mute" style="margin-top:-4px">데이터는 드라이브가 매일 새벽 ‘머니 노트/백업’ 폴더에 사본을 60개까지 남겨요. 그날로 돌아가고 싶으면 <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a>의 ‘머니 노트 › 백업’에서 원하는 날짜 파일을 내려받아 아래 ‘파일로 복원’에 넣으세요.</p>
+    <p class="small mute" style="margin-top:-4px">백업: <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a> ‘머니 노트 › 백업’(최근 60개) → 내려받아 ‘파일로 복원’.</p>
     <div class="row">
       <button id="btnExport">⬇️ JSON 파일 저장</button>
       <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
-    <p class="small mute" style="margin-top:8px">복원하면 지금 데이터가 파일 내용으로 통째로 바뀌고, 드라이브에 연결돼 있으면 드라이브의 data.json도 덮어써요.</p>
+    <p class="small mute" style="margin-top:8px">복원하면 지금 데이터와 드라이브 data.json을 덮어써요.</p>
     <h3 style="margin-top:22px">🧹 되돌리기·초기화</h3>
     <div class="row"><button id="btnUndo" disabled>↩️ 되돌리기</button><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
-    <p class="small mute">‘되돌리기’는 방금 한 일을 하나씩 되돌려요 (PC는 Ctrl+Z). 복원·지우기 직후에도 되돌릴 수 있어요.</p>
+    <p class="small mute">되돌리기: Ctrl+Z</p>
     </details>
   </div>
 </section>
@@ -532,7 +532,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <div id="tip" hidden></div>
 <datalist id="acctList"></datalist>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">📥 확인할 결제 내역</h2><p class="small mute" style="margin:4px 0 0">폰에서 읽은 카드 문자·알림이에요. 날짜·가맹점·금액·분류가 맞는지 확인하고 추가해 주세요.</p></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에 할게요</button><button class="pri" id="revAll">✅ 남은 항목 모두 추가</button></div></dialog>
+<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">📥 확인할 결제 내역</h2><p class="small mute" style="margin:4px 0 0">폰에서 읽은 결제 내역. 확인하고 추가하세요.</p></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에 할게요</button><button class="pri" id="revAll">✅ 남은 항목 모두 추가</button></div></dialog>
 
 <script>
 {
@@ -1212,9 +1212,10 @@ function renderLedger() {
   $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 ✍️'}</div>`;
 }
 function txTable(list) {
-  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th>결제수단</th><th class="n">금액</th><th></th></tr></thead><tbody>` +
-    list.map(t => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td><td>${esc(t.memo)}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td><td class="mute">${esc(t.account)}</td>` +
+  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>내용</th><th></th></tr></thead><tbody>` +
+    list.map(t => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td>` +
       `<td class="n ${t.type === 'income' ? 'up' : ''}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}${t.mine != null ? `<br><span class="small mute" title="나눠 낸 결제: 통계에는 내 몫만 들어가요">🤝 내 몫 ${won(t.mine)}</span>` : ''}</td>` +
+      `<td class="mute">${esc(t.account)}</td><td>${esc(t.memo)}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td>` +
       `<td class="a"><button class="q" data-edit-tx="${esc(t.id)}" aria-label="수정">✏️</button><button class="q" data-del-tx="${esc(t.id)}" aria-label="삭제">🗑️</button></td></tr>`).join('') + '</tbody></table></div>';
 }
 
@@ -1269,7 +1270,7 @@ function renderFlow() {
   const block = (title, arr) => arr.length ? `<div class="gh">${title}</div>` + arr.sort((a, b) => b.av - a.av).map(x => { const mx = Math.max(...x.v, 1);
     return `<div class="r1"><span>${esc(x.m.emoji)} ${esc(x.m.name)}</span><span class="av">${wonK(x.av)}<small>월평균</small></span><span class="sl">${x.v.map((v, i) => `<span class="${i === last ? 'now' : ''}" data-t="${esc(`${x.m.emoji} ${x.m.name}`)}|${mLabel(months[i])}|${v}"><i style="height:${(v / mx * 100).toFixed(0)}%;background:${col(x.g)}"></i></span>`).join('')}</span><span class="dl">${fd(x.v[last], x.pv)}</span></div>`; }).join('') : '';
   $('#flowTable').innerHTML = `<div class="spk">${block('💸 소비 · 월평균 큰 순서', list.filter(x => !x.g.saving))}${block('🐷 저축·투자', list.filter(x => x.g.saving))}</div>
-    <p class="small mute" style="margin-top:6px">막대 = 월별 금액 (맨 오른쪽 진한 막대가 ${mShort(months[last])}) · ▲▼ = ${mShort(months[last])}가 ${fw}보다</p>`;
+    <p class="small mute" style="margin-top:6px">▲▼ ${mShort(months[last])} vs ${fw}</p>`;
 }
 
 /* ---------- 확인 대기 목록 (폰 문자·알림에서 읽은 항목) ---------- */
@@ -1583,7 +1584,7 @@ function renderTax() {
   $('#tCardBar').innerHTML = `<div class="track" style="height:18px;margin:34px 0 8px"><div class="fill" style="width:${(t.cardTotal / scale * 100).toFixed(1)}%;background:${t.cardTotal < t.floor ? 'var(--cx)' : 'var(--c3)'}"></div>
     <div class="mk" style="left:${(t.floor / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;bottom:22px;left:-3em;white-space:nowrap">🚪 25% ${wonK(t.floor)}</span></div>
     <div class="mk" style="left:${(Math.min(cap, scale) / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;top:22px;right:-1em;white-space:nowrap">🏁 한도 ${wonK(cap)}</span></div></div>
-    <p class="small mute" style="margin:26px 0 0">${D.tax.basis === 'proj' && proj > 1 ? `지금까지 쓴 금액을 연말까지 늘려 잡은 예상치예요 (×${proj.toFixed(2)}). ` : ''}카드 사용 합계 <b>${won(t.cardTotal)}</b> · 🚪 문턱은 총급여의 25%, 🏁 한도는 문턱 이후 체크카드로만 채울 때 기본한도에 닿는 지점이에요.</p>`;
+    <p class="small mute" style="margin:26px 0 0">카드 사용 합계 <b>${won(t.cardTotal)}</b>${D.tax.basis === 'proj' && proj > 1 ? ` (연말 예상 ×${proj.toFixed(2)})` : ''} · 🚪 총급여 25% · 🏁 기본한도</p>`;
   const ov = D.tax.ov;
   $('#tCardTable').innerHTML = `<thead><tr><th>구분</th><th class="n">가계부 기준</th><th class="n">계산에 쓴 금액</th><th class="n">공제율</th><th class="n">문턱 차감</th><th class="n">공제액</th></tr></thead><tbody>` +
     CARD_KEYS.map(([k, label]) => {
@@ -1817,8 +1818,8 @@ document.addEventListener('click', async e => {
     const rP = dialog({ title: '✏️ 내역 수정', fields: [{ id: 'date', label: '날짜', type: 'date', value: t.date, required: true }, { id: 'type', label: '구분', type: 'select', options: [['expense', '지출'], ['income', '수입']], value: t.type },
       { id: 'category', label: '분류', html: `<optgroup label="💰 수입">${catOptions('income', t.category)}</optgroup>` + catOptions('expense', t.category, [t.category]) },
       { id: 'amount', label: '금액(원)', type: 'number', value: t.amount, required: true }, { id: 'memo', label: '내용', value: t.memo }, { id: 'account', label: '결제수단', value: t.account, list: 'acctList' },
-      { id: 'split', label: '🤝 다른 사람과 나눠 냈어요 (내가 먼저 결제하고 일부를 돌려받음)', type: 'checkbox', value: t.mine != null },
-      { id: 'mine', label: '내 몫(원) · 소비 통계에는 이 금액만, 연말정산에는 결제 금액 전체가 들어가요', type: 'number', value: t.mine ?? '' }] });
+      { id: 'split', label: '🤝 나눠 냄 (일부 돌려받음)', type: 'checkbox', value: t.mine != null },
+      { id: 'mine', label: '내 몫(원) · 통계엔 내 몫, 연말정산엔 전액', type: 'number', value: t.mine ?? '' }] });
     const fAmt = $('#f_amount'), fSplit = $('#f_split'), fMine = $('#f_mine'), fType = $('#f_type');
     const syncSplit = () => { const on = fType.value === 'expense'; fSplit.closest('label').hidden = !on; fMine.closest('label').hidden = !on || !fSplit.checked; fMine.required = on && fSplit.checked; };
     fSplit.onchange = () => { if (fSplit.checked && fMine.value === '') fMine.value = commaStr(Math.round(Math.abs(num(fAmt.value)) / 2)); syncSplit(); if (fSplit.checked) fMine.select(); };
@@ -1830,11 +1831,11 @@ document.addEventListener('click', async e => {
   }
   if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
   if (b.id === 'btnFx') {
-    const r = await dialog({ title: '💵 USD 환율', text: '미국 종목의 평가금액·매입금액을 원화로 바꿀 때 써요 (산 날 환율은 따지지 않고 지금 환율 하나로 계산). 드라이브를 연결하면 앱을 열 때 현재가와 함께 알아서 들어와요.', fields: [{ id: 'usd', label: '1달러 = ? 원', type: 'number', value: D.fx.USD }] });
+    const r = await dialog({ title: '💵 USD 환율', text: '미국 종목 원화 환산용. 앱 열 때 자동으로 갱신돼요.', fields: [{ id: 'usd', label: '1달러 = ? 원', type: 'number', value: D.fx.USD }] });
     if (r && num(r.usd) > 0) commit(d => { d.fx.USD = num(r.usd); d.fx.at = new Date().toISOString(); });
   }
   if (b.id === 'btnPricePaste') {
-    const r = await dialog({ title: '📋 현재가 한 번에 넣기', text: '한 줄에 하나씩 ‘종목코드(또는 종목명) 가격’으로 붙여넣으세요. 엑셀·구글 시트에서 두 열을 복사해도 돼요. 예) 005930 71200 / AAPL 231.5 · 환율도 같이: USD 1385', ok: '반영하기', fields: [{ id: 'txt', label: '붙여넣기', type: 'textarea', value: '' }] });
+    const r = await dialog({ title: '📋 현재가 한 번에 넣기', text: '한 줄에 ‘종목코드 가격’. 예) 005930 71200 / AAPL 231.5 / USD 1385', ok: '반영하기', fields: [{ id: 'txt', label: '붙여넣기', type: 'textarea', value: '' }] });
     if (!r) return;
     const lines = String(r.txt).split(/[\n\r;]+/).map(x => x.trim()).filter(Boolean);
     let hit = 0; const miss = [];
@@ -1880,7 +1881,7 @@ document.addEventListener('click', async e => {
   if (ds.mshift) { const cur = thisMonth(), e = addMonth(UI.mEnd && UI.mEnd < cur ? UI.mEnd : cur, +ds.mshift); UI.mEnd = e >= cur ? '' : e; renderAcMonth(); return; }
   if (ds.mval) {
     const m = ds.mval, sn = D.snapshots.find(x => x.month === m);
-    const r = await dialog({ title: `💰 ${mLabel(m)} 월말 평가액`, text: `그달 말 모든 계좌 평가액 합계예요 (증권사 앱의 월말 잔고). 누적 원금 ${won(principalAt(D, m))}은 납입 기록으로 자동 계산돼요. 비우고 저장하면 이 달 기록을 지워요.`, fields: [{ id: 'assets', label: '평가액 (원)', type: 'number', value: sn?.assets || '' }] });
+    const r = await dialog({ title: `💰 ${mLabel(m)} 월말 평가액`, text: `월말 전체 평가액 (누적 원금 ${won(principalAt(D, m))}). 비우면 삭제.`, fields: [{ id: 'assets', label: '평가액 (원)', type: 'number', value: sn?.assets || '' }] });
     if (!r) return;
     commit(d => {
       const x = d.snapshots.find(y => y.month === m);
