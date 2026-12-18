@@ -1149,7 +1149,7 @@ function renderHome() {
   drawDonut($('#chHome'), grp, gt);
   $('#hAllocList').innerHTML = dlist(grp, gt) || '<div class="empty">포트폴리오에 계좌를 추가하세요.</div>';
 
-  $('#hSpendTitle').innerHTML = `💸 ${Number(thisMonth().slice(5))}월 소비 <span class="r mute small">${won(m.exp)}</span>`;
+  $('#hSpendTitle').textContent = `💸 ${Number(thisMonth().slice(5))}월 소비`;
   $('#hSpend').innerHTML = midBars(thisMonth());
 }
 /* 계좌 묶음별 평가액 (홈·포트폴리오 도넛) */
