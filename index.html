@@ -93,6 +93,11 @@ code{background:var(--call);padding:1px 6px;border-radius:4px;font-size:.9em;ove
 main{position:relative}
 .page h2{font-size:21px;margin:40px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .page h2 .r{margin-left:auto;font-size:15px;font-weight:400}
+details.sec>summary{list-style:none;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h2::after{content:"▸";color:var(--mute);font-size:18px;transition:transform .15s}
+details.sec[open]>summary h2::after{transform:rotate(90deg)}
+details.sec>summary:hover h2{opacity:.8}
 .page h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;gap:18px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -382,7 +387,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <button class="pri" type="submit">➕ 추가</button>
     </form>
     
-    <p class="small mute" style="margin-top:8px">💡 내용에 <b>안경</b>·<b>렌즈</b>, <b>기부</b>·<b>후원</b>, <b>고향사랑</b>, <b>월세</b>, <b>보험</b>, <b>시장</b>이 들어가면 분류와 상관없이 연말정산에 알아서 반영돼요 (예: ‘다비치안경’, ‘유니세프 후원’). 연말정산 화면에서 찾은 내역을 확인할 수 있어요.<br>📄 카드 명세서 파일은 <a href="#data">데이터·설정</a>에서 한 번에 올릴 수 있어요.</p>
+    <p class="small mute" style="margin-top:8px">💡 내용에 <b>안경</b>·<b>렌즈</b>, <b>기부</b>·<b>후원</b>, <b>고향사랑</b>, <b>월세</b>, <b>보험</b>, <b>시장</b>이 들어가면 분류와 상관없이 연말정산에 알아서 반영돼요 (예: ‘다비치안경’, ‘유니세프 후원’). 연말정산 화면에서 찾은 내역을 확인할 수 있어요.</p>
 
     <h2>🧾 내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2>
     <div class="row" style="margin-bottom:10px">
@@ -462,25 +467,30 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h1>데이터·설정</h1>
 
     <h2 id="sync">☁️ 구글 드라이브 동기화</h2>
+    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
+    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">바꾼 내용은 바로 드라이브의 ‘머니 노트/data.json’에 저장되고, 매일 새벽 ‘백업’ 폴더에 사본이 남아요. 폰에서 읽은 카드 문자·알림도 여기로 들어와 확인을 기다려요.</p>
+    <div id="syncForm">
     <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
-    <p class="small mute" style="margin-top:-4px">바꾼 내용은 바로 드라이브의 ‘머니 노트/data.json’에 저장되고, 매일 새벽 ‘백업’ 폴더에 사본이 남아요. 폰에서 읽은 카드 문자·알림도 여기로 들어와 확인을 기다려요.</p>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
-    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button><button id="btnSyncNow" hidden>🔄 지금 맞추기</button><button id="btnSyncOff" hidden>연결 끊기</button><span class="small mute" id="syncState"></span></div>
-
-    <h2>🏷️ 가계부 분류</h2>
-    <p class="small mute" style="margin-top:-4px">대분류 › 중분류 › 소분류 순서예요. 소분류는 쉼표로 구분해 ‘이모지 이름’으로 적어요 (예: <code>☕ 편의점/카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역과 규칙도 함께 바뀌고, 지운 소분류의 내역은 ‘미분류’로 남아요.</p>
-    <div class="tree" id="treeBox"></div>
-    <div class="row" style="margin-top:10px"><button id="btnAddGroup">➕ 대분류 추가</button></div>
-    <h3 style="margin-top:18px">💰 수입 분류</h3>
-    <textarea id="incList" rows="2" aria-label="수입 분류 (쉼표로 구분)"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
+    </div>
 
     <h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2>
     <p class="small mute" style="margin-top:-4px">종류에 따라 연말정산 카드 공제율이 달라져요. 현금성(체크카드·페이·지역화폐·현금영수증) 30%, 신용카드 15%, 계좌이체는 공제 제외.</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
 
-    <h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2>
+    <details class="sec"><summary><h2>🏷️ 가계부 분류</h2></summary>
+    <p class="small mute" style="margin-top:-4px">대분류 › 중분류 › 소분류 순서예요. 소분류는 쉼표로 구분해 ‘이모지 이름’으로 적어요 (예: <code>☕ 편의점/카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역과 규칙도 함께 바뀌고, 지운 소분류의 내역은 ‘미분류’로 남아요.</p>
+    <div class="tree" id="treeBox"></div>
+    <div class="row" style="margin-top:10px"><button id="btnAddGroup">➕ 대분류 추가</button></div>
+    <h3 style="margin-top:18px">💰 수입 분류</h3>
+    <textarea id="incList" rows="2" aria-label="수입 분류 (쉼표로 구분)"></textarea>
+    </details>
+
+    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">확인 목록에서 분류를 고르면 가맹점별로 기억해서 다음부터 자동으로 골라요.</p>
     <div id="ruleList" class="row"></div>
+    </details>
 
     <h2 id="goalHead">🐷 저축 목표</h2>
     <p class="small mute" style="margin-top:-4px">기준 수입(월급여)의 몇 % 이상을 저축·투자로 보낼지 정해요. 가계부·홈의 저축·투자 카드와 홈 알림이 이 목표를 기준으로 나와요.</p>
@@ -491,16 +501,15 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="box"><div class="props" id="taxBaseBox"></div></div>
 
     <h2>💾 백업과 복원</h2>
+    <p class="small mute" style="margin-top:-4px">데이터는 드라이브가 매일 새벽 ‘머니 노트/백업’ 폴더에 사본을 60개까지 남겨요. 그날로 돌아가고 싶으면 <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a>의 ‘머니 노트 › 백업’에서 원하는 날짜 파일을 내려받아 아래 ‘파일로 복원’에 넣으세요.</p>
     <div class="row">
       <button id="btnExport">⬇️ JSON 파일 저장</button>
-      <button id="btnCopy">📋 JSON 복사</button>
-      <input type="file" id="fileImport" accept=".json,application/json" style="width:auto;flex:1 1 220px">
+      <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
-    <label style="margin-top:10px">또는 JSON 붙여넣기<textarea id="pasteJson" placeholder='{"version":3, ...}'></textarea></label>
-    <div class="row" style="margin-top:8px"><button id="btnPaste">붙여넣은 내용으로 복원</button></div>
+    <p class="small mute" style="margin-top:8px">복원하면 지금 데이터가 파일 내용으로 통째로 바뀌고, 드라이브에 연결돼 있으면 드라이브의 data.json도 덮어써요.</p>
 
     <h2>🧹 초기화</h2>
-    <div class="row"><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button><button id="btnSample">🧪 예시 데이터 불러오기</button></div>
+    <div class="row"><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
     <p class="small mute">실행 전 상태는 ‘되돌리기’로 복구할 수 있어요.</p>
   </div>
 </section>
@@ -1046,7 +1055,10 @@ function autoPrices() { // 앱(사이트)을 열 때마다 한 번, 켜 둔 채 
 function renderSync() {
   const on = syncOn();
   $('#syncUrl').value = S.url; $('#syncKey').value = S.key;
-  $('#btnSyncNow').hidden = $('#btnSyncOff').hidden = !on;
+  if (!on) UI.syncEdit = false;
+  $('#syncOnRow').hidden = $('#syncOnNote').hidden = !on; // 연결되면 상태 한 줄만, 주소·비밀키 칸은 ‘바꾸기’를 눌러야 보여요
+  $('#syncForm').hidden = on && !UI.syncEdit;
+  $('#btnSyncEdit').textContent = UI.syncEdit ? '닫기' : '⚙️ 주소·비밀키 바꾸기';
   $('#btnSyncOn').textContent = on ? '🔁 다시 연결' : '🔗 연결하기';
   $('#syncCallout').hidden = on;
   syncStatus();
@@ -1058,7 +1070,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !S.dirty) sync
    7. 라우팅
    ===================================================================== */
 const VIEWS = ['home', 'ledger', 'invest', 'tax', 'data'];
-const UI = { mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, st: null };
+const UI = { mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
 function route() {
   const h = location.hash.slice(1);
   UI.view = VIEWS.includes(h) ? h : 'home';
@@ -1721,9 +1733,8 @@ function toast(msg) { document.querySelector('.toast')?.remove(); const t = docu
    ===================================================================== */
 function download(name, text, type) {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('⬇️ ' + name); }
-  catch { toast('이 화면에서는 파일 저장이 막혀 있어요. ‘복사’를 쓰세요.'); }
+  catch { toast('이 화면에서는 파일 저장이 막혀 있어요. PC에서 저장하거나 드라이브의 백업 폴더를 쓰세요.'); }
 }
-async function copy(text) { try { await navigator.clipboard.writeText(text); toast('📋 복사했어요'); } catch { $('#pasteJson').value = text; $('#pasteJson').select(); toast('자동 복사가 막혀 있어 아래 칸에 넣었어요. 직접 복사하세요.'); } }
 function importText(text) {
   let d; try { d = normalize(JSON.parse(text)); } catch (e) { return toast('JSON을 읽지 못했어요: ' + e.message); }
   d.updatedAt = new Date().toISOString(); d.isSample = false; replaceAll(d, `✅ 복원했어요 · 내역 ${d.transactions.length}건`);
@@ -1961,17 +1972,20 @@ $('#btnSyncOn').onclick = async () => {
   catch (e) { Object.assign(S, old); return toast('⚠️ 연결 실패: ' + (e.name === 'AbortError' ? '응답이 없어요' : e.message)); }
   if (url !== old.url) S.rev = -1;
   S.dirty = !D.isSample && (D.transactions.length > 0 || D.holdings.length > 0); // 이 기기에 진짜 데이터가 있으면 드라이브 것과 비교해 물어봄
-  saveS(); renderSync(); toast('🔗 연결했어요. 드라이브와 맞추는 중…'); await syncNow({ toast: true }); render();
+  UI.syncEdit = false; saveS(); renderSync(); toast('🔗 연결했어요. 드라이브와 맞추는 중…'); await syncNow({ toast: true }); render();
 };
 $('#btnSyncNow').onclick = () => syncNow({ toast: true });
+$('#btnSyncEdit').onclick = () => { UI.syncEdit = !UI.syncEdit; renderSync(); };
 $('#btnSyncOff').onclick = async () => { if (!await dialog({ title: '연결을 끊을까요?', text: '이 기기의 데이터는 그대로 남고, 드라이브와 더 이상 맞추지 않아요. 드라이브의 데이터도 그대로예요.', ok: '연결 끊기' })) return; Object.assign(S, { url: '', key: '', rev: -1, dirty: false, at: '' }); saveS(); render(); toast('연결을 끊었어요'); };
 
 // 백업
 $('#btnExport').onclick = () => download(`money-note-${todayStr()}.json`, JSON.stringify(D, null, 1), 'application/json');
-$('#btnCopy').onclick = () => copy(JSON.stringify(D));
-$('#fileImport').onchange = async e => { const f = e.target.files[0]; if (f) importText(await f.text()); e.target.value = ''; };
-$('#btnPaste').onclick = () => { const t = $('#pasteJson').value.trim(); if (t) importText(t); };
-$('#btnClear').onclick = async () => { const r = await dialog({ title: '🗑️ 모든 데이터를 지울까요?', text: '내역, 자산, 연말정산 정보가 모두 지워져요. 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.', ok: '모두 지우기', danger: true }); if (r) { commit(d => Object.assign(d, emptyData())); toast('🌱 빈 노트로 시작해요'); } };
+$('#fileImport').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!await dialog({ title: '📂 이 파일로 복원할까요?', text: `‘${f.name}’ 내용으로 지금 데이터를 통째로 바꿔요.${syncOn() ? ' 드라이브의 데이터도 함께 바뀌어요.' : ''} 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.`, ok: '복원하기', danger: true })) return;
+  importText(await f.text());
+};
+$('#btnClear').onclick = async () => { const r = await dialog({ title: '🗑️ 모든 데이터를 지울까요?', text: `내역, 자산, 연말정산 정보가 모두 지워져요.${syncOn() ? ' 드라이브의 데이터도 비워져요(어제까지의 사본은 백업 폴더에 남아요).' : ''} 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.`, ok: '모두 지우기', danger: true }); if (r) { commit(d => Object.assign(d, emptyData())); toast('🌱 빈 노트로 시작해요'); } };
 async function delAcct(a) {
   const n = acctHold(a).length;
   if (!await dialog({ title: `🗑️ ‘${a.name}’ 계좌를 지울까요?`, text: `${n ? `종목 ${n}개와 ` : ''}직접 적은 납입 기록이 함께 지워져요. 가계부 내역은 그대로예요.`, ok: '지우기', danger: true })) return;
@@ -1979,7 +1993,6 @@ async function delAcct(a) {
   }
 function uniqName(base, list) { let n = base, i = 2; while (list.includes(n)) n = `${base} ${i++}`; return n; }
 function allMids() { return D.tree.flatMap(g => g.mids.map(m => m.name)); }
-$('#btnSample').onclick = () => replaceAll(sampleData(), '🧪 예시 데이터를 불러왔어요');
 
 /* =====================================================================
    17. 시작 — 확인 대기 항목이 있으면 팝업으로 물어봅니다
