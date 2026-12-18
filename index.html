@@ -1620,7 +1620,7 @@ function renderTax() {
   const t = taxCalc(), { L, proj } = taxInputs(), paid = paidOf(), autoPaid = T.paid == null || T.paid === '', refund = paid ? Math.round(paid * 1.1) - t.total : null;
   const last = histRefund(D.tax.hist[TAX.year - 1]);
   $('#tCards').innerHTML = [refund == null ? ['💰 예상 환급', '—', '원천징수 세액을 넣으면 계산돼요'] : [refund >= 0 ? '💰 예상 환급' : '😢 예상 추가 납부', `<span class="${refund >= 0 ? 'up' : 'down'}">${won(Math.abs(refund))}</span>`, last == null ? `뗀 세금 ${wonK(Math.round(paid * 1.1))}${autoPaid ? ' (추정)' : ''}` : `작년 ${last >= 0 ? '환급' : '납부'} ${wonK(Math.abs(last))} · ${refund - last >= 0 ? '▲' : '▼'} ${wonK(Math.abs(refund - last))}`],
-    ['🧮 예상 결정세액', won(t.total), `지방세 포함 · 실효세율 ${(t.total / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
+    ['🧮 예상 결정세액', won(t.total), `지방세 포함 · 실효세율 ${(t.finalTax / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 카드 진행 막대
