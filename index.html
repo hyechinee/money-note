@@ -160,7 +160,7 @@ tbody tr:hover{background:var(--hover)}
 td.n,th.n{text-align:right;white-space:nowrap}
 td.a{white-space:nowrap;text-align:right}
 td input,td select{min-height:36px;padding:4px 8px}
-td input[type=number]{text-align:right;max-width:9.5em}
+td input.num{text-align:right;max-width:9.5em}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 @media(max-width:600px){
   table{font-size:14px}
@@ -170,7 +170,7 @@ td input[type=number]{text-align:right;max-width:9.5em}
   .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}
   .stack td:empty{display:none}
   .stack td.a,.stack td.n{text-align:start}
-  .stack td input[type=number]{text-align:left}
+  .stack td input.num{text-align:left}
 }
 
 /* 막대 행 */
@@ -537,6 +537,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const pad = n => String(n).padStart(2, '0');
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
 const num = v => { const n = Number(String(v ?? '').replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
+/* 숫자 입력 칸: 천 단위 쉼표 (type=number 칸은 화면에 나올 때 글자 칸으로 바꿔요. 값은 num()이 쉼표를 빼고 읽어요) */
+const commaStr = s => { s = String(s ?? '').replace(/[^\d.\-]/g, ''); const neg = s.startsWith('-'); s = s.replace(/-/g, ''); const i = s.indexOf('.'), ip = (i < 0 ? s : s.slice(0, i)).replace(/^0+(?=\d)/, ''), fp = i < 0 ? '' : '.' + s.slice(i + 1).replace(/\./g, ''); return (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + fp; };
+function commaInput(el) { const v = el.value, c = el.selectionStart ?? v.length, keep = v.slice(0, c).replace(/[^\d.\-]/g, '').length, nv = commaStr(v); if (nv === v) return; el.value = nv; if (document.activeElement !== el) return; let k = 0, p = 0; while (p < nv.length && k < keep) { if (/[\d.\-]/.test(nv[p])) k++; p++; } el.setSelectionRange(p, p); }
+function numify(root) { root.querySelectorAll?.('input[type=number], input[inputmode=decimal]:not(.num)').forEach(el => { if (el.type === 'number') { el.inputMode = el.step === '1' || el.step === '10000' || el.inputMode === 'numeric' ? 'numeric' : 'decimal'; el.type = 'text'; } el.classList.add('num'); el.autocomplete = 'off'; el.value = commaStr(el.value); if (/^-?\d+(\.\d+)?$/.test(el.placeholder)) el.placeholder = commaStr(el.placeholder); }); }
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches?.('input') ? numify(n.parentNode || n) : numify(n))))).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('input', e => { if (e.target.classList?.contains('num')) commaInput(e.target); }, true);
+document.addEventListener('DOMContentLoaded', () => numify(document));
+numify(document);
 const won = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toLocaleString('ko-KR') + '원';
 const wonK = n => { // 1.2억, 350만
   const a = Math.abs(n), s = n < 0 ? '-' : '';
@@ -570,7 +578,7 @@ const TREE_DEF = [
 ];
 const INCOME_DEF = ['월급여', '주식 배당금', '상여금', '기타수익'];
 const EMOJI_DEF = {
-  '전세대출 이자': '🏠', '관리비': '🧾', '가스비': '🔥', '통신비': '📱', '보험': '🛡️', '주택청약': '🏡', '적금': '🐷', '연금저축·IRP': '🧓', 'ISA': '🧺', '주식 계좌': '📈',
+  '전세대출 이자': '🏠', '관리비': '🧾', '가스비': '🔥', '통신비': '📱', '보험': '🛡️', '주택청약': '🏡', '적금': '🐷', '연금저축·IRP': '🧓', 'ISA': '🌱', '주식 계좌': '📈',
   '대중교통': '🚌', '택시·대리': '🚕', '주유·주차': '⛽', '차관리': '🔧', '마트·컬리': '🛒', '외식·배달': '🍽️', '편의점·카페': '☕', '생활용품': '🧻', '생활_기타': '📦',
   '의류·패션': '👗', '미용': '💇', '화장품': '💄', '여행·문화': '✈️', '친목': '🍻', '운동': '💪', '여가_기타': '🎈', '병원·약국': '💊', '영양제': '🍊',
   '가족': '👨‍👩‍👧', '축의·조의': '💐', '세금': '🏛️', '기타': '📦', '월급여': '💼', '주식 배당금': '💸', '상여금': '🎁', '기타수익': '➕'
@@ -584,8 +592,8 @@ const OLD_MAP = { '식비': '외식·배달', '카페·간식': '편의점·카�
   '문화·여가': '여행·문화', '운동': '운동', '경조사': '축의·조의', '기부': '기타', '보험': '보험', '교육': '기타', '기타': '기타', '급여': '월급여', '부수입': '기타수익', '이자·배당': '주식 배당금', '기타수입': '기타수익' };
 const GROUP_TAG = [5, 4, 3, 7, 6, 2, 1, 8]; // 대분류 순서별 태그 색 (t0 = 미분류)
 /* 투자 계좌 종류: [이모지, 이름, 분포 묶음] */
-const KINDS = { general: ['📊', '일반 위탁', 'general'], isa: ['🧺', 'ISA', 'isa'], pension: ['🧓', '연금저축', 'pension'], irp: ['🧓', 'IRP', 'pension'], dc: ['🏢', '퇴직연금(DC)', 'pension'], deposit: ['🐷', '예적금', 'deposit'], cma: ['💵', 'CMA·파킹', 'cash'] };
-const AGROUPS = [['general', '📊 일반 위탁'], ['isa', '🧺 ISA'], ['pension', '🧓 연금 (퇴직·개인)'], ['deposit', '🐷 예적금'], ['cash', '💵 현금 (CMA)']]; // 순서 = 차트 색 순서
+const KINDS = { general: ['📊', '일반 위탁', 'general'], isa: ['🌱', 'ISA', 'isa'], pension: ['🧓', '연금저축', 'pension'], irp: ['🧓', 'IRP', 'pension'], dc: ['🏢', '퇴직연금(DC)', 'pension'], deposit: ['🐷', '예적금', 'deposit'], cma: ['💵', 'CMA·파킹', 'cash'] };
+const AGROUPS = [['general', '📊 일반 위탁'], ['isa', '🌱 ISA'], ['pension', '🧓 연금 (퇴직·개인)'], ['deposit', '🐷 예적금'], ['cash', '💵 현금 (CMA)']]; // 순서 = 차트 색 순서
 const PEN_KIND = { pension: '연금저축', irp: 'IRP', dc: '퇴직연금(DC)' };
 const ACC_TYPES = { check: '💚 현금성 · 체크카드·페이 (30%)', cashrc: '🧾 현금성 · 현금영수증 (30%)', credit: '💳 신용카드 (15%)', none: '🏦 현금 · 계좌이체 (공제 제외)' };
 /* 연말정산에 쓰는 소분류 (분류 이름을 바꾸면 여기도 맞춰 주세요) */
@@ -648,7 +656,7 @@ const KEYWORDS = [
    ===================================================================== */
 function emptyData() {
   return {
-    version: 6, updatedAt: new Date().toISOString(), isSample: false,
+    version: 7, updatedAt: new Date().toISOString(), isSample: false,
     tree: treeDefault(),  // [{ name, emoji, saving, mids: [{ name, emoji, subs: [소분류] }] }]
     categories: { income: INCOME_DEF.slice() },
     emoji: { ...EMOJI_DEF }, // { 소분류·수입 분류: 이모지 }
@@ -726,7 +734,8 @@ function normalize(d) {
   if (v < 6) { // v5 이하: 기본 이모지 바꾸기 (예전 기본값 그대로 쓰던 것만)
     for (const [c, a, b] of [['대중교통', '🚇', '🚌'], ['외식·배달', '🍜', '🍽️'], ['운동', '🏋️', '💪'], ['주식 배당금', '🪙', '💸']]) if (o.emoji[c] === a) o.emoji[c] = b;
   }
-  o.version = 6;
+  if (v < 7 && o.emoji['ISA'] === '🧺') o.emoji['ISA'] = '🌱'; // v6 이하: ISA 기본 이모지 바꾸기
+  o.version = 7;
   return o;
 }
 function treeDefault() { return TREE_DEF.map(([name, emoji, saving, mids]) => ({ name, emoji, saving, mids: mids.map(([name, emoji, subs]) => ({ name, emoji, subs: subs.slice() })) })); }
@@ -737,7 +746,7 @@ function guessAccType(name) { return /체크/.test(name) ? 'check' : /현금영�
 
 /* 예시 데이터: 올해 1월부터 오늘까지 */
 function sampleData() {
-  const d = emptyData(); d.isSample = true; d.sampleRev = 6;
+  const d = emptyData(); d.isSample = true; d.sampleRev = 7;
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cur = thisMonth(), today = Number(todayStr().slice(8)), y = thisYear();
   const plan = [ // [소분류, 가맹점들, 결제수단, 최소, 최대, 월 횟수]
@@ -934,7 +943,7 @@ let D;
 const undoStack = [];
 /* 홈 응원 문구 — 날마다 하나씩 돌아가요 */
 const CHEERS = ['오늘의 한 푼이 내일의 복리가 돼요 💪', '천천히, 꾸준히, 끝까지 가는 사람이 이겨요 🐢', '시장은 흔들려도 내 원칙은 그대로 ⚓', '미래의 나에게 보내는 선물, 오늘도 차곡차곡 🎁', '복리는 시간 편이에요. 버티는 것도 실력! ⏳', '작은 씨앗이 큰 나무가 돼요 🌱', '목표까지 한 걸음 더 가까워졌어요 🚀', '아끼는 만큼 자유에 가까워져요 🕊️'];
-function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 6 || num(raw.sampleRev) < 6)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
+function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 7 || num(raw.sampleRev) < 7)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
 function writeLocal(fromSync) { try { localStorage.setItem(KEY, JSON.stringify(D)); S.lt = new Date().toISOString(); syncStatus(); } catch { toast(syncOn() ? '이 기기 저장소가 가득 찼어요. 드라이브에는 계속 저장돼요.' : '브라우저 저장에 실패했어요. JSON 백업을 받아 두세요.'); } if (!fromSync) syncSoon(); }
 /* 데이터를 바꾸는 모든 동작은 commit()을 거칩니다 */
 function commit(fn, opt = {}) {
@@ -1293,7 +1302,7 @@ function acceptItems(ids) {
 function renderInvest() {
   const n = netWorth(D), g = n.assets - n.cost, ym = thisMonth();
   const monthIn = D.accts.reduce((s, a) => s + acctFlows(a).filter(f => f.date.startsWith(ym)).reduce((x, f) => x + f.amount, 0), 0);
-  $('#iCards').innerHTML = [['💰 총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🌱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
+  $('#iCards').innerHTML = [['💰 총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🪙 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
     ['📈 수익', `<span class="${g >= 0 ? 'rise' : 'fall'}">${g >= 0 ? '+' : ''}${wonK(g)}원</span>`, n.cost ? `원금 대비 ${pct(g / n.cost * 100)}` : ''], ['📥 이번 달 납입', won(monthIn), '가계부 연결 + 직접 기록']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
@@ -1325,7 +1334,7 @@ function renderInvest() {
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${k[0]} ${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
       <div class="v">${won(x.v)}</div>
       <div class="small ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${won(gg)}${x.c ? ` (${pct(gg / x.c * 100)})` : ''}</div>
-      <ul><li><span>🌱 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
+      <ul><li><span>🪙 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
       ${isCashKind(x.a) ? '' : `<li><span>📦 종목</span><span>${hs.length}개</span></li>`}
       ${x.a.link ? `<li class="mute small"><span>📒 가계부 ‘${esc(x.a.link)}’${x.a.kw ? ` · ${esc(x.a.kw)}` : ''} 연결</span></li>` : ''}</ul>
     </button>`;
@@ -1411,7 +1420,7 @@ function renderAcMonth() {
   const cost = months.map(m => principalAt(D, m)), val = months.map(m => m === cur ? netWorth(D).assets : snapOf(m)?.assets || 0);
   const foot = [
     ['📥 납입 합계', colTot.map(v => v ? wonK(v) : '·'), wonK(D.accts.reduce((x, a) => x + acctPrincipal(a), 0))],
-    ['🌱 누적 원금', cost.map(v => v ? wonK(v) : '·'), ''],
+    ['🪙 누적 원금', cost.map(v => v ? wonK(v) : '·'), ''],
     ['💰 월말 평가', months.map((m, i) => m === cur ? `<span title="이번 달은 지금 평가액으로 자동">${wonK(val[i])}</span>` : `<button type="button" class="mc${val[i] ? '' : ' none'}" data-mval="${m}" title="${esc(mLabel(m))} 월말 평가액 적기">${val[i] ? wonK(val[i]) : '＋'}</button>`), '']];
   $('#acMonth').innerHTML = `<thead><tr><th>계좌</th>${months.map(m => `<th>${m.slice(5) === '01' || m === months[0] ? m.slice(2, 4) + '.' : ''}${mShort(m)}</th>`).join('')}<th>누적 원금</th></tr></thead><tbody>${rows}</tbody>` +
     `<tfoot>${foot.map(([l, cs, t]) => `<tr><td>${l}</td>${cs.map((c, i) => `<td class="${months[i] === cur ? 'now' : ''}">${c}</td>`).join('')}<td class="tot">${t}</td></tr>`).join('')}</tfoot>`;
@@ -1799,7 +1808,7 @@ document.addEventListener('click', async e => {
       { id: 'mine', label: '내 몫(원) · 소비 통계에는 이 금액만, 연말정산에는 결제 금액 전체가 들어가요', type: 'number', value: t.mine ?? '' }] });
     const fAmt = $('#f_amount'), fSplit = $('#f_split'), fMine = $('#f_mine'), fType = $('#f_type');
     const syncSplit = () => { const on = fType.value === 'expense'; fSplit.closest('label').hidden = !on; fMine.closest('label').hidden = !on || !fSplit.checked; fMine.required = on && fSplit.checked; };
-    fSplit.onchange = () => { if (fSplit.checked && fMine.value === '') fMine.value = Math.round(Math.abs(num(fAmt.value)) / 2); syncSplit(); if (fSplit.checked) fMine.select(); };
+    fSplit.onchange = () => { if (fSplit.checked && fMine.value === '') fMine.value = commaStr(Math.round(Math.abs(num(fAmt.value)) / 2)); syncSplit(); if (fSplit.checked) fMine.select(); };
     $('#f_category').addEventListener('change', () => { const c = $('#f_category').value; if (D.categories.income.includes(c)) fType.value = 'income'; else if (CI.group[c]) fType.value = 'expense'; syncSplit(); });
     fType.onchange = syncSplit; syncSplit();
     const r = await rP;

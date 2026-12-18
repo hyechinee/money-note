@@ -65,11 +65,11 @@
 | 14 | SVG 차트 (`drawStack`, `drawDonut`, `drawPension`) |
 | 15–18 | 대화상자, 백업, 이벤트, 시작 |
 
-### 데이터 구조 (`version: 6`, v5에서 분류 이름의 ‘/’를 ‘·’로, v6에서 기본 이모지 일부 교체)
+### 데이터 구조 (`version: 7`, v5에서 분류 이름의 ‘/’를 ‘·’로, v6·v7에서 기본 이모지 일부 교체)
 
 ```js
 {
-  version: 6, updatedAt, isSample,
+  version: 7, updatedAt, isSample,
   tree: [{ name: "생활비", emoji: "🛒", saving: false, mids: [{ name: "식비·생활소비", emoji: "🍚", subs: ["마트·컬리", "외식·배달", ...] }] }],
   categories: { income: ["월급여", ...] }, emoji: { "외식·배달": "🍜" },   // 소분류·수입 분류 이모지
   goals: { savePct: 50, saveBase: ["월급여"] },
@@ -91,6 +91,7 @@
 
 ### 규칙
 
+- 숫자 입력 칸은 `type="number"`로 써도 화면에 나올 때 `numify()`가 글자 칸(`.num`)으로 바꿔 천 단위 쉼표를 붙여요. 값은 꼭 `num()`으로 읽으세요(쉼표 제거).
 - 저장 키와 필드 이름을 바꾸지 마세요. 구조를 바꾸면 `version`을 올리고 `normalize()`에 변환 코드를 넣으세요.
 - 사용자 입력은 `esc()`를 거쳐 화면에 넣습니다.
 - 색은 CSS 맨 위 `:root`에서만 바꿉니다 (라이트·다크 둘 다).
