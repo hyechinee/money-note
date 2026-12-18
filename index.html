@@ -1895,7 +1895,7 @@ document.addEventListener('click', async e => {
     const r = await dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '🗑️ 계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
       { id: 'kind', label: '종류', type: 'select', options: Object.entries(KINDS).map(([k, [e, l]]) => [k, `${e} ${l}`]), value: a.kind },
       { id: 'link', label: '가계부 소분류 연결 (여기로 이체한 돈 = 납입 원금)', html: `<option value="">연결 안 함</option>` + subs.map(c => `<option value="${esc(c)}"${c === a.link ? ' selected' : ''}>${esc(emo(c))} ${esc(c)}</option>`).join('') },
-      { id: 'from', label: '연결 시작 월 (비우면 처음부터, 그 전 달은 직접 기록만)', type: 'month', value: a.from || '' },
+      { id: 'from', label: '가계부 연결 시작 월 (비우면 처음부터)', type: 'month', value: a.from || '' },
       { id: 'kw', label: '내용 키워드 (한 소분류를 여러 계좌가 나눠 쓸 때, 예: IRP)', value: a.kw },
       { id: 'cash', label: '잔액 — CMA·예적금만 (비우면 납입 원금으로)', type: 'number', value: a.cash || '' }, { id: 'base', label: '기록 전 원금 (납입 기록을 시작하기 전까지 넣은 돈)', type: 'number', value: a.base || '' },
       { id: 'monthly', label: '월 납입 계획', type: 'number', value: a.monthly || '' }] });
