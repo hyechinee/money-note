@@ -1336,7 +1336,7 @@ function renderInvest() {
 
   // 종목 지도
   if (UI.tmSel !== 'all' && !UI.tmSel.startsWith('g:') && !D.accts.some(a => a.id === UI.tmSel)) UI.tmSel = 'all';
-  $('#tmSel').innerHTML = [['all', '🌐 전체'], ...AGROUPS.filter(([k]) => D.accts.some(a => kindOf(a)[2] === k && acctHold(a).length)).map(([k, l]) => ['g:' + k, l]), ...D.accts.filter(a => acctHold(a).length).map(a => [a.id, `${kindOf(a)[0]} ${a.name}`])]
+  $('#tmSel').innerHTML = [['all', '🌐 전체'], ...AGROUPS.filter(([k]) => D.accts.filter(a => kindOf(a)[2] === k && acctHold(a).length).length > 1).map(([k, l]) => ['g:' + k, l + ' 전체']), ...D.accts.filter(a => acctHold(a).length).map(a => [a.id, `${kindOf(a)[0]} ${a.name}`])]
     .map(([v, l]) => `<option value="${esc(v)}"${v === UI.tmSel ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const inSel = a => UI.tmSel === 'all' || (UI.tmSel.startsWith('g:') ? kindOf(a)[2] === UI.tmSel.slice(2) : a.id === UI.tmSel);
   const tmMap = new Map(); // 같은 종목(코드)은 계좌가 달라도 한 칸으로
