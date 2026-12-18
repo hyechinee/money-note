@@ -51,8 +51,9 @@ a{color:inherit}
 [hidden]{display:none!important}
 .rise{color:var(--rise)}.fall{color:var(--fall)}
 .tmap{position:relative;height:330px;border-radius:10px;overflow:hidden;background:var(--call)}
+.invtop>div{display:flex;flex-direction:column}.invtop .donutwrap{flex:1}.invtop .tmap{flex:1 1 auto;height:auto;min-height:300px}
 .tile{position:absolute;box-sizing:border-box;border:2px solid var(--bg);border-radius:7px;padding:4px 6px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:13px;line-height:1.25;color:var(--ink);cursor:default}
-.tile b{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.tile span{font-size:12px}
+.tile b{font-weight:700;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%}.tile span{font-size:12px;white-space:nowrap}
 @media(max-width:640px){.tmap{height:270px}}
 .mute{color:var(--mute)}.small{font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
 .scroll{overflow-x:auto}
@@ -242,7 +243,7 @@ td input.num{text-align:right;max-width:9.5em}
 .mgrid .nm span:not(.small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mgrid .nm:hover,.mgrid .nm:focus-visible{background:var(--hover)}
 @media(max-width:640px){.mgrid .nm{max-width:7.5em}.mgrid td:first-child,.mgrid th:first-child{font-size:13px}}
-.mgrid .mc{all:unset;cursor:pointer;display:block;min-width:2.6em;padding:4px 3px;border-radius:5px;text-align:right}
+.mgrid .mc{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;min-width:2.6em;padding:4px 0 4px 3px;border-radius:5px;text-align:right}
 .mgrid .mc:hover,.mgrid .mc:focus-visible{background:var(--hover);outline:2px solid var(--line)}
 .mgrid .mc.man{color:var(--c1);font-weight:600}
 .mgrid .mc.todo{color:var(--mute);background:var(--cy)}
@@ -416,7 +417,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h1>포트폴리오</h1>
     <div class="cards" id="iCards"></div>
 
-    <div class="grid g2" style="margin-top:8px">
+    <div class="grid g2 invtop" style="margin-top:8px">
       <div>
         <h2>🍩 계좌 유형별 분포 <span class="r"><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="donutPen">연금 포함</label></span></h2>
         <div class="donutwrap"><div class="chart"><svg id="chDonut" height="240" role="img" aria-label="계좌 유형별 투자 자산 비중"></svg></div><div class="dlist" id="donutList"></div></div>
@@ -432,12 +433,12 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="stackbar" id="acStack"></div>
     <div class="acgrid" id="acCards"></div>
 
-    <h2>💼 보유 종목 <span class="r row"><button type="button" id="btnFx" title="USD 환율 (미국 종목 원화 환산에 써요) · 눌러서 고치기"></button><button id="btnPricePaste">📋 현재가 한 번에</button><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2>
-    <p class="small mute" style="margin-top:-4px">미국 주식은 달러, 원화는 지금 환율로 계산. 현재가·환율은 앱 열 때 자동(국내 6자리 코드, 미국 티커).</p>
+    <h2>💼 보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2>
+    <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동 (국내 6자리 코드, 미국 티커).</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
 
-    <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 12개월">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 12개월">▶</button></span></h2>
+    <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2>
     <p class="small mute" style="margin-top:-4px">📒 = 가계부에서 자동. 빈 칸·월말 평가액은 눌러서 입력, 계좌 이름은 설정.</p>
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
 
@@ -666,7 +667,7 @@ const KEYWORDS = [
    ===================================================================== */
 function emptyData() {
   return {
-    version: 7, updatedAt: new Date().toISOString(), isSample: false,
+    version: 8, updatedAt: new Date().toISOString(), isSample: false,
     tree: treeDefault(),  // [{ name, emoji, saving, mids: [{ name, emoji, subs: [소분류] }] }]
     categories: { income: INCOME_DEF.slice() },
     emoji: { ...EMOJI_DEF }, // { 소분류·수입 분류: 이모지 }
@@ -745,7 +746,12 @@ function normalize(d) {
     for (const [c, a, b] of [['대중교통', '🚇', '🚌'], ['외식·배달', '🍜', '🍽️'], ['운동', '🏋️', '💪'], ['주식 배당금', '🪙', '💸']]) if (o.emoji[c] === a) o.emoji[c] = b;
   }
   if (v < 7 && o.emoji['ISA'] === '🧺') o.emoji['ISA'] = '🌱'; // v6 이하: ISA 기본 이모지 바꾸기
-  o.version = 7;
+  if (v < 8) { // v7 이하: 연금용 표시 '-p' 떼기(계좌로 구분), '예적금' 계좌 이름 → '주택청약'
+    o.holdings.forEach(h => h.name = h.name.replace(/\s*-\s*p$/i, ''));
+    const dep = o.accts.find(a => a.name === '예적금' && a.kind === 'deposit');
+    if (dep && !o.accts.some(a => a.name === '주택청약')) { o.holdings.forEach(h => { if (h.account === '예적금') h.account = '주택청약'; }); dep.name = '주택청약'; }
+  }
+  o.version = 8;
   return o;
 }
 function treeDefault() { return TREE_DEF.map(([name, emoji, saving, mids]) => ({ name, emoji, saving, mids: mids.map(([name, emoji, subs]) => ({ name, emoji, subs: subs.slice() })) })); }
@@ -756,7 +762,7 @@ function guessAccType(name) { return /체크/.test(name) ? 'check' : /현금영�
 
 /* 예시 데이터: 올해 1월부터 오늘까지 */
 function sampleData() {
-  const d = emptyData(); d.isSample = true; d.sampleRev = 7;
+  const d = emptyData(); d.isSample = true; d.sampleRev = 8;
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cur = thisMonth(), today = Number(todayStr().slice(8)), y = thisYear();
   const plan = [ // [소분류, 가맹점들, 결제수단, 최소, 최대, 월 횟수]
@@ -953,7 +959,7 @@ let D;
 const undoStack = [];
 /* 홈 응원 문구 — 날마다 하나씩 돌아가요 */
 const CHEERS = ['오늘의 한 푼이 내일의 복리가 돼요 💪', '천천히, 꾸준히, 끝까지 가는 사람이 이겨요 🐢', '시장은 흔들려도 내 원칙은 그대로 ⚓', '미래의 나에게 보내는 선물, 오늘도 차곡차곡 🎁', '복리는 시간 편이에요. 버티는 것도 실력! ⏳', '작은 씨앗이 큰 나무가 돼요 🌱', '목표까지 한 걸음 더 가까워졌어요 🚀', '아끼는 만큼 자유에 가까워져요 🕊️'];
-function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 7 || num(raw.sampleRev) < 7)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
+function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 8 || num(raw.sampleRev) < 8)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
 function writeLocal(fromSync) { try { localStorage.setItem(KEY, JSON.stringify(D)); S.lt = new Date().toISOString(); syncStatus(); } catch { toast(syncOn() ? '이 기기 저장소가 가득 찼어요. 드라이브에는 계속 저장돼요.' : '브라우저 저장에 실패했어요. JSON 백업을 받아 두세요.'); } if (!fromSync) syncSoon(); }
 /* 데이터를 바꾸는 모든 동작은 commit()을 거칩니다 */
 function commit(fn, opt = {}) {
@@ -1076,9 +1082,10 @@ async function fetchPrices(show) {
   } catch (e) { if (show) toast('⚠️ 현재가를 못 가져왔어요: ' + e.message); }
 }
 let pBusy = false, pOpened = false;
-function autoPrices() { // 앱(사이트)을 열 때마다 한 번, 켜 둔 채 다시 볼 때는 10분이 지났으면
+setInterval(() => { if (document.visibilityState === 'visible' && syncOn()) autoPrices(); }, 5 * 6e4);
+function autoPrices() { // 앱(사이트)을 열 때마다 한 번, 켜 두면 5분마다
   const first = !pOpened; pOpened = true;
-  if (pBusy || !D.holdings.length || (!first && S.pAt && Date.now() - new Date(S.pAt) < 10 * 6e4)) return;
+  if (pBusy || !D.holdings.length || (!first && S.pAt && Date.now() - new Date(S.pAt) < 4.5 * 6e4)) return;
   pBusy = true; fetchPrices(false).finally(() => pBusy = false);
 }
 function renderSync() {
@@ -1100,7 +1107,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !S.dirty) sync
    7. 라우팅
    ===================================================================== */
 const VIEWS = ['home', 'ledger', 'invest', 'tax', 'data'];
-const UI = { trend: '12', mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
+const UI = { trend: '12', mYearA: 0, mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
 function route() {
   const h = location.hash.slice(1);
   UI.view = VIEWS.includes(h) ? h : 'home';
@@ -1317,7 +1324,7 @@ function acceptItems(ids) {
 function renderInvest() {
   const n = netWorth(D), g = n.assets - n.cost, ym = thisMonth();
   const monthIn = D.accts.reduce((s, a) => s + acctFlows(a).filter(f => f.date.startsWith(ym)).reduce((x, f) => x + f.amount, 0), 0);
-  $('#iCards').innerHTML = [['💰 총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🪙 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
+  $('#iCards').innerHTML = [['💰 총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🧱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
     ['📈 수익', `<span class="${g >= 0 ? 'rise' : 'fall'}">${g >= 0 ? '+' : ''}${wonK(g)}원</span>`, n.cost ? `원금 대비 ${pct(g / n.cost * 100)}` : ''], ['📥 이번 달 납입', won(monthIn), '가계부 연결 + 직접 기록']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
@@ -1332,11 +1339,13 @@ function renderInvest() {
   $('#tmSel').innerHTML = [['all', '🌐 전체'], ...AGROUPS.filter(([k]) => D.accts.some(a => kindOf(a)[2] === k && acctHold(a).length)).map(([k, l]) => ['g:' + k, l]), ...D.accts.filter(a => acctHold(a).length).map(a => [a.id, `${kindOf(a)[0]} ${a.name}`])]
     .map(([v, l]) => `<option value="${esc(v)}"${v === UI.tmSel ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const inSel = a => UI.tmSel === 'all' || (UI.tmSel.startsWith('g:') ? kindOf(a)[2] === UI.tmSel.slice(2) : a.id === UI.tmSel);
-  const tmItems = [];
-  for (const a of D.accts.filter(inSel)) {
-    for (const h of acctHold(a)) { const v = hValue(D, h), c = hCost(D, h); if (v > 0) tmItems.push({ name: h.name, acct: a.name, g: v - c, v, ret: c ? (v - c) / c * 100 : null, tip: `<b>${esc(h.name)}</b><br>${esc(a.name)}<br>평가 ${won(v)} · 매입 ${won(c)}<br>${c ? pct((v - c) / c * 100) : ''}` }); }
-    const cash = acctValue(a) - acctHold(a).reduce((s, h) => s + hValue(D, h), 0); if (cash > 0) tmItems.push({ name: a.name, v: cash, ret: null, tip: `<b>${esc(a.name)}</b><br>현금·잔액 ${won(cash)}` });
+  const tmMap = new Map(); // 같은 종목(코드)은 계좌가 달라도 한 칸으로
+  for (const a of D.accts.filter(a => inSel(a) && !isCashKind(a))) for (const h of acctHold(a)) {
+    const v = hValue(D, h), c = hCost(D, h); if (v <= 0) continue;
+    const k = (h.ticker || h.name).toUpperCase(), x = tmMap.get(k) || tmMap.set(k, { name: h.name, v: 0, c: 0, by: [] }).get(k);
+    x.v += v; x.c += c; x.by.push(`${esc(a.name)} ${won(v)}`);
   }
+  const tmItems = [...tmMap.values()].map(x => ({ name: x.name, v: x.v, ret: x.c ? (x.v - x.c) / x.c * 100 : null, tip: `<b>${esc(x.name)}</b><br>평가 ${won(x.v)} · 매입 ${won(x.c)} · ${x.c ? pct((x.v - x.c) / x.c * 100) : ''}<br><span class="small">${x.by.join('<br>')}</span>` }));
   drawTree($('#tmap'), tmItems);
 
   // 계좌 카드
@@ -1349,7 +1358,7 @@ function renderInvest() {
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${k[0]} ${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
       <div class="v">${won(x.v)}</div>
       <div class="small ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${won(gg)}${x.c ? ` (${pct(gg / x.c * 100)})` : ''}</div>
-      <ul><li><span>🪙 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
+      <ul><li><span>🧱 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
       ${isCashKind(x.a) ? '' : `<li><span>📦 종목</span><span>${hs.length}개</span></li>`}
       ${x.a.link ? `<li class="mute small"><span>📒 가계부 ‘${esc(x.a.link)}’${x.a.kw ? ` · ${esc(x.a.kw)}` : ''} 연결</span></li>` : ''}</ul>
     </button>`;
@@ -1359,7 +1368,6 @@ function renderInvest() {
   // 보유 종목
   const sel0 = D.accts.find(a => a.id === UI.hAcct), sel = sel0 && !isCashKind(sel0) ? sel0 : null;
   $('#hFilter').innerHTML = `<option value="">🏦 모든 투자 계좌 (${D.holdings.length})</option>` + D.accts.filter(a => !isCashKind(a)).map(a => `<option value="${esc(a.id)}"${a.id === UI.hAcct ? ' selected' : ''}>${kindOf(a)[0]} ${esc(a.name)} (${acctHold(a).length})</option>`).join('');
-  $('#btnFx').innerHTML = `💵 $1 = ${num(D.fx.USD).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원${D.fx.at ? ` <span class="small mute">${D.fx.at.slice(5, 10).replace('-', '.')} 기준</span>` : ''}`;
   const hs = D.holdings.filter(h => !sel || h.account === sel.name).sort((a, b) => hValue(D, b) - hValue(D, a));
   const fmtN = (v, us) => num(v).toLocaleString('ko-KR', { maximumFractionDigits: us ? 4 : 8 });
   const inp = (attr, id, v, label, us, w = '6.5em') => `<input type="text" inputmode="decimal" value="${fmtN(v, us)}" style="width:${w};text-align:right" data-${attr}="${esc(id)}" aria-label="${esc(label)}">`;
@@ -1368,8 +1376,8 @@ function renderInvest() {
       const v = hValue(D, h), c = hCost(D, h), gg = v - c, us = h.currency === 'USD', ud = h.updatedAt ? h.updatedAt.slice(5, 10).replace('-', '.') : '';
       return `<tr><td><b style="font-weight:600">${us ? '🇺🇸 ' : ''}${esc(h.name)}</b><br><span class="small mute">${esc(h.ticker)} · ${kindOf(D.accts.find(a => a.name === h.account) || {})[0]} ${esc(h.account)}</span></td>
         <td class="n">${inp('hq', h.id, h.qty, h.name + ' 수량', false, '5.5em')}</td>
-        <td class="n">${inp('havg', h.id, h.avgPrice, h.name + ' 평균단가' + (us ? ' (달러)' : ''), us, '7.5em')}${us ? `<br><span class="small mute">${won(h.avgPrice * D.fx.USD)}</span>` : ''}</td>
-        <td class="n">${us ? '$' + fmtN(h.price, true) : won(h.price)}<br><span class="small mute">${us ? won(h.price * D.fx.USD) + ' · ' : ''}${ud ? ud + ' 기준' : ''}</span></td>
+        <td class="n">${inp('havg', h.id, h.avgPrice, h.name + ' 평균단가' + (us ? ' (달러)' : ''), us, '7.5em')}</td>
+        <td class="n">${us ? '$' + fmtN(h.price, true) + `<br><span class="small mute">${won(h.price * D.fx.USD)}</span>` : won(h.price)}</td>
         <td class="n"><b style="font-weight:600">${won(v)}</b><br><span class="small mute">${won(c)}</span></td><td class="n ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${wonK(gg)}<br><span class="small">${c ? pct(gg / c * 100) : ''}</span></td>
         <td class="a" style="white-space:nowrap"><button class="q" data-edit-h="${esc(h.id)}" aria-label="수정">✏️</button><button class="q" data-del-h="${esc(h.id)}" aria-label="삭제">🗑️</button></td></tr>`;
     }).join('') + '</tbody>' : `<tbody><tr><td><div class="empty">${sel ? '이 계좌에 종목이 없어요. ‘종목 추가’를 눌러 보세요.' : '‘종목 추가’로 주식·ETF를 등록하세요.'}</div></td></tr></tbody>`;
@@ -1415,9 +1423,9 @@ function renderHousing() {
 }
 /* 월별 원금과 평가액 — 계좌별 납입(가계부 연결분 자동 + 직접 기록) · 누적 원금 · 월말 평가액(지난달은 직접, 이번 달 자동) · 수익률 */
 function renderAcMonth() {
-  const cur = thisMonth(), end = UI.mEnd && UI.mEnd < cur ? UI.mEnd : cur, months = Array.from({ length: 12 }, (_, i) => addMonth(end, i - 11));
-  $('#mRange').textContent = `${mLabel(months[0])} ~ ${mLabel(end)}`;
-  $$('[data-mshift="12"]').forEach(b => b.disabled = end >= cur);
+  const cur = thisMonth(), Y = UI.mYearA && UI.mYearA < thisYear() ? UI.mYearA : thisYear(), months = Array.from({ length: 12 }, (_, i) => `${Y}-${pad(i + 1)}`);
+  $('#mRange').textContent = `${Y}년`;
+  $$('[data-mshift="12"]').forEach(b => b.disabled = Y >= thisYear());
   if (!D.accts.length) { $('#acMonth').innerHTML = '<tbody><tr><td><div class="empty">계좌를 먼저 추가하세요.</div></td></tr></tbody>'; return; }
   const colTot = months.map(() => 0);
   const rows = D.accts.map(a => {
@@ -1432,14 +1440,14 @@ function renderAcMonth() {
     return `<tr><td><button type="button" class="nm" data-edit-acct="${esc(a.id)}" title="${esc(a.name)} · 눌러서 계좌 설정">${k[0]} <span>${esc(a.name)}</span>${a.link ? '<span class="small">📒</span>' : ''}</button></td>${cells}<td class="tot">${wonK(acctPrincipal(a))}</td></tr>`;
   }).join('');
   const snapOf = m => D.snapshots.find(x => x.month === m);
-  const cost = months.map(m => principalAt(D, m)), val = months.map(m => m === cur ? netWorth(D).assets : snapOf(m)?.assets || 0);
+  const cost = months.map(m => m > cur ? 0 : principalAt(D, m)), val = months.map(m => m === cur ? netWorth(D).assets : snapOf(m)?.assets || 0);
   const foot = [
     ['📥 납입 합계', colTot.map(v => v ? wonK(v) : '·'), wonK(D.accts.reduce((x, a) => x + acctPrincipal(a), 0))],
-    ['🪙 누적 원금', cost.map(v => v ? wonK(v) : '·'), ''],
-    ['💰 월말 평가', months.map((m, i) => m === cur ? `<span title="이번 달은 지금 평가액으로 자동">${wonK(val[i])}</span>` : `<button type="button" class="mc${val[i] ? '' : ' none'}" data-mval="${m}" title="${esc(mLabel(m))} 월말 평가액 적기">${val[i] ? wonK(val[i]) : '＋'}</button>`), '']];
-  $('#acMonth').innerHTML = `<thead><tr><th>계좌</th>${months.map(m => `<th>${m.slice(5) === '01' || m === months[0] ? m.slice(2, 4) + '.' : ''}${mShort(m)}</th>`).join('')}<th>누적 원금</th></tr></thead><tbody>${rows}</tbody>` +
+    ['🧱 누적 원금', cost.map(v => v ? wonK(v) : '·'), ''],
+    ['💰 월말 평가', months.map((m, i) => m > cur ? '' : m === cur ? `<span title="이번 달은 지금 평가액으로 자동">${wonK(val[i])}</span>` : `<button type="button" class="mc${val[i] ? '' : ' none'}" data-mval="${m}" title="${esc(mLabel(m))} 월말 평가액 적기">${val[i] ? wonK(val[i]) : '＋'}</button>`), '']];
+  $('#acMonth').innerHTML = `<thead><tr><th>계좌</th>${months.map(m => `<th>${mShort(m)}</th>`).join('')}<th>누적 원금</th></tr></thead><tbody>${rows}</tbody>` +
     `<tfoot>${foot.map(([l, cs, t]) => `<tr><td>${l}</td>${cs.map((c, i) => `<td class="${months[i] === cur ? 'now' : ''}">${c}</td>`).join('')}<td class="tot">${t}</td></tr>`).join('')}</tfoot>`;
-  $('#mWrap').scrollLeft = 9999;
+  $('#mWrap').scrollLeft = Y === thisYear() ? 9999 : 0;
 }
 /* 종목 지도 (squarified treemap) — HTML 타일이라 글자가 저절로 줄바꿈돼요 */
 function squarify(vals, x, y, w, h) {
@@ -1880,7 +1888,7 @@ document.addEventListener('click', async e => {
   }
   if (ds.delAcct) return delAcct(D.accts.find(x => x.id === ds.delAcct));
 
-  if (ds.mshift) { const cur = thisMonth(), e = addMonth(UI.mEnd && UI.mEnd < cur ? UI.mEnd : cur, +ds.mshift); UI.mEnd = e >= cur ? '' : e; renderAcMonth(); return; }
+  if (ds.mshift) { const y = (UI.mYearA || thisYear()) + Math.sign(+ds.mshift); UI.mYearA = Math.min(y, thisYear()); renderAcMonth(); return; }
   if (ds.mval) {
     const m = ds.mval, sn = D.snapshots.find(x => x.month === m);
     const r = await dialog({ title: `💰 ${mLabel(m)} 월말 평가액`, text: `월말 전체 평가액 (누적 원금 ${won(principalAt(D, m))}). 비우면 삭제.`, fields: [{ id: 'assets', label: '평가액 (원)', type: 'number', value: sn?.assets || '' }] });
