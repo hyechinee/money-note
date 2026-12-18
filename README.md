@@ -65,11 +65,11 @@
 | 14 | SVG 차트 (`drawStack`, `drawDonut`, `drawPension`) |
 | 15–18 | 대화상자, 백업, 이벤트, 시작 |
 
-### 데이터 구조 (`version: 5`, v5에서 분류 이름의 ‘/’를 ‘·’로 바꿈)
+### 데이터 구조 (`version: 6`, v5에서 분류 이름의 ‘/’를 ‘·’로, v6에서 기본 이모지 일부 교체)
 
 ```js
 {
-  version: 5, updatedAt, isSample,
+  version: 6, updatedAt, isSample,
   tree: [{ name: "생활비", emoji: "🛒", saving: false, mids: [{ name: "식비·생활소비", emoji: "🍚", subs: ["마트·컬리", "외식·배달", ...] }] }],
   categories: { income: ["월급여", ...] }, emoji: { "외식·배달": "🍜" },   // 소분류·수입 분류 이모지
   goals: { savePct: 50, saveBase: ["월급여"] },

@@ -571,9 +571,9 @@ const TREE_DEF = [
 const INCOME_DEF = ['월급여', '주식 배당금', '상여금', '기타수익'];
 const EMOJI_DEF = {
   '전세대출 이자': '🏠', '관리비': '🧾', '가스비': '🔥', '통신비': '📱', '보험': '🛡️', '주택청약': '🏡', '적금': '🐷', '연금저축·IRP': '🧓', 'ISA': '🧺', '주식 계좌': '📈',
-  '대중교통': '🚇', '택시·대리': '🚕', '주유·주차': '⛽', '차관리': '🔧', '마트·컬리': '🛒', '외식·배달': '🍜', '편의점·카페': '☕', '생활용품': '🧻', '생활_기타': '📦',
-  '의류·패션': '👗', '미용': '💇', '화장품': '💄', '여행·문화': '✈️', '친목': '🍻', '운동': '🏋️', '여가_기타': '🎈', '병원·약국': '💊', '영양제': '🍊',
-  '가족': '👨‍👩‍👧', '축의·조의': '💐', '세금': '🏛️', '기타': '📦', '월급여': '💼', '주식 배당금': '🪙', '상여금': '🎁', '기타수익': '➕'
+  '대중교통': '🚌', '택시·대리': '🚕', '주유·주차': '⛽', '차관리': '🔧', '마트·컬리': '🛒', '외식·배달': '🍽️', '편의점·카페': '☕', '생활용품': '🧻', '생활_기타': '📦',
+  '의류·패션': '👗', '미용': '💇', '화장품': '💄', '여행·문화': '✈️', '친목': '🍻', '운동': '💪', '여가_기타': '🎈', '병원·약국': '💊', '영양제': '🍊',
+  '가족': '👨‍👩‍👧', '축의·조의': '💐', '세금': '🏛️', '기타': '📦', '월급여': '💼', '주식 배당금': '💸', '상여금': '🎁', '기타수익': '➕'
 };
 /* 결제수단 기본값 — 종류에 따라 연말정산 카드 공제율이 달라져요 */
 const PAY_DEF = [['체크카드', 'check'], ['지역화폐', 'check'], ['네이버페이', 'check'], ['카카오페이', 'check'], ['현금영수증', 'cashrc'],
@@ -648,7 +648,7 @@ const KEYWORDS = [
    ===================================================================== */
 function emptyData() {
   return {
-    version: 5, updatedAt: new Date().toISOString(), isSample: false,
+    version: 6, updatedAt: new Date().toISOString(), isSample: false,
     tree: treeDefault(),  // [{ name, emoji, saving, mids: [{ name, emoji, subs: [소분류] }] }]
     categories: { income: INCOME_DEF.slice() },
     emoji: { ...EMOJI_DEF }, // { 소분류·수입 분류: 이모지 }
@@ -723,7 +723,10 @@ function normalize(d) {
     o.categories.income = o.categories.income.map(c => { const nc = fx(c); if (nc !== c) { renameCat(o, c, nc); if (o.emoji[c]) { o.emoji[nc] = o.emoji[c]; delete o.emoji[c]; } } return nc; });
     o.accts.forEach(a => a.link = fx(a.link));
   }
-  o.version = 5;
+  if (v < 6) { // v5 이하: 기본 이모지 바꾸기 (예전 기본값 그대로 쓰던 것만)
+    for (const [c, a, b] of [['대중교통', '🚇', '🚌'], ['외식·배달', '🍜', '🍽️'], ['운동', '🏋️', '💪'], ['주식 배당금', '🪙', '💸']]) if (o.emoji[c] === a) o.emoji[c] = b;
+  }
+  o.version = 6;
   return o;
 }
 function treeDefault() { return TREE_DEF.map(([name, emoji, saving, mids]) => ({ name, emoji, saving, mids: mids.map(([name, emoji, subs]) => ({ name, emoji, subs: subs.slice() })) })); }
@@ -734,7 +737,7 @@ function guessAccType(name) { return /체크/.test(name) ? 'check' : /현금영�
 
 /* 예시 데이터: 올해 1월부터 오늘까지 */
 function sampleData() {
-  const d = emptyData(); d.isSample = true; d.sampleRev = 5;
+  const d = emptyData(); d.isSample = true; d.sampleRev = 6;
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cur = thisMonth(), today = Number(todayStr().slice(8)), y = thisYear();
   const plan = [ // [소분류, 가맹점들, 결제수단, 최소, 최대, 월 횟수]
@@ -931,7 +934,7 @@ let D;
 const undoStack = [];
 /* 홈 응원 문구 — 날마다 하나씩 돌아가요 */
 const CHEERS = ['오늘의 한 푼이 내일의 복리가 돼요 💪', '천천히, 꾸준히, 끝까지 가는 사람이 이겨요 🐢', '시장은 흔들려도 내 원칙은 그대로 ⚓', '미래의 나에게 보내는 선물, 오늘도 차곡차곡 🎁', '복리는 시간 편이에요. 버티는 것도 실력! ⏳', '작은 씨앗이 큰 나무가 돼요 🌱', '목표까지 한 걸음 더 가까워졌어요 🚀', '아끼는 만큼 자유에 가까워져요 🕊️'];
-function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 5 || num(raw.sampleRev) < 5)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
+function loadLocal() { try { const s = localStorage.getItem(KEY); if (s) { const raw = JSON.parse(s); if (raw.isSample && (num(raw.version) < 6 || num(raw.sampleRev) < 6)) return null; return normalize(raw); } } catch (e) { console.warn(e); } return null; } // 예전 예시 데이터는 새 예시로
 function writeLocal(fromSync) { try { localStorage.setItem(KEY, JSON.stringify(D)); S.lt = new Date().toISOString(); syncStatus(); } catch { toast(syncOn() ? '이 기기 저장소가 가득 찼어요. 드라이브에는 계속 저장돼요.' : '브라우저 저장에 실패했어요. JSON 백업을 받아 두세요.'); } if (!fromSync) syncSoon(); }
 /* 데이터를 바꾸는 모든 동작은 commit()을 거칩니다 */
 function commit(fn, opt = {}) {
