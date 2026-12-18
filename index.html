@@ -1143,7 +1143,6 @@ function renderHome() {
 
   const grp = byGroup(true), gt = grp.reduce((a, x) => a + x.v, 0);
   drawDonut($('#chHome'), grp, gt);
-  $('#hAllocTitle').innerHTML = `🧺 유형별 자산 분포 <span class="r mute small">${gt ? wonK(gt) + '원' : ''}</span>`;
   $('#hAllocList').innerHTML = dlist(grp, gt) || '<div class="empty">포트폴리오에 계좌를 추가하세요.</div>';
 
   $('#hSpendTitle').innerHTML = `💸 ${Number(thisMonth().slice(5))}월 소비 <span class="r mute small">${won(m.exp)}</span>`;
@@ -1710,7 +1709,7 @@ function drawDonut(svg, items, total) {
     const a = it.v / total * Math.PI * 2, a1 = a0 + Math.min(a, Math.PI * 2 - 1e-4), big = a > Math.PI ? 1 : 0;
     const d = `M${P(a0, R)}A${R},${R} 0 ${big} 1 ${P(a1, R)}L${P(a1, r)}A${r},${r} 0 ${big} 0 ${P(a0, r)}Z`; a0 += a;
     return `<path d="${d}" fill="${it.col}" stroke="var(--bg)" stroke-width="2" data-i="${i}"/>`;
-  }).join('') + `<text x="${cx}" y="${cy - 2}" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--ink)">${wonK(total)}</text><text x="${cx}" y="${cy + 18}" text-anchor="middle">원</text>`;
+  }).join('') + ((t, fs) => `<text x="${cx}" y="${cy + fs * .35}" text-anchor="middle" style="font-size:${fs}px;font-weight:700;fill:var(--ink)">${t}</text>`)(wonK(total) + '원', Math.round(Math.min(20, r * 1.6 / ((wonK(total) + '원').length * .62))));
   svg.querySelectorAll('path[data-i]').forEach(el => { const it = items[+el.dataset.i]; el.onpointermove = e => showTip(`<b>${esc(it.name)}</b><br>${won(it.v)} · ${(it.v / total * 100).toFixed(1)}%${it.sub ? '<br>' + esc(it.sub) : ''}`, e.clientX, e.clientY); el.onpointerleave = hideTip; });
 }
 function drawFlow(svg, rows) {
