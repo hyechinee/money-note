@@ -273,7 +273,8 @@ td input.num{text-align:right;max-width:9.5em}
 .seg button{border:0;background:transparent;min-height:36px;border-radius:6px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .monthnav{display:flex;align-items:center;gap:4px}
-.monthnav strong{font-size:18px;min-width:7.2em;text-align:center}
+.monthnav select{width:auto;min-height:40px;padding:4px 28px 4px 10px;font-size:18px;font-weight:700;border-color:transparent;background-color:var(--call);cursor:pointer}
+.monthnav select:hover{border-color:var(--line)}
 
 /* 입력 폼 */
 .quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:10px}
@@ -337,7 +338,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="callouts" id="hTips"></div>
     <div class="cards" id="hCards" style="margin-top:16px"></div>
 
-    <h2>📊 자산 현황 추이 <span class="r mute small">최근 12개월 · 월말 기준</span></h2>
+    <h2>📊 자산 현황 추이 <span class="r row" style="gap:10px;flex-wrap:nowrap"><span class="mute small" id="trendRange"></span><span class="seg" id="trendSeg" role="group" aria-label="기간"><button type="button" data-trend="12">12개월</button><button type="button" data-trend="all">전체</button></span></span></h2>
     <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>납입 원금</span><span><i class="sw" style="background:var(--c3)"></i>수익</span><span><i class="sw" style="background:var(--c2)"></i>손실</span></div>
     <div class="chart"><svg id="chTrend" height="280" role="img" aria-label="월별 원금과 수익"></svg></div>
 
@@ -364,7 +365,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">📒</div>
     <h1>가계부</h1>
     <div class="row" style="margin:6px 0 16px">
-      <div class="monthnav"><button class="q" data-mnav="-1" aria-label="이전 달">◀</button><strong class="mlabel"></strong><button class="q" data-mnav="1" aria-label="다음 달">▶</button></div>
+      <div class="monthnav"><button class="q" data-mnav="-1" aria-label="이전 달">◀</button><select id="mYear" aria-label="연도"></select><select id="mMon" aria-label="월"></select><button class="q" data-mnav="1" aria-label="다음 달">▶</button></div>
       <span class="sp"></span>
       <button id="btnInbox">📥 확인 대기 <b id="inboxN">0</b>건</button>
     </div>
@@ -1095,7 +1096,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !S.dirty) sync
    7. 라우팅
    ===================================================================== */
 const VIEWS = ['home', 'ledger', 'invest', 'tax', 'data'];
-const UI = { mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
+const UI = { trend: '12', mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
 function route() {
   const h = location.hash.slice(1);
   UI.view = VIEWS.includes(h) ? h : 'home';
@@ -1105,7 +1106,9 @@ function route() {
 }
 function render() {
   $('#btnUndo').disabled = $('#btnUndo2').disabled = !undoStack.length;
-  $$('.mlabel').forEach(e => e.textContent = mLabel(UI.month));
+  { const [y, m] = UI.month.split('-').map(Number), ys = [...D.transactions.map(t => +t.date.slice(0, 4)), ...D.snapshots.map(x => +x.month.slice(0, 4)), thisYear(), y].filter(Boolean), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    $('#mYear').innerHTML = Array.from({ length: y1 - y0 + 1 }, (_, i) => y1 - i).map(v => `<option value="${v}"${v === y ? ' selected' : ''}>${v}년</option>`).join('');
+    $('#mMon').innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(v => `<option value="${v}"${v === m ? ' selected' : ''}>${v}월</option>`).join(''); }
   $('#inboxN').textContent = D.inbox.length;
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
   ({ home: renderHome, ledger: renderLedger, invest: renderInvest, tax: renderTax, data: renderData })[UI.view]();
@@ -1115,7 +1118,7 @@ function render() {
    8. 홈
    ===================================================================== */
 function renderHome() {
-  const n = netWorth(D), m = monthSum(thisMonth()), snaps = D.snapshots.slice(-12);
+  const n = netWorth(D), m = monthSum(thisMonth()), snaps = UI.trend === 'all' ? D.snapshots.slice() : D.snapshots.slice(-12);
   const prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
   const d = new Date();
   $('#hDesc').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 · ${CHEERS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % CHEERS.length]}`;
@@ -1129,9 +1132,12 @@ function renderHome() {
   ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   $('#hTips').innerHTML = homeTips().map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('');
 
+  $$('#trendSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.trend === UI.trend));
+  $('#trendRange').textContent = snaps.length ? `${UI.trend === 'all' ? mLabel(snaps[0].month) + '부터' : '최근 12개월'} · 월말 기준` : '';
+  const multiYear = snaps.length && snaps[0].month.slice(0, 4) !== snaps[snaps.length - 1].month.slice(0, 4);
   drawStack($('#chTrend'), snaps.map(s => {
     const g = s.assets - s.cost;
-    return { label: s.month, parts: g >= 0 ? [{ v: s.cost, c: 'var(--c1)' }, { v: g, c: 'var(--c3)' }] : [{ v: s.assets, c: 'var(--c1)' }, { v: -g, c: 'var(--c2)' }],
+    return { label: s.month, short: multiYear && (UI.trend === 'all' || s.month.endsWith('-01')) ? `${s.month.slice(2, 4)}.${Number(s.month.slice(5))}월` : '', parts: g >= 0 ? [{ v: s.cost, c: 'var(--c1)' }, { v: g, c: 'var(--c3)' }] : [{ v: s.assets, c: 'var(--c1)' }, { v: -g, c: 'var(--c2)' }],
       tip: `<b>${esc(mLabel(s.month))}</b><br>평가액 ${won(s.assets)}<br>원금 ${won(s.cost)}<br>${g >= 0 ? '수익' : '손실'} ${won(Math.abs(g))} (${s.cost ? pct(g / s.cost * 100) : '-'})` };
   }));
 
@@ -1690,7 +1696,7 @@ function drawStack(svg, rows) {
   svg.innerHTML = gridY(ticks, y, L, w, R) + rows.map((r, i) => {
     const x = L + gw * i + (gw - bw) / 2; let acc = 0;
     const segs = r.parts.map((p, j) => { const y0 = y(acc), y1 = y(acc + p.v); acc += p.v; const top = j === r.parts.length - 1; return top ? `<path d="${barPath(x, y0 - (j ? 1 : 0), bw, y1, 4)}" fill="${p.c}"/>` : `<rect x="${x}" y="${y1 + 1}" width="${bw}" height="${Math.max(0, y0 - y1 - 1)}" fill="${p.c}"/>`; }).join('');
-    return segs + ((rows.length - 1 - i) % every === 0 ? `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${esc(mShort(r.label))}</text>` : '') + `<rect data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${h - B}" fill="transparent"/>`;
+    return segs + ((rows.length - 1 - i) % every === 0 ? `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${esc(r.short || mShort(r.label))}</text>` : '') + `<rect data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${h - B}" fill="transparent"/>`;
   }).join('') + `<line x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
   svg.querySelectorAll('rect[data-i]').forEach(el => { el.onpointermove = e => showTip(rows[+el.dataset.i].tip, e.clientX, e.clientY); el.onpointerleave = hideTip; });
 }
@@ -1773,10 +1779,12 @@ addEventListener('hashchange', route);
 $('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼, 데이터·설정의 연동·백업 안에도 있어요
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $$('[data-mnav]').forEach(b => b.onclick = () => { UI.month = addMonth(UI.month, +b.dataset.mnav); render(); });
+$('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').value}-${pad($('#mMon').value)}`; render(); };
 $('#btnInbox').onclick = openReview;
 
 // 기록하기
 $$('#fTx .seg button').forEach(b => b.onclick = () => { UI.txType = b.dataset.ty; UI.catTouched = false; render(); });
+$$('#trendSeg button').forEach(b => b.onclick = () => { UI.trend = b.dataset.trend; render(); });
 $('#txCat').onchange = () => UI.catTouched = true;
 $('#txMemo').oninput = e => { if (UI.txType === 'expense' && !UI.catTouched && e.target.value.trim()) $('#txCat').value = guessCat(e.target.value); };
 $('#fTx').onsubmit = e => {
