@@ -279,7 +279,10 @@ td input.num{text-align:right;max-width:9.5em}
 .monthnav select option{font-size:16px;font-weight:400}
 
 /* 입력 폼 */
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:10px}
+.quick{display:grid;grid-template-columns:auto 9.5em minmax(8em,1fr) minmax(7em,.8fr) minmax(7em,.9fr) minmax(8em,1.6fr) auto;gap:8px;align-items:center}
+.quick .seg{height:42px;align-items:center;justify-self:start}.quick .seg button{min-height:34px;padding:0 12px}.quick>button{padding-inline:18px}
+@media(max-width:900px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
+@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo{grid-column:1/-1}.quick>button{grid-column:1/-1}}
 
 /* 토글 (노션 토글) */
 details.tg{border-radius:8px}
@@ -385,14 +388,13 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <h2>✍️ 기록하기</h2>
     <form class="quick" id="fTx">
-      <div><span class="small mute" style="display:block;margin-bottom:4px">구분</span>
-        <div class="seg" role="group" aria-label="구분"><button type="button" data-ty="expense" aria-pressed="true">지출</button><button type="button" data-ty="income" aria-pressed="false">수입</button></div></div>
-      <label>날짜<input type="date" id="txDate" required></label>
-      <label>내용·가맹점 (비고)<input id="txMemo" placeholder="스타벅스, 월급…"></label>
-      <label>분류<select id="txCat"></select></label>
-      <label>금액(원)<input type="number" id="txAmt" inputmode="numeric" min="0" required placeholder="4500"></label>
-      <label>결제수단<input id="txAcct" list="acctList" placeholder="체크카드"></label>
-      <button class="pri" type="submit">➕ 추가</button>
+      <div class="seg" role="group" aria-label="구분"><button type="button" data-ty="expense" aria-pressed="true">지출</button><button type="button" data-ty="income" aria-pressed="false">수입</button></div>
+      <input type="date" id="txDate" required aria-label="날짜">
+      <select id="txCat" aria-label="분류"></select>
+      <input type="number" id="txAmt" inputmode="numeric" min="0" required placeholder="금액" aria-label="금액">
+      <input id="txAcct" list="acctList" placeholder="결제수단" aria-label="결제수단">
+      <input id="txMemo" placeholder="내용" aria-label="내용">
+      <button class="pri" type="submit">추가</button>
     </form>
     
     <p class="small mute" style="margin-top:8px">💡 내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
