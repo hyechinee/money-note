@@ -466,15 +466,6 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
-    <h2 id="sync">☁️ 구글 드라이브 동기화</h2>
-    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
-    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">바꾼 내용은 바로 드라이브의 ‘머니 노트/data.json’에 저장되고, 매일 새벽 ‘백업’ 폴더에 사본이 남아요. 폰에서 읽은 카드 문자·알림도 여기로 들어와 확인을 기다려요.</p>
-    <div id="syncForm">
-    <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
-    <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
-    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
-    </div>
-
     <h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2>
     <p class="small mute" style="margin-top:-4px">종류에 따라 연말정산 카드 공제율이 달라져요. 현금성(체크카드·페이·지역화폐·현금영수증) 30%, 신용카드 15%, 계좌이체는 공제 제외.</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
@@ -500,13 +491,23 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <p class="small mute" style="margin-top:-4px">해마다 크게 바뀌지 않는 정보예요. 한 번 넣어 두면 연말정산 화면이 이 값으로 계산해요. 연봉이 바뀌면 여기서만 고치면 돼요.</p>
     <div class="box"><div class="props" id="taxBaseBox"></div></div>
 
-    <h2>💾 백업과 복원</h2>
+    <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
+    <h3 style="margin-top:6px">☁️ 구글 드라이브 동기화</h3>
+    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
+    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">바꾼 내용은 바로 드라이브의 ‘머니 노트/data.json’에 저장되고, 매일 새벽 ‘백업’ 폴더에 사본이 남아요. 폰에서 읽은 카드 문자·알림도 여기로 들어와 확인을 기다려요.</p>
+    <div id="syncForm">
+    <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
+    <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
+    </div>
+    <h3 style="margin-top:22px">💾 백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px">데이터는 드라이브가 매일 새벽 ‘머니 노트/백업’ 폴더에 사본을 60개까지 남겨요. 그날로 돌아가고 싶으면 <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a>의 ‘머니 노트 › 백업’에서 원하는 날짜 파일을 내려받아 아래 ‘파일로 복원’에 넣으세요.</p>
     <div class="row">
       <button id="btnExport">⬇️ JSON 파일 저장</button>
       <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
     <p class="small mute" style="margin-top:8px">복원하면 지금 데이터가 파일 내용으로 통째로 바뀌고, 드라이브에 연결돼 있으면 드라이브의 data.json도 덮어써요.</p>
+    </details>
 
     <h2>🧹 초기화</h2>
     <div class="row"><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
@@ -966,6 +967,7 @@ function syncStatus(st) {
     : syncState === 'err' ? '⚠️ 드라이브 연결 안 됨 · 이 기기에 저장됨'
     : S.dirty ? '☁️ 보낼 변경 있음' : '☁️ 드라이브에 저장됨' + (S.at ? ' · ' + tm(S.at) : '');
   const box = $('#syncState'); if (box) box.textContent = el.textContent;
+  const sum = $('#syncSum'); if (sum) sum.textContent = syncOn() ? el.textContent : '☁️ 연결 안 됨';
 }
 /* 폰이 보낸 원문 → 확인 대기 항목. 읽을 수 없는 글(광고 등)은 버립니다 */
 function inboxFromServer(list) {
@@ -1061,6 +1063,7 @@ function renderSync() {
   $('#btnSyncEdit').textContent = UI.syncEdit ? '닫기' : '⚙️ 주소·비밀키 바꾸기';
   $('#btnSyncOn').textContent = on ? '🔁 다시 연결' : '🔗 연결하기';
   $('#syncCallout').hidden = on;
+  if (UI.linkOn !== on) { $('#sync').open = !on; UI.linkOn = on; } // 연결 안 됐을 때만 펼쳐 둬요
   syncStatus();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
@@ -1773,7 +1776,7 @@ $('#revAll').onclick = () => { const ids = D.inbox.slice(0, 120).map(x => x.id).
 
 // 클릭 (위임)
 document.addEventListener('click', async e => {
-  const go = e.target.closest('[data-goto]'); if (go) { const id = go.dataset.goto; setTimeout(() => $('#' + id)?.scrollIntoView({ block: 'start' }), 60); }
+  const go = e.target.closest('[data-goto]'); if (go) { const id = go.dataset.goto; setTimeout(() => { const t = $('#' + id); t?.closest('details')?.setAttribute('open', ''); t?.scrollIntoView({ block: 'start' }); }, 60); }
   const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
   if ('openReview' in ds) openReview();
   if ('riOk' in ds) acceptItems([b.closest('[data-ri]').dataset.ri]);
