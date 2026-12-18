@@ -99,8 +99,8 @@ main{position:relative}
 .page h2 .r{margin-left:auto;font-size:15px;font-weight:400}
 details.sec>summary{list-style:none;cursor:pointer}
 details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary h2::after{content:"▸";color:var(--mute);font-size:18px;transition:transform .15s}
-details.sec[open]>summary h2::after{transform:rotate(90deg)}
+details.sec>summary h2::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin:0 1px 0 0}
+details.sec[open]>summary h2::before{transform:rotate(45deg)}
 details.sec>summary:hover h2{opacity:.8}
 .page h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;gap:18px}
@@ -415,12 +415,13 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     
     <p class="small mute" style="margin-top:8px">💡 내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
 
-    <h2>🧾 내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2>
+    <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>🧾 내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
     <div class="row" style="margin-bottom:10px">
       <input id="txSearch" type="search" placeholder="🔎 내용·분류·결제수단 검색" style="flex:1 1 220px;width:auto">
       <select id="txFilter" style="flex:0 1 200px;width:auto"></select>
     </div>
     <div id="txList"></div>
+    </details>
   </div>
 </section>
 
@@ -448,14 +449,16 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="stackbar" id="acStack"></div>
     <div class="acgrid" id="acCards"></div>
 
-    <h2>💼 보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2>
+    <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>💼 보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동 (국내 6자리 코드, 미국 티커).</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
+    </details>
 
-    <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2>
+    <details class="sec" id="secMonth" open data-keep data-mclose><summary>    <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px" id="mHelp"></p>
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
+    </details>
 
     <h2>🏠 주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
     <div id="homeBox"></div>
@@ -2171,6 +2174,15 @@ function allMids() { return D.tree.flatMap(g => g.mids.map(m => m.name)); }
    ===================================================================== */
 D = loadLocal() || normalize(sampleData());
 reindex(); writeLocal(true);
+/* 접기 상태: 기기마다 따로 기억 (동기화 안 함). 처음엔 폰에서 data-mclose 항목을 접어 둠 */
+{ const UK = 'fin-ui-v1', mob = matchMedia('(max-width:860px)').matches; let st = {}; try { st = JSON.parse(localStorage.getItem(UK) || '{}'); } catch {}
+  document.querySelectorAll('details[data-keep]').forEach(el => {
+    el.open = el.id in st ? !!st[el.id] : !(mob && 'mclose' in el.dataset);
+    el.addEventListener('toggle', () => { st[el.id] = el.open; try { localStorage.setItem(UK, JSON.stringify(st)); } catch {} if (el.id === 'secMonth' && el.open) renderAcMonth(); });
+  });
+  // 제목 줄의 버튼·선택 상자를 눌러도 접히지 않게
+  document.querySelectorAll('details.sec>summary').forEach(sm => sm.addEventListener('click', e => { if (e.target.closest('button,select,input,label,a')) e.preventDefault(); }));
+}
 route();
 if (D.inbox.length) setTimeout(openReview, 400);
 syncNow();
