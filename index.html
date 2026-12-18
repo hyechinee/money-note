@@ -1347,9 +1347,9 @@ function renderInvest() {
   }
   const retOf = x => x.c ? (x.v - x.c) / x.c * 100 : null, tmAll = [...tmMap.values()], tmTot = tmAll.reduce((a, x) => a + x.v, 0);
   const tmBig = tmAll.filter(x => x.v / tmTot >= .03), tmSmall = tmAll.filter(x => x.v / tmTot < .03).sort((a, b) => b.v - a.v);
-  const tmItems = (tmSmall.length > 1 ? tmBig : tmAll).map(x => ({ name: shortName(x.name), v: x.v, ret: retOf(x), tip: `<b>${esc(x.name)}</b><br>평가 ${won(x.v)} · 매입 ${won(x.c)} · ${x.c ? pct(retOf(x)) : ''}<br><span class="small">${x.by.join('<br>')}</span>` }));
+  const tmItems = (tmSmall.length > 1 ? tmBig : tmAll).map(x => ({ name: shortName(x.name), v: x.v, ret: retOf(x), tip: `<b>${esc(x.name)}</b><br>${won(x.v)}${x.c ? ` · ${pct(retOf(x))}` : ''}` }));
   if (tmSmall.length > 1) { const v = tmSmall.reduce((a, x) => a + x.v, 0), c = tmSmall.reduce((a, x) => a + x.c, 0); // 비중 3% 미만은 ‘기타’ 한 칸
-    tmItems.push({ name: `기타 ${tmSmall.length}종목`, v, ret: c ? (v - c) / c * 100 : null, last: true, tip: `<b>기타 ${tmSmall.length}종목</b> · ${won(v)}<br><span class="small">${tmSmall.map(x => `${esc(shortName(x.name))} ${wonK(x.v)} (${x.c ? pct(retOf(x)) : '-'})`).join('<br>')}</span>` }); }
+    tmItems.push({ name: `기타 ${tmSmall.length}종목`, v, ret: c ? (v - c) / c * 100 : null, last: true, tip: `<b>기타 ${tmSmall.length}종목</b><br>${won(v)}${c ? ` · ${pct((v - c) / c * 100)}` : ''}<br><span class="small">${tmSmall.map(x => `${esc(shortName(x.name))} ${won(x.v)}${x.c ? ` · ${pct(retOf(x))}` : ''}`).join('<br>')}</span>` }); }
   drawTree($('#tmap'), tmItems);
 
   // 계좌 카드
@@ -1479,7 +1479,7 @@ function drawTree(el, items) {
     const bg = it.ret == null ? 'var(--call)' : `color-mix(in srgb, var(--${it.ret >= 0 ? 'rise' : 'fall'}) ${Math.round(16 + p * 54)}%, var(--bg))`;
     return `<div class="tile" data-i="${i}" style="left:${(x / W * 100).toFixed(3)}%;top:${(y / Hh * 100).toFixed(3)}%;width:${(w / W * 100).toFixed(3)}%;height:${(h / Hh * 100).toFixed(3)}%;background:${bg}">${w > 54 && h > 30 ? `<b style="-webkit-line-clamp:${Math.max(1, Math.floor((h - 12 - (h > 46 ? 16 : 0)) / 16.5))}">${esc(it.name)}</b>${h > 46 ? `<span>${it.ret == null ? wonK(it.v) : pct(it.ret)}${w > 100 && h > 62 ? ` · ${(it.v / tot * 100).toFixed(1)}%` : ''}</span>` : ''}` : ''}</div>`;
   }).join('');
-  el.querySelectorAll('.tile').forEach(t => { const it = items[+t.dataset.i]; t.onpointermove = e => showTip(it.tip + `<br>비중 ${(it.v / tot * 100).toFixed(1)}%`, e.clientX, e.clientY); t.onpointerleave = hideTip; });
+  el.querySelectorAll('.tile').forEach(t => { const it = items[+t.dataset.i]; t.onpointermove = e => showTip(it.tip, e.clientX, e.clientY); t.onpointerleave = hideTip; });
 }
 new ResizeObserver(() => UI.view === 'invest' && $('#tmap').clientWidth && renderInvestTree()).observe($('#tmap'));
 let tmW = 0;
