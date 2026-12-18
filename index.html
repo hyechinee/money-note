@@ -1637,7 +1637,7 @@ function renderTax() {
       return `<tr><td>${label}${off ? ' <span class="small mute">(총급여 7천만 원 초과는 대상 아님)</span>' : ''}</td><td class="n mute">${k === 'market' ? '직접 입력' : won(Math.round(L[k] * proj))}</td>
         <td class="n"><input type="number" step="10000" value="${ov[k] ?? ''}" placeholder="${t.v[k]}" data-ov="${k}" aria-label="${label} 금액"></td>
         <td class="n">${Math.round(TAX.card.rate[k] * 100)}%</td><td class="n mute">${won(t.used[k] || 0)}</td><td class="n">${won(t.ded[k] || 0)}</td></tr>`;
-    }).join('') + `<tr><td><b>합계</b></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b><br><span class="small mute">기본한도 ${won(t.baseLim)}</span></td></tr></tbody>`;
+    }).join('') + `<tr><td><b>합계</b></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b></td></tr></tbody><caption class="small mute" style="caption-side:bottom;text-align:end;padding-top:6px">공제 기본한도 ${won(t.baseLim)} · 전통시장·대중교통은 추가 한도</caption>`;
 
   renderTaxItems(t);
 
