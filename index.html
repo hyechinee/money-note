@@ -45,7 +45,7 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.25;margin:0;font-weight:700}
 a{color:inherit}
 [hidden]{display:none!important}
@@ -171,6 +171,11 @@ td input.num{text-align:right;max-width:9.5em}
   .stack td:empty{display:none}
   .stack td.a,.stack td.n{text-align:start}
   .stack td input.num{text-align:left}
+  /* 가계부 내역: 폰에서는 두 줄 한 칸 (내용 · 금액 / 분류 · 날짜 · 결제수단 · 버튼) */
+  .txl tr{grid-template-columns:auto auto minmax(0,1fr) 7.6em;grid-template-areas:"m m m n" "c d p a";gap:2px 8px;align-items:center;padding-block:8px}
+  .txl td{padding:0}.txl td::before{display:none}
+  .txl td:nth-child(1){grid-area:d;font-size:13px;color:var(--mute)}.txl td:nth-child(2){grid-area:c}.txl td:nth-child(3){grid-area:m;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .txl td:nth-child(4){grid-area:p;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txl td.n{grid-area:n;text-align:right;font-weight:600}.txl td.a{grid-area:a;display:flex;justify-content:flex-end}.txl td.a .q{padding:0 5px}.txl td:nth-child(2),.txl td:nth-child(1){min-width:max-content}
 }
 
 /* 막대 행 */
@@ -227,10 +232,10 @@ td input.num{text-align:right;max-width:9.5em}
 @media(max-width:640px){.bar.one{grid-template-columns:minmax(0,1fr) auto 4.6em}.bar.one .track{grid-column:1/-1;grid-row:2}.bar.one .subs{grid-column:1/-1}}
 
 .mgrid{border-collapse:collapse;width:100%}
-.mgrid th,.mgrid td{padding:5px 1px;text-align:right;white-space:nowrap;font-size:13px;border-bottom:1px solid var(--line)}
+.mgrid th,.mgrid td{padding:5px 4px;text-align:right;white-space:nowrap;font-size:13px;border-bottom:1px solid var(--line)}
 .mgrid th:first-child,.mgrid td:first-child{text-align:left;padding-right:8px;position:sticky;left:0;background:var(--bg);z-index:1}
 .mgrid th{font-size:12px;color:var(--mute);font-weight:500}
-.mgrid td.tot{font-weight:700;border-left:1px solid var(--line)}
+.mgrid td.tot,.mgrid th:last-child{padding-left:10px}.mgrid td.tot{font-weight:700;border-left:1px solid var(--line)}
 .mgrid tfoot td{background:var(--call);font-size:13px}
 .mgrid tfoot tr:first-child td{font-weight:700;border-top:2px solid var(--line)}
 .mgrid .nm{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;max-width:10em;padding:4px 4px;border-radius:5px}
@@ -1119,7 +1124,7 @@ function renderHome() {
   $('#hCards').innerHTML = [
     ['💰 총 평가액', wonK(n.assets) + '원', prev ? `지난달보다 ${n.assets >= prev.assets ? '▲' : '▼'} ${wonK(Math.abs(n.assets - prev.assets))}` : ''],
     ['📈 투자 수익', `<span class="${gain >= 0 ? 'rise' : 'fall'}">${gain >= 0 ? '+' : ''}${wonK(gain)}원</span>`, n.cost ? `납입 원금 대비 ${pct(gain / n.cost * 100)}` : ''],
-    ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)} · 달은 ${Math.round(monthProgress(thisMonth()) * 100)}% 지남` : ''],
+    ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(avg3 * monthProgress(thisMonth()))}` : ''}` : ''],
     ['🐷 이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
   ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   $('#hTips').innerHTML = homeTips().map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('');
@@ -1200,7 +1205,7 @@ function renderLedger() {
   $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 ✍️'}</div>`;
 }
 function txTable(list) {
-  return `<div class="scroll"><table class="stack"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th>결제수단</th><th class="n">금액</th><th></th></tr></thead><tbody>` +
+  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th>내용</th><th>결제수단</th><th class="n">금액</th><th></th></tr></thead><tbody>` +
     list.map(t => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td><td>${esc(t.memo)}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td><td class="mute">${esc(t.account)}</td>` +
       `<td class="n ${t.type === 'income' ? 'up' : ''}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}${t.mine != null ? `<br><span class="small mute" title="나눠 낸 결제: 통계에는 내 몫만 들어가요">🤝 내 몫 ${won(t.mine)}</span>` : ''}</td>` +
       `<td class="a"><button class="q" data-edit-tx="${esc(t.id)}" aria-label="수정">✏️</button><button class="q" data-del-tx="${esc(t.id)}" aria-label="삭제">🗑️</button></td></tr>`).join('') + '</tbody></table></div>';
@@ -1391,7 +1396,7 @@ function renderHousing() {
       const prev = l.rates.length > 1 ? l.rates[l.rates.length - 2].rate : null, dlt = prev == null ? '' : +(l.rate - prev).toFixed(2);
       const nx = nextReset(l), nd = nx ? dday(nx) : 0;
       return `<tr><td>${l.kind === 'jeonse' ? '🏠' : '💳'} ${esc(l.name)}${l.memo ? `<br><span class="small mute">${esc(l.memo)}</span>` : ''}</td><td class="n">${won(l.balance)}</td>
-        <td class="n"><button type="button" class="q" data-rate-l="${esc(l.id)}" title="금리 기록 보기·추가"><b>${l.rate ? l.rate + '%' : '-'}</b> 📈</button>${dlt ? `<br><span class="small ${dlt > 0 ? 'rise' : 'fall'}">${dlt > 0 ? '▲' : '▼'}${Math.abs(dlt)}%p</span>` : ''}</td>
+        <td class="n"><button type="button" class="q" style="padding-inline:0" data-rate-l="${esc(l.id)}" title="금리 기록 보기·추가"><b>${l.rate ? l.rate + '%' : '-'}</b> 📈</button>${dlt ? `<br><span class="small ${dlt > 0 ? 'rise' : 'fall'}">${dlt > 0 ? '▲' : '▼'}${Math.abs(dlt)}%p</span>` : ''}</td>
         <td class="n">${l.resetMonths ? (nx ? `${dot(nx)}<br><span class="small ${nd <= 30 ? 'rise' : 'mute'}">${nd > 0 ? 'D-' + nd : nd === 0 ? '오늘' : '지남 · 새 금리 적어 주세요'}</span>` : '-') : '<span class="mute">고정</span>'}${l.resetMonths ? `<br><span class="small mute">${l.resetMonths}개월마다</span>` : ''}</td>
         <td class="n">${l.rate ? won(Math.round(l.balance * l.rate / 100 / 12)) : '-'}</td>
         <td class="a"><button class="q" data-edit-l="${esc(l.id)}" aria-label="수정">✏️</button><button class="q" data-del-l="${esc(l.id)}" aria-label="삭제">🗑️</button></td></tr>`;
@@ -1598,7 +1603,7 @@ function renderTax() {
   else tips.push(['🎉', 'g', '카드 공제 기본한도를 다 채웠어요. 남은 기간에는 혜택(할인·적립) 좋은 카드를 쓰는 편이 이득이에요.']);
   if (t.medBase > 0 && t.medical === 0) tips.push(['💊', '', `의료비 ${won(t.medBase)}는 총급여 3%(${won(g * .03)})를 넘지 않아 공제가 없어요. 맞벌이라면 소득이 적은 쪽에 몰아주는 게 유리해요.`]);
   if (t.housingDed) tips.push(['🏠', 'g', `전세대출 이자·주택청약으로 소득공제 <b>${won(t.housingDed)}</b>을 받는 것으로 계산했어요 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 무주택 세대주이고, 대출이 금융기관에서 받은 전세자금대출이어야 해요. 회사에 ‘주택임차차입금 원리금상환증명서’를 내야 반영돼요.`]);
-  $('#tHits').innerHTML = L.hits.length ? `<table><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
+  $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
   $('#tTips').innerHTML = tips.map(([e, c, h]) => `<div class="callout ${c}"><span class="ci">${e}</span><div>${h}</div></div>`).join('');
 
   const st = [['총급여', t.g], ['− 근로소득공제', workDed(t.g)], ['= 근로소득금액', t.earned], ['− 인적공제 (1인 150만)', t.personal], ['− 4대보험료', t.social], ['− 카드 소득공제', t.cardDed], ['− 주택자금 소득공제', t.housingDed], ['= 과세표준', t.base], ['× 세율 → 산출세액', t.calc],
@@ -1685,7 +1690,7 @@ function drawStack(svg, rows) {
   svg.innerHTML = gridY(ticks, y, L, w, R) + rows.map((r, i) => {
     const x = L + gw * i + (gw - bw) / 2; let acc = 0;
     const segs = r.parts.map((p, j) => { const y0 = y(acc), y1 = y(acc + p.v); acc += p.v; const top = j === r.parts.length - 1; return top ? `<path d="${barPath(x, y0 - (j ? 1 : 0), bw, y1, 4)}" fill="${p.c}"/>` : `<rect x="${x}" y="${y1 + 1}" width="${bw}" height="${Math.max(0, y0 - y1 - 1)}" fill="${p.c}"/>`; }).join('');
-    return segs + ((i % every === 0 || i === rows.length - 1) ? `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${esc(mShort(r.label))}</text>` : '') + `<rect data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${h - B}" fill="transparent"/>`;
+    return segs + ((rows.length - 1 - i) % every === 0 ? `<text x="${x + bw / 2}" y="${h - 6}" text-anchor="middle">${esc(mShort(r.label))}</text>` : '') + `<rect data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${h - B}" fill="transparent"/>`;
   }).join('') + `<line x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
   svg.querySelectorAll('rect[data-i]').forEach(el => { el.onpointermove = e => showTip(rows[+el.dataset.i].tip, e.clientX, e.clientY); el.onpointerleave = hideTip; });
 }
@@ -1706,13 +1711,13 @@ function drawFlow(svg, rows) {
   svg._args = [rows]; svg._draw = drawFlow;
   const w = svg.clientWidth || 600, h = +svg.getAttribute('height'), L = 46, R = 6, T = 10, B = 26;
   const { y, ticks } = yScale(Math.max(...rows.flatMap(r => [r.inc, r.exp, r.save])), h, T, B);
-  const gw = (w - L - R) / rows.length, bw = Math.max(2, Math.min(13, gw * .24));
+  const gw = (w - L - R) / rows.length, bw = Math.max(2, Math.min(13, gw * .24)), every = Math.ceil(rows.length / Math.max(2, Math.floor((w - L - R) / 40)));
   const ser = [['inc', 'var(--c1)'], ['exp', 'var(--c2)'], ['save', 'var(--c3)']];
   svg.innerHTML = gridY(ticks, y, L, w, R) + rows.map((r, i) => {
     const cx = L + gw * i + gw / 2, sel = r.m === UI.month, x0 = cx - bw * 1.5 - 1;
     return `<rect x="${L + gw * i + 1}" y="${T}" width="${gw - 2}" height="${h - T - B}" rx="6" fill="${sel ? 'var(--hover)' : 'transparent'}"/>` +
       ser.map(([k, c], j) => `<path d="${barPath(x0 + j * (bw + 1), y(0), bw, y(r[k]), 3)}" fill="${c}"/>`).join('') +
-      `<text x="${cx}" y="${h - 6}" text-anchor="middle" style="${sel ? 'fill:var(--ink);font-weight:700' : ''}">${esc(mShort(r.m))}</text>` +
+      (sel || (rows.length - 1 - i) % every === 0 ? `<text x="${cx}" y="${h - 6}" text-anchor="middle" style="${sel ? 'fill:var(--ink);font-weight:700' : ''}">${esc(mShort(r.m))}</text>` : '') +
       `<rect data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${h}" fill="transparent" style="cursor:pointer"/>`;
   }).join('') + `<line x1="${L}" x2="${w - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
   svg.querySelectorAll('rect[data-i]').forEach(el => {
