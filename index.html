@@ -1460,8 +1460,8 @@ function squarify(vals, x, y, w, h) {
   const out = []; let i0 = 0;
   while (i0 < vals.length) {
     const short = Math.min(w, h), worst = (sum, mx, mn) => Math.max(short * short * mx / (sum * sum), sum * sum / (short * short * mn));
-    let i = i0 + 1, sum = vals[i0];
-    while (i < vals.length && worst(sum + vals[i], vals[i0], vals[i]) <= worst(sum, vals[i0], vals[i - 1])) sum += vals[i++];
+    let i = i0 + 1, sum = vals[i0], mx = vals[i0], mn = vals[i0];
+    while (i < vals.length && worst(sum + vals[i], Math.max(mx, vals[i]), Math.min(mn, vals[i])) <= worst(sum, mx, mn)) { mx = Math.max(mx, vals[i]); mn = Math.min(mn, vals[i]); sum += vals[i++]; }
     const th = sum / short; let off = 0;
     for (let k = i0; k < i; k++) { const len = vals[k] / th; out.push(w >= h ? [x, y + off, th, len] : [x + off, y, len, th]); off += len; }
     if (w >= h) { x += th; w -= th; } else { y += th; h -= th; }
@@ -1470,7 +1470,7 @@ function squarify(vals, x, y, w, h) {
   return out;
 }
 function drawTree(el, items) {
-  items = items.filter(x => x.v > 0).sort((a, b) => (!!a.last - !!b.last) || b.v - a.v);
+  items = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (!items.length) { el.innerHTML = '<div class="empty" style="border:0">종목이 없어요.</div>'; return; }
   const W = el.clientWidth || 600, Hh = el.clientHeight || 330, tot = items.reduce((s, x) => s + x.v, 0);
   const rects = squarify(items.map(x => x.v / tot * W * Hh), 0, 0, W, Hh);
