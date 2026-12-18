@@ -1456,7 +1456,7 @@ function renderAcMonth() {
 /* 종목 지도에 쓰는 짧은 이름: 운용사 브랜드(TIGER·KODEX…) 떼기 */
 const shortName = n => n.replace(/^(TIGER|KODEX|ACE|TIME|SOL|PLUS|RISE|KBSTAR|HANARO|ARIRANG|KOSEF|KIWOOM|WON|BNK|1Q|HK|마이티|에셋플러스)\s+/i, '');
 /* 종목 지도 (squarified treemap) — HTML 타일이라 글자가 저절로 줄바꿈돼요 */
-function squarify(vals, x, y, w, h) {
+function squarify(vals, x, y, w, h) { // vals는 큰 순서대로 넣어야 칸이 정사각형에 가까워요
   const out = []; let i0 = 0;
   while (i0 < vals.length) {
     const short = Math.min(w, h), worst = (sum, mx, mn) => Math.max(short * short * mx / (sum * sum), sum * sum / (short * short * mn));
