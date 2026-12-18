@@ -627,6 +627,7 @@ const TAX_CATS = {
   jeonse: ['전세대출 이자'], housingSav: ['주택청약']
 };
 /* 메모(내용)로 알아보는 연말정산 항목 — 분류와 상관없이 적용 */
+const BIG_TX = 5e5; // 홈 알림: 이만큼 넘는 한 건 지출
 const INSURE_RE = /보험/, NOT_INSURE_RE = /청구|대행|수수료|환급|해지/; // 보험금 청구 대행료 등은 보험료가 아님
 const DONATE_RE = /기부|후원|헌금|유니세프|월드비전|굿네이버스|적십자/;
 const GLASSES_RE = /안경|렌즈|다비치|으뜸50|글라스/;
@@ -754,6 +755,9 @@ function normalize(d) {
     o.tree.forEach(g => { g.name = fx(g.name); g.mids.forEach(m => { m.name = fx(m.name); m.subs = m.subs.map(c => { const nc = fx(c); if (nc !== c) { renameCat(o, c, nc); if (o.emoji[c]) { o.emoji[nc] = o.emoji[c]; delete o.emoji[c]; } } return nc; }); }); });
     o.categories.income = o.categories.income.map(c => { const nc = fx(c); if (nc !== c) { renameCat(o, c, nc); if (o.emoji[c]) { o.emoji[nc] = o.emoji[c]; delete o.emoji[c]; } } return nc; });
     o.accts.forEach(a => a.link = fx(a.link));
+    const known = new Set([...o.tree.flatMap(g => g.mids.flatMap(m => m.subs)), ...o.categories.income]); // 분류 트리 없이 들어온 내역도 맞추기
+    o.transactions.forEach(t => { const nc = fx(t.category); if (nc !== t.category && known.has(nc)) t.category = nc; });
+    for (const k in o.rules) { const nc = fx(o.rules[k]); if (known.has(nc)) o.rules[k] = nc; }
   }
   if (v < 6) { // v5 이하: 기본 이모지 바꾸기 (예전 기본값 그대로 쓰던 것만)
     for (const [c, a, b] of [['대중교통', '🚇', '🚌'], ['외식·배달', '🍜', '🍽️'], ['운동', '🏋️', '💪'], ['주식 배당금', '🪙', '💸']]) if (o.emoji[c] === a) o.emoji[c] = b;
@@ -1194,14 +1198,47 @@ function homeTips() {
   if (D.inbox.length) tips.push(['📥', 'b', `<b>확인할 결제 내역이 ${D.inbox.length}건 있어요.</b> <button class="q" data-open-review style="color:var(--blue)">지금 확인하기 →</button>`]);
   const ym = thisMonth(), s = monthSum(ym), prog = monthProgress(ym), avg3 = expAvg(ym);
   if (avg3 && prog > .2 && s.exp > avg3 * prog * 1.2) tips.push(['🏃', 'y', `이번 달 소비가 이맘때 평균보다 <b>${won(s.exp - avg3 * prog)}</b> 많아요. <a href="#ledger">어디서 늘었는지 보기 →</a>`]);
+  // 💸 분류 급증: 이번 달(지금까지)이 직전 3개월 평균의 2배 넘고 10만 원 이상 많을 때
+  const past = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save);
+  if (past.length && prog > .2) {
+    const jump = Object.entries(s.byCat).filter(([c]) => !isSaving(c) && CI.expense.includes(c)).map(([c, v]) => ({ c, v, a: past.reduce((x, p) => x + (p.byCat[c] || 0), 0) / past.length }))
+      .filter(x => x.a > 0 && x.v > x.a * 2 && x.v - x.a >= 1e5).sort((a, b) => (b.v - b.a) - (a.v - a.a)).slice(0, 2);
+    if (jump.length) tips.push(['💸', 'y', jump.map(x => `${esc(emo(x.c))} <b>${esc(x.c)}</b> ${wonK(x.v)} (평소 ${wonK(x.a)}, ${(x.v / x.a).toFixed(1)}배)`).join(' · ') + '. 이번 달에 평소보다 많이 썼어요.']);
+  }
+  // 🧾 큰 지출: 고정비·저축 빼고 한 건에 50만 원 이상
+  const fixed = new Set(D.tree.filter(g => !g.saving && /고정/.test(g.name)).flatMap(g => g.mids.flatMap(m => m.subs)));
+  const bigs = txOfMonth(ym).filter(t => t.type === 'expense' && !isSaving(t.category) && !fixed.has(t.category) && mineOf(t) >= BIG_TX).sort((a, b) => mineOf(b) - mineOf(a));
+  if (bigs.length) tips.push(['🧾', 'b', `이번 달 ${wonK(BIG_TX)} 넘는 지출 <b>${bigs.length}건</b>: ${bigs.slice(0, 3).map(t => `${esc(t.memo || t.category)} ${wonK(mineOf(t))}`).join(', ')}${bigs.length > 3 ? ' 외' : ''}`]);
+  // 🔁 고정비 변화: 지난달과 같은 내용인데 금액이 바뀜 / 최근 3개월에 없던 고정비
+  if (fixed.size) {
+    const keyOf = t => t.category, sumBy = m => txOfMonth(m).filter(t => t.type === 'expense' && fixed.has(t.category)).reduce((o, t) => (o[keyOf(t)] = (o[keyOf(t)] || 0) + t.amount, o), {});
+    const now = sumBy(ym), prev = sumBy(addMonth(ym, -1)), seen = Object.assign({}, sumBy(addMonth(ym, -2)), sumBy(addMonth(ym, -3)), prev);
+    const lab = c => `${esc(emo(c))} ${esc(c)}`;
+    const chg = Object.keys(now).filter(k => prev[k] && Math.abs(now[k] - prev[k]) >= Math.max(5000, prev[k] * .1)).map(k => `${lab(k)} ${won(prev[k])} → <b>${won(now[k])}</b>`);
+    const nw = Object.keys(now).filter(k => !seen[k] && Object.keys(seen).length).map(k => `${lab(k)} <b>${won(now[k])}</b>`);
+    if (chg.length || nw.length) tips.push(['🔁', 'b', [chg.length ? `고정비 금액이 바뀌었어요: ${chg.slice(0, 3).join(', ')}` : '', nw.length ? `새 고정비: ${nw.slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. ')]);
+  }
+  // 🏷️ 분류 안 된 내역 (올해)
+  const unk = D.transactions.filter(t => t.date.startsWith(String(thisYear())) && (t.type === 'income' ? !D.categories.income.includes(t.category) : !CI.expense.includes(t.category))).length;
+  if (unk) tips.push(['🏷️', 'b', `분류가 없는 내역이 <b>${unk}건</b> 있어요. <a href="#ledger">가계부에서 정리하기 →</a>`]);
   const sb = saveBaseOf(ym), sg = sb.v * D.goals.savePct / 100;
   if (sb.v && prog >= .5 && s.save < sg) tips.push(['🐷', 'y', `이번 달 저축·투자가 월급의 <b>${Math.round(s.save / sb.v * 100)}%</b>예요. 목표 ${D.goals.savePct}%까지 <b>${won(sg - s.save)}</b> 남았어요.`]);
   const t = taxCalc(), m = Number(todayStr().slice(5, 7));
   if (D.tax.salary && m >= 10 && t.penRoom > 0) tips.push(['🧓', 'y', `연금저축·IRP 세액공제 한도가 <b>${won(t.penRoom)}</b> 남았어요. 12월 31일까지 넣으면 약 <b>${won(t.penRoom * t.penRate * 1.1)}</b>을 돌려받아요. <a href="#tax">연말정산 보기 →</a>`]);
+  // 💳 카드 공제 문턱을 이번 달에 넘었을 때
+  if (D.tax.salary) {
+    const low = num(D.tax.salary) <= TAX.card.base[0], ct = L => L.credit + L.check + L.market + L.transit + (low ? L.culture : 0), fl = num(D.tax.salary) * TAX.card.floor;
+    if (ct(ledgerYear(ym)) < fl && ct(ledgerYear()) >= fl) tips.push(['💳', 'g', `이번 달 카드 사용이 공제 문턱(총급여 25%, ${wonK(fl)})을 넘었어요. 이제부터는 체크카드·현금영수증이 공제율 2배(30%)예요. <a href="#tax">연말정산 보기 →</a>`]);
+  }
+  // 📅 지난달 월말 평가액이 비어 있을 때
+  const pm = addMonth(ym, -1);
+  if (D.accts.length && D.snapshots.length && !D.snapshots.find(x => x.month === pm)?.assets) tips.push(['📅', 'b', `${Number(pm.slice(5))}월 월말 평가액이 비어 있어요. <a href="#invest">포트폴리오 → 월별 원금과 평가액에서 넣기 →</a>`]);
   D.liabilities.forEach(l => { const nx = nextReset(l); if (!nx) return; const n = dday(nx);
     if (n < 0) tips.push(['🏦', 'y', `<b>${esc(l.name)}</b> 금리 변동일(${dot(nx)})이 지났어요. 은행에서 받은 새 금리를 <a href="#invest">주거 → 금리 📈</a>에 적어 주세요.`]);
     else if (n <= 30) tips.push(['🏦', 'b', `<b>${esc(l.name)}</b> 금리가 <b>${dot(nx)}</b>(D-${n})에 바뀌어요. 지금 ${l.rate}% · 월 이자 약 ${won(Math.round(l.balance * l.rate / 1200))}.`]); });
   if (D.home.end) { const n = dday(D.home.end); if (n >= 0 && n <= 180) tips.push(['🏠', 'y', `전세 만기까지 <b>D-${n}</b>(${dot(D.home.end)})이에요. 연장할지 이사할지 슬슬 정해 볼까요? 집주인에게는 만기 2개월 전까지 알려야 해요.`]); }
+  // ☁️ 드라이브 동기화가 안 될 때 / 3일 넘게 못 맞췄을 때
+  if (syncOn() && (syncState === 'err' || (S.at && Date.now() - new Date(S.at) > 3 * 864e5))) tips.push(['☁️', 'y', syncState === 'err' ? '드라이브와 연결이 안 돼요. 변경 내용은 이 기기에만 저장돼 있어요. <a href="#data" data-goto="sync">연동 확인하기 →</a>' : `드라이브와 마지막으로 맞춘 지 ${Math.floor((Date.now() - new Date(S.at)) / 864e5)}일 지났어요. <a href="#data" data-goto="sync">지금 맞추기 →</a>`]);
   if (!tips.length) tips.push(['🌱', 'g', '이번 달은 순조로워요. 목표 안에서 잘 쓰고 있어요!']);
   return tips;
 }
@@ -1540,11 +1577,11 @@ const paidOf = (T = D.tax) => T.paid != null && T.paid !== '' ? num(T.paid) : wi
 function socialAuto(g) { const s = TAX.social; return Math.min(g / 12, s.npCap) * 12 * s.np + g * (s.hi * (1 + s.ltc) + s.ei); }
 
 /* 가계부에서 올해 금액 모으기 */
-function ledgerYear() {
+function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
   const y = String(thisYear()), r = { credit: 0, check: 0, culture: 0, transit: 0, market: 0, medical: 0, glasses: 0, donation: 0, hometown: 0, insurance: 0, education: 0, rent: 0, pension: 0, jeonse: 0, housingSav: 0, hits: [] };
   const low = num(D.tax.salary) <= TAX.card.base[0], C = TAX_CATS, has = (k, c) => C[k].includes(c);
   for (const t of D.transactions) {
-    if (t.type !== 'expense' || !t.date.startsWith(y)) continue;
+    if (t.type !== 'expense' || !t.date.startsWith(y) || (before && t.date >= before)) continue;
     const c = t.category, m = t.memo, ty = accType(t.account), hit = k => r.hits.push({ k, t });
     const home = /고향사랑/.test(m), donate = home || DONATE_RE.test(m), insure = (has('insurance', c) || INSURE_RE.test(m)) && !NOT_INSURE_RE.test(m), rent = /월세/.test(m);
     if (has('pension', c)) r.pension += t.amount;
