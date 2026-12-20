@@ -129,6 +129,10 @@ details.sec>summary:hover h2{opacity:.8}
 .callout.b{background:var(--cb)}.callout.y{background:var(--cy)}.callout.r{background:var(--cr)}.callout.g{background:var(--cg)}
 .callouts{display:grid;gap:8px}
 .callout p{margin:0}
+.rules{display:flex;flex-wrap:wrap;gap:6px}
+.rules .rule{min-height:28px;padding:0 10px;border:0;display:inline-flex;gap:5px;align-items:center;font-size:13.5px;cursor:pointer}
+.rules .rule b{font-weight:600}
+.rules .rule:hover{filter:brightness(.96)}
 .htop{display:flex;flex-direction:column;gap:16px}
 .tipmore{display:none}
 /* 폰 첫 화면: 띠·제목 낮게, 카드 2열, 알림은 촘촘하게 2개까지 */
@@ -554,9 +558,9 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
-    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2></summary>
-    <p class="small mute" style="margin-top:-4px">가맹점별로 고른 분류를 기억해요.</p>
-    <div id="ruleList" class="row"></div>
+    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">➕ 규칙 추가</button></span></h2></summary>
+    <p class="small mute" style="margin-top:-4px">내용(가맹점)에 단어가 들어 있으면 그 분류로 넣어요. 눌러서 고치기.</p>
+    <div id="ruleList" class="rules"></div>
     </details>
 
     <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
@@ -1018,8 +1022,16 @@ function monthProgress(ym) { const c = thisMonth(); return ym < c ? 1 : ym > c ?
 
 /* 자동 분류 */
 const mKey = s => String(s || '').replace(/\s+/g, '').replace(/[(（].*$/, '').replace(/(본점|지점|.{1,6}점)$/, '').toLowerCase();
-function guessCat(merchant, d = D) {
+/* 자동 분류 규칙: 가맹점 이름이 똑같으면 먼저, 아니면 규칙 단어가 들어 있으면 (긴 단어부터) */
+const ruleNorm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+function ruleHit(merchant, d = D) {
   const k = mKey(merchant); if (k && d.rules[k]) return d.rules[k];
+  const m = ruleNorm(merchant); if (!m) return '';
+  const hit = Object.keys(d.rules).filter(w => w.length >= 2 && m.includes(w)).sort((a, b) => b.length - a.length)[0];
+  return hit ? d.rules[hit] : '';
+}
+function guessCat(merchant, d = D) {
+  const r = ruleHit(merchant, d); if (r) return r;
   const ex = catIndex(d).expense;
   for (const [re, c] of KEYWORDS) if (re.test(merchant) && ex.includes(c)) return c;
   return ['생활_기타', '기타'].find(c => ex.includes(c)) || ex[0] || '기타';
@@ -1961,7 +1973,7 @@ function renderData() {
   }).join('') + '</tbody>' : '<tbody><tr><td><div class="empty">결제수단을 추가해 보세요.</div></td></tr></tbody>';
   const rk = Object.entries(D.rules);
   $('#ruleN').textContent = rk.length + '개';
-  $('#ruleList').innerHTML = rk.length ? rk.slice(0, 60).map(([k, c]) => `<span class="tag t${GROUP_TAG[CI.gi[groupOf(c).name] % GROUP_TAG.length] ?? 0}">${esc(k)} → ${esc(emo(c))} ${esc(c)} <button class="q" data-del-rule="${esc(k)}" style="min-height:22px;padding:0 4px" aria-label="규칙 삭제">✕</button></span>`).join('') : '<span class="small mute">아직 배운 규칙이 없어요.</span>';
+  $('#ruleList').innerHTML = rk.length ? rk.sort((a, b) => (CI.expense.indexOf(a[1]) - CI.expense.indexOf(b[1])) || a[0].localeCompare(b[0], 'ko')).map(([k, c]) => `<button type="button" class="rule tag t${GROUP_TAG[CI.gi[groupOf(c).name] % GROUP_TAG.length] ?? 0}" data-edit-rule="${esc(k)}"><b>${esc(k)}</b><span class="mute">→</span>${esc(emo(c))} ${esc(c)}</button>`).join('') : '<span class="small mute">아직 규칙이 없어요. 내역을 고치면 자동으로 배우고, ➕로 직접 넣을 수도 있어요.</span>';
 }
 /* ---------- 데이터·설정 › 폰 알림 읽기 (허용 목록) ---------- */
 function renderNoti() {
@@ -2315,6 +2327,15 @@ document.addEventListener('click', async e => {
   if (ds.accCard != null) { UI.hAcct = UI.hAcct === ds.accCard ? '' : ds.accCard; UI.tmSel = UI.hAcct && acctHold(D.accts.find(a => a.id === UI.hAcct)).length ? UI.hAcct : 'all'; renderInvest(); }
   if (ds.delAcc) commit(d => d.accounts = d.accounts.filter(a => a.name !== ds.delAcc));
   if (ds.delRule) commit(d => delete d.rules[ds.delRule]);
+  if (b.id === 'btnAddRule' || ds.editRule != null) {
+    const k0 = ds.editRule || '', r = await dialog({ title: k0 ? '🧠 규칙 고치기' : '➕ 규칙 추가', text: '내용에 이 단어가 들어 있으면 고른 분류로 넣어요. 띄어쓰기·대소문자는 무시해요.', ok: '저장', extra: k0 ? '삭제' : '',
+      fields: [{ id: 'word', label: '단어 (예: 스타벅스, 쿠팡이츠)', value: k0, required: true }, { id: 'cat', label: '분류', html: catOptions('expense', k0 ? D.rules[k0] : '') }] });
+    if (!r) return;
+    if (r._extra) return commit(d => delete d.rules[k0]);
+    const w = ruleNorm(r.word); if (w.length < 2) return toast('단어는 두 글자 이상으로 적어 주세요');
+    commit(d => { if (k0 && k0 !== w) delete d.rules[k0]; d.rules[w] = r.cat; });
+    toast(`🧠 '${w}' → ${emo(r.cat)} ${r.cat}`);
+  }
 });
 // 값 변경 (위임)
 document.addEventListener('change', e => {
