@@ -240,6 +240,25 @@ td input.num{text-align:right;max-width:9.5em}
 .spk .sl span.now i{opacity:1}
 .spk .sl span:hover i{opacity:1;box-shadow:0 0 0 2px var(--ink)}
 .spk .r1 .dl{text-align:right;font-size:13px;white-space:nowrap}
+.spk .r1.has{cursor:pointer}
+.spk .r1.has:hover{background:var(--hover)}
+.spk .r1 .chev{display:inline-block;width:6px;height:6px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(-45deg);margin:0 8px 2px 0;transition:transform .15s}
+.spk .r1 .chev.none{border-color:transparent}
+.spk .r1.open .chev{transform:rotate(45deg)}
+.spk .r1.open{border-bottom-color:transparent}
+.spk .r1.sub{padding:4px 6px;color:var(--ink2);border-bottom:0}
+.spk .r1.sub>span:not(.sl){font-size:13px}
+.spk .r1.sub>span:first-child{padding-left:24px}
+.spk .r1.sub .av{font-weight:500}
+.spk .r1.sub .sl{height:auto}
+.spk .sl.nums span{align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2);border-radius:4px}
+.spk .sl.nums span.now{font-weight:700;color:var(--ink);background:var(--hover)}
+.spk .sl.nums span.z{color:var(--line)}
+.spk .sl.nums span:hover{background:var(--hover)}
+@media(max-width:640px){.spk .sl.nums span{font-size:10.5px;letter-spacing:-.3px}.spk .r1.sub{row-gap:2px;padding-bottom:10px}}
+.spk .r1.sub .sl i{opacity:.22}
+.spk .r1.sub .sl span.now i{opacity:.7}
+.spk .r1.sub + .r1:not(.sub){border-top:1px solid var(--line)}
 .spk .gh{font-size:13px;color:var(--mute);font-weight:700;padding:14px 6px 4px}
 @media(max-width:640px){.spk .r1{grid-template-columns:minmax(0,1fr) auto 4.4em}.spk .sl{grid-column:1/-1;grid-row:2;height:24px}}
 .bar .subs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -1153,7 +1172,7 @@ setInterval(() => { if (document.visibilityState === 'visible' && !S.dirty) sync
    7. 라우팅
    ===================================================================== */
 const VIEWS = ['home', 'ledger', 'invest', 'tax', 'data'];
-const UI = { trend: '12', mYearA: 0, mEnd: '', brkSubs: false, hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
+const UI = { trend: '12', mYearA: 0, mEnd: '', brkSubs: false, flowOpen: [], hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
 function route() {
   const h = location.hash.slice(1);
   UI.view = VIEWS.includes(h) ? h : 'home';
@@ -1357,13 +1376,27 @@ function renderFlow() {
   if (!rows.length) { $('#flowTable').innerHTML = '<div class="empty">기록이 쌓이면 보여요.</div>'; return; }
   const last = months.length - 1, avgOf = vals => vals.reduce((a, b) => a + b, 0) / n, prevAvg = vals => { const p = vals.slice(0, last).filter((v, i) => has.includes(sums[i])); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : 0; };
   const fp = monthProgress(months[last]), fw = fp < 1 ? '이맘때 평균' : '그 전 평균';
-  const fd = (v, pv, long, fixed = false) => { const a = pv * (fixed ? 1 : fp); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${long ? fw + '과 ' : ''}비슷</span>` : `<span class="small ${d > 0 ? 'down' : 'up'}">${long ? fw + '보다 ' : ''}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
-  const col = g => g.saving ? 'var(--c3)' : g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
+  // inv: 수입·저축처럼 많을수록 좋은 줄은 ▲를 좋은 색으로
+  const fd = (v, pv, long, fixed = false, inv = false) => { const a = pv * (fixed ? 1 : fp); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${long ? fw + '과 ' : ''}비슷</span>` : `<span class="small ${(d > 0) !== inv ? 'down' : 'up'}">${long ? fw + '보다 ' : ''}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
+  const INC_G = { name: '수입', emoji: '💰', saving: false, mids: [], income: true };
+  const col = g => g.income ? 'var(--c1)' : g.saving ? 'var(--c3)' : g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
   const list = rows.map(([g, m, v]) => ({ g, m, v, av: avgOf(v), pv: prevAvg(v) }));
-  const block = (title, arr) => arr.length ? `<div class="gh">${title}</div>` + arr.sort((a, b) => b.av - a.av).map(x => { const mx = Math.max(...x.v, 1);
-    return `<div class="r1"><span>${esc(x.m.emoji)} ${esc(x.m.name)}</span><span class="av">${wonK(x.av)}<small>월평균</small></span><span class="sl">${x.v.map((v, i) => `<span class="${i === last ? 'now' : ''}" data-t="${esc(`${x.m.emoji} ${x.m.name}`)}|${mLabel(months[i])}|${v}"><i style="height:${(v / mx * 100).toFixed(0)}%;background:${col(x.g)}"></i></span>`).join('')}</span><span class="dl">${fd(x.v[last], x.pv, false, isFixedG(x.g))}</span></div>`; }).join('') : '';
-  $('#flowTable').innerHTML = `<div class="spk">${block('💸 소비 · 월평균 큰 순서', list.filter(x => !x.g.saving))}${block('🐷 저축·투자', list.filter(x => x.g.saving))}</div>
-    <p class="small mute" style="margin-top:6px">▲▼ ${mShort(months[last])} vs ${fw}</p>`;
+  const incV = sums.map(x => x.inc); if (incV.some(Boolean)) list.push({ g: INC_G, m: { name: '수입', emoji: '💰' }, v: incV, av: avgOf(incV), pv: prevAvg(incV) });
+  const subVals = (g, m) => {
+    const key = g.income ? 'byInc' : 'byCat', names = g.income ? [...new Set([...D.categories.income, ...sums.flatMap(x => Object.keys(x.byInc))])] : g === NO_G ? [...new Set(sums.flatMap(x => Object.keys(x.byCat)))].filter(c => !CI.group[c]) : m.subs;
+    return names.map(c => ({ c, v: sums.map(x => x[key][c] || 0) })).filter(r => r.v.some(Boolean)).map(r => ({ ...r, av: avgOf(r.v), pv: prevAvg(r.v) }));
+  };
+  const spark = (v, label, color) => { const mx = Math.max(...v, 1); return `<span class="sl">${v.map((x, i) => `<span class="${i === last ? 'now' : ''}" data-t="${esc(label)}|${mLabel(months[i])}|${x}"><i style="height:${(x / mx * 100).toFixed(0)}%;background:${color}"></i></span>`).join('')}</span>`; };
+  // 소분류는 막대 대신 달마다 숫자(만 원)
+  const man = x => !x ? '·' : x >= 1e4 ? Math.round(x / 1e4).toLocaleString('ko-KR') : (x / 1e4).toFixed(1);
+  const nums = (v, label) => `<span class="sl nums">${v.map((x, i) => `<span class="${i === last ? 'now' : ''}${x ? '' : ' z'}" data-t="${esc(label)}|${mLabel(months[i])}|${x}">${man(x)}</span>`).join('')}</span>`;
+  const block = (title, arr) => arr.length ? `<div class="gh">${title}</div>` + arr.map(x => {
+    const subs = subVals(x.g, x.m), many = subs.length > 1 || (subs.length === 1 && subs[0].c !== x.m.name), open = many && UI.flowOpen.includes(x.m.name), fx = isFixedG(x.g) || x.g.income, inv = !!(x.g.income || x.g.saving);
+    const head = `<div class="r1${many ? ' has' : ''}${open ? ' open' : ''}"${many ? ` data-flow-mid="${esc(x.m.name)}"` : ''}><span>${many ? '<i class="chev"></i>' : '<i class="chev none"></i>'}${esc(x.m.emoji)} ${esc(x.m.name)}${many ? `<small class="mute"> ${subs.length}</small>` : ''}</span><span class="av">${wonK(x.av)}<small>월평균</small></span>${spark(x.v, `${x.m.emoji} ${x.m.name}`, col(x.g))}<span class="dl">${fd(x.v[last], x.pv, false, fx, inv)}</span></div>`;
+    return head + (open ? subs.map(r => `<div class="r1 sub"><span>${esc(emo(r.c))} ${esc(r.c)}</span><span class="av">${wonK(r.av)}</span>${nums(r.v, `${emo(r.c)} ${r.c}`)}<span class="dl">${fd(r.v[last], r.pv, false, fx, inv)}</span></div>`).join('') : '');
+  }).join('') : '';
+  $('#flowTable').innerHTML = `<div class="spk">${block('💸 소비', list.filter(x => !x.g.saving && !x.g.income))}${block('🐷 저축·투자', list.filter(x => x.g.saving))}${block('💰 수입', list.filter(x => x.g.income))}</div>
+    <p class="small mute" style="margin-top:6px">▲▼ ${mShort(months[last])} vs ${fw} · 줄을 누르면 소분류가 펼쳐져요 (숫자는 만 원)</p>`;
 }
 
 /* ---------- 확인 대기 목록 (폰 문자·알림에서 읽은 항목) ---------- */
@@ -1839,6 +1872,7 @@ const hideTip = () => tip.hidden = true;
 const flowTip = e => { const c = e.target.closest('.sl [data-t]'); if (!c) return hideTip(); const [n, m, v] = c.dataset.t.split('|'); showTip(`<b>${esc(m)}</b><br>${esc(n)} ${won(+v)}`, e.clientX, e.clientY); };
 $('#flowTable').addEventListener('pointermove', flowTip); $('#flowTable').addEventListener('pointerdown', flowTip);
 $('#flowTable').addEventListener('pointerleave', hideTip);
+$('#flowTable').addEventListener('click', e => { const r = e.target.closest('[data-flow-mid]'); if (!r) return; const n = r.dataset.flowMid, i = UI.flowOpen.indexOf(n); i < 0 ? UI.flowOpen.push(n) : UI.flowOpen.splice(i, 1); renderFlow(); });
 function niceStep(x) { const p = 10 ** Math.floor(Math.log10(x || 1)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
 function yScale(max, h, T, B) { const step = niceStep(Math.max(max, 1) / 4), hi = Math.ceil(Math.max(max, 1) / step) * step, ticks = []; for (let v = 0; v <= hi + 1e-6; v += step) ticks.push(v); return { y: v => T + (hi - v) / hi * (h - T - B), ticks }; }
 const gridY = (ticks, y, L, w, R) => ticks.map(t => `<line x1="${L}" x2="${w - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${wonK(t)}</text>`).join('');
