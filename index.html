@@ -74,7 +74,10 @@ code{background:var(--call);padding:1px 6px;border-radius:4px;font-size:.9em;ove
 .side a{display:flex;align-items:center;gap:10px;padding:0 10px;min-height:36px;border-radius:6px;text-decoration:none;color:var(--ink2);font-size:15px}
 .side a:hover{background:var(--hover)}
 .side a[aria-current]{background:var(--hover);color:var(--ink);font-weight:600}
-.side a .e{width:22px;text-align:center}
+.side a .e{width:22px;display:grid;place-items:center}.side a .e .ico{width:21px;height:21px}
+.ico{display:block}.ico .s{fill:var(--ib)}.ico .l{fill:none;stroke:var(--it);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-home{--ib:var(--pb-home);--it:var(--pt-home)}.ic-ledger{--ib:var(--pb-ledger);--it:var(--pt-ledger)}.ic-invest{--ib:var(--pb-invest);--it:var(--pt-invest)}.ic-tax{--ib:var(--pb-tax);--it:var(--pt-tax)}.ic-data{--ib:var(--pb-data);--it:var(--pt-data)}
+.pg-icon .ico{width:1.15em;height:1.15em}
 .side .grow{flex:1}
 .side .foot{font-size:13px;color:var(--mute);padding:8px 10px;display:grid;gap:8px}
 .tabbar{display:none}
@@ -531,11 +534,11 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
 <aside class="side" aria-label="메뉴">
   <div class="ws"><img src="icon.svg" alt=""><span>hyechinee Note</span></div>
-  <a href="#home"><span class="e">🏠</span>홈</a>
-  <a href="#ledger"><span class="e">📒</span>가계부</a>
-  <a href="#invest"><span class="e">📈</span>포트폴리오</a>
-  <a href="#tax"><span class="e">🧾</span>연말정산</a>
-  <a href="#data"><span class="e">🗂️</span>데이터·설정</a>
+  <a href="#home"><span class="e"><svg class="ico ic-home" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="14.5" cy="14.5" r="6.5"/><g class="l"><path d="M4 11.2 12 4.5l8 6.7V19a2 2 0 0 1-2 2h-3.5v-5.5h-5V21H6a2 2 0 0 1-2-2z"/></g></svg></span>홈</a>
+  <a href="#ledger"><span class="e"><svg class="ico ic-ledger" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="13" cy="13.5" r="6.8"/><g class="l"><path d="M17.5 7.5V5.5a1.5 1.5 0 0 0-1.5-1.5H6.5A2.5 2.5 0 0 0 4 6.5"/><path d="M4 6.5V18a2 2 0 0 0 2 2h12.5a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5H6.5A2.5 2.5 0 0 1 4 6.5z"/><circle cx="16" cy="13.75" r="1.2"/></g></svg></span>가계부</a>
+  <a href="#invest"><span class="e"><svg class="ico ic-invest" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="15.5" cy="10" r="6"/><g class="l"><path d="M4 18.5 9.5 12l4 3.5 6.5-8"/><path d="M15.5 7.5H20V12"/></g></svg></span>포트폴리오</a>
+  <a href="#tax"><span class="e"><svg class="ico ic-tax" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="13" r="6.8"/><g class="l"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12.5h6"/></g></svg></span>연말정산</a>
+  <a href="#data"><span class="e"><svg class="ico ic-data" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="12" r="7"/><g class="l"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></g></svg></span>데이터·설정</a>
   <div class="grow"></div>
   <div class="foot">
     <span id="saveInfo">💾 이 브라우저에 저장됨</span>
@@ -549,7 +552,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <section id="v-home" data-cover="home">
   <div class="cover" style="--cv:var(--cv-home)"></div>
   <div class="page">
-    <div class="pg-icon">🏠</div>
+    <div class="pg-icon"><svg class="ico ic-home" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="14.5" cy="14.5" r="6.5"/><g class="l"><path d="M4 11.2 12 4.5l8 6.7V19a2 2 0 0 1-2 2h-3.5v-5.5h-5V21H6a2 2 0 0 1-2-2z"/></g></svg></div>
     <h1>홈</h1>
     <p class="desc" id="hDesc"></p>
     <div class="htop"><div class="callouts" id="hTips"></div>
@@ -579,7 +582,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <section id="v-ledger" hidden>
   <div class="cover" style="--cv:var(--cv-ledger)"></div>
   <div class="page">
-    <div class="pg-icon">📒</div>
+    <div class="pg-icon"><svg class="ico ic-ledger" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="13" cy="13.5" r="6.8"/><g class="l"><path d="M17.5 7.5V5.5a1.5 1.5 0 0 0-1.5-1.5H6.5A2.5 2.5 0 0 0 4 6.5"/><path d="M4 6.5V18a2 2 0 0 0 2 2h12.5a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5H6.5A2.5 2.5 0 0 1 4 6.5z"/><circle cx="16" cy="13.75" r="1.2"/></g></svg></div>
     <h1>가계부</h1>
     <div class="row" style="margin:6px 0 16px">
       <div class="monthnav"><select id="mYear" aria-label="연도"></select><select id="mMon" aria-label="월"></select></div>
@@ -626,7 +629,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <section id="v-invest" hidden>
   <div class="cover" style="--cv:var(--cv-invest)"></div>
   <div class="page">
-    <div class="pg-icon">📈</div>
+    <div class="pg-icon"><svg class="ico ic-invest" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="15.5" cy="10" r="6"/><g class="l"><path d="M4 18.5 9.5 12l4 3.5 6.5-8"/><path d="M15.5 7.5H20V12"/></g></svg></div>
     <h1>포트폴리오</h1>
     <div class="cards" id="iCards"></div>
 
@@ -667,7 +670,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <section id="v-tax" hidden>
   <div class="cover" style="--cv:var(--cv-tax)"></div>
   <div class="page">
-    <div class="pg-icon">🧾</div>
+    <div class="pg-icon"><svg class="ico ic-tax" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="13" r="6.8"/><g class="l"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12.5h6"/></g></svg></div>
     <h1 id="tTitle">연말정산</h1>
     <div class="cards" id="tCards"></div>
     <div class="callouts" id="tTips" style="margin-top:14px"></div>
@@ -694,7 +697,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <section id="v-data" hidden>
   <div class="cover" style="--cv:var(--cv-data)"></div>
   <div class="page">
-    <div class="pg-icon">🗂️</div>
+    <div class="pg-icon"><svg class="ico ic-data" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="12" r="7"/><g class="l"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></g></svg></div>
     <h1>데이터·설정</h1>
 
     <details class="sec"><summary><h2>자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">규칙 추가</button></span></h2></summary>
