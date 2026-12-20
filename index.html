@@ -100,6 +100,10 @@ code{background:var(--call);padding:1px 6px;border-radius:4px;font-size:.9em;ove
 main{position:relative}
 .page h2{font-size:21px;margin:40px 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .page h2 .r{margin-left:auto;font-size:15px;font-weight:400}
+/* 구역 제목: 이모지 대신 탭 색 막대 */
+.page h2::after{content:"";order:-1;flex:none;width:5px;height:1.05em;border-radius:3px;background:var(--hb,var(--mute))}
+details.sec>summary h2::before{order:-2}
+#v-home{--hb:var(--c2)}#v-ledger{--hb:var(--c3)}#v-invest{--hb:var(--c1)}#v-tax{--hb:var(--c4)}#v-data{--hb:var(--mute)}
 details.sec>summary{list-style:none;cursor:pointer}
 details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary h2::before{content:"";flex:none;width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin:0 1px 0 0}
@@ -538,18 +542,18 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="htop"><div class="callouts" id="hTips"></div>
     <div class="cards" id="hCards"></div></div>
 
-    <h2>📊 자산 현황 추이 <span class="r row" style="gap:10px;flex-wrap:nowrap"><span class="mute small" id="trendRange"></span><span class="seg" id="trendSeg" role="group" aria-label="기간"><button type="button" data-trend="12">12개월</button><button type="button" data-trend="all">전체</button></span></span></h2>
+    <h2>자산 현황 추이 <span class="r row" style="gap:10px;flex-wrap:nowrap"><span class="mute small" id="trendRange"></span><span class="seg" id="trendSeg" role="group" aria-label="기간"><button type="button" data-trend="12">12개월</button><button type="button" data-trend="all">전체</button></span></span></h2>
     <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>납입 원금</span><span><i class="sw" style="background:var(--c3)"></i>수익</span><span><i class="sw" style="background:var(--c2)"></i>손실</span></div>
     <div class="chart"><svg id="chTrend" height="280" role="img" aria-label="월별 원금과 수익"></svg></div>
 
     <div class="grid g2 hpanels" style="margin-top:8px">
       <div class="hpanel">
-        <h2 id="hAllocTitle">⚖️ 유형별 자산 분포</h2>
+        <h2 id="hAllocTitle">유형별 자산 분포</h2>
         <div class="hbody"><div class="donutwrap"><div class="chart"><svg id="chHome" height="200" role="img" aria-label="계좌 유형별 자산 비중"></svg></div><div class="dlist inl" id="hAllocList"></div></div></div>
         <p class="hfoot small mute">연금 포함 · <a href="#invest">포트폴리오에서 자세히 보기 →</a></p>
       </div>
       <div class="hpanel">
-        <h2 id="hSpendTitle">💸 이번 달 지출</h2>
+        <h2 id="hSpendTitle">이번 달 지출</h2>
         <div class="hbody"><div class="bars" id="hSpend"></div></div>
         <p class="hfoot small mute">저축·투자 제외 · <a href="#ledger">가계부에서 자세히 보기 →</a></p>
       </div>
@@ -571,18 +575,18 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     </div>
     <div class="cards" id="lCards"></div>
 
-    <h2>📊 분류별 지출</h2>
+    <h2>분류별 지출</h2>
     <div id="lBreak"></div>
     <p class="small mute" style="margin:8px 0 0;text-align:right">▲▼ 직전 3개월 평균 대비</p>
 
-    <h2>🗓️ 최근 12개월 흐름 <span class="r mute small" id="flowRange"></span></h2>
+    <h2>최근 12개월 흐름 <span class="r mute small" id="flowRange"></span></h2>
     <div class="cards" id="flowCards"></div>
     <div class="legend" style="margin-top:14px"><span><i class="sw" style="background:var(--c1)"></i>수입</span><span><i class="sw" style="background:var(--c2)"></i>소비</span><span><i class="sw" style="background:var(--c3)"></i>저축·투자</span><span class="small">· 막대 클릭 = 그 달로</span></div>
     <div class="chart"><svg id="chFlow" height="260" role="img" aria-label="최근 12개월 수입, 소비, 저축·투자"></svg></div>
-    <h3 style="margin:26px 0 4px">🏷️ 분류별 12개월</h3>
+    <h3 style="margin:26px 0 4px">분류별 12개월</h3>
     <div id="flowTable"></div>
 
-    <h2>📝 기록하기</h2>
+    <h2>기록하기</h2>
     <form class="quick" id="fTx">
       <div class="seg" role="group" aria-label="구분"><button type="button" data-ty="expense" aria-pressed="true">지출</button><button type="button" data-ty="income" aria-pressed="false">수입</button></div>
       <input type="date" id="txDate" required aria-label="날짜">
@@ -595,7 +599,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     
     <p class="small mute" style="margin-top:8px">💡 내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
 
-    <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>🧾 내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
+    <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
     <div class="row" style="margin-bottom:10px">
       <input id="txSearch" type="search" placeholder="🔎 내용·분류·결제수단 검색" style="flex:1 1 220px;width:auto">
       <select id="txFilter" style="flex:0 1 200px;width:auto"></select>
@@ -615,32 +619,32 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <div class="grid g2 invtop" style="margin-top:8px">
       <div>
-        <h2>🍩 계좌 유형별 분포 <span class="r"><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="donutPen">연금 포함</label></span></h2>
+        <h2>계좌 유형별 분포 <span class="r"><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="donutPen">연금 포함</label></span></h2>
         <div class="donutwrap"><div class="chart"><svg id="chDonut" height="240" role="img" aria-label="계좌 유형별 투자 자산 비중"></svg></div><div class="dlist" id="donutList"></div></div>
       </div>
       <div>
-        <h2>🗺️ 종목 지도 <span class="r"><select id="tmSel" style="width:auto;max-width:13em" aria-label="종목 지도 범위"></select></span></h2>
+        <h2>종목 지도 <span class="r"><select id="tmSel" style="width:auto;max-width:13em" aria-label="종목 지도 범위"></select></span></h2>
         <div class="tmap" id="tmap"></div>
         <div class="legend" style="margin-top:8px"><span><i class="sw" style="background:var(--rise)"></i>수익</span><span><i class="sw" style="background:var(--fall)"></i>손실</span><span class="small">· 크기는 평가금액, 색이 진할수록 수익률이 커요</span></div>
       </div>
     </div>
 
-    <h2>🏦 계좌별 <span class="r row"><span class="mute small">카드를 누르면 그 계좌만 보여요</span><button id="btnAddAcct">➕ 계좌 추가</button></span></h2>
+    <h2>계좌별 <span class="r row"><span class="mute small">카드를 누르면 그 계좌만 보여요</span><button id="btnAddAcct">➕ 계좌 추가</button></span></h2>
     <div class="stackbar" id="acStack"></div>
     <div class="acgrid" id="acCards"></div>
 
-    <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>💼 보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2></summary>
+    <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동 (국내 6자리 코드, 미국 티커).</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
     </details>
 
-    <details class="sec" id="secMonth" open data-keep data-mclose><summary>    <h2>📅 월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2></summary>
+    <details class="sec" id="secMonth" open data-keep data-mclose><summary>    <h2>월별 원금과 평가액 <span class="r row" style="flex-wrap:nowrap"><button class="q" data-mshift="-12" aria-label="이전 해">◀</button><span class="small" id="mRange" style="white-space:nowrap"></span><button class="q" data-mshift="12" aria-label="다음 해">▶</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px" id="mHelp"></p>
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
     </details>
 
-    <h2>🏠 주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
+    <h2>주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
     <div id="homeBox"></div>
     <div class="scroll" style="margin-top:12px"><table class="stack" id="lTable"></table></div>
   </div>
@@ -655,20 +659,20 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="cards" id="tCards"></div>
     <div class="callouts" id="tTips" style="margin-top:14px"></div>
 
-    <h2>💳 카드·현금성 지출 공제 <span class="r"><div class="seg" role="group" aria-label="계산 기준"><button type="button" data-basis="ytd">지금까지</button><button type="button" data-basis="proj">연말 예상</button></div></span></h2>
+    <h2>카드·현금성 지출 공제 <span class="r"><div class="seg" role="group" aria-label="계산 기준"><button type="button" data-basis="ytd">지금까지</button><button type="button" data-basis="proj">연말 예상</button></div></span></h2>
     <div id="tCardBar"></div>
     <div class="scroll" style="margin-top:12px"><table class="stack" id="tCardTable"></table></div>
 
-    <h2>🎯 공제 항목 <span class="r small mute" id="tItemSum"></span></h2>
+    <h2>공제 항목 <span class="r small mute" id="tItemSum"></span></h2>
     <div class="tis" id="tItems"></div>
-    <details class="sec" id="tOff"><summary><h2>💤 지금은 해당 없는 항목 <span class="r mute small" id="tOffN"></span></h2></summary><div class="tis" id="tItemsOff"></div></details>
+    <details class="sec" id="tOff"><summary><h2>지금은 해당 없는 항목 <span class="r mute small" id="tOffN"></span></h2></summary><div class="tis" id="tItemsOff"></div></details>
 
-    <h2>📜 지난 연말정산</h2>
+    <h2>지난 연말정산</h2>
     <div class="scroll"><table class="stack" id="tHist"></table></div>
 
-    <details class="sec" id="tHitsSec" data-keep><summary><h2>🔎 내용(메모)으로 찾은 내역</h2></summary><div class="scroll" id="tHits"></div></details>
-    <details class="sec" id="taxbase"><summary><h2>⚙️ 기본 정보</h2></summary><div class="tform" id="taxBaseBox"></div></details>
-    <details class="sec" id="tStepsSec" data-keep><summary><h2>📐 계산 과정</h2></summary><div class="scroll" id="tSteps"></div></details>
+    <details class="sec" id="tHitsSec" data-keep><summary><h2>내용(메모)으로 찾은 내역</h2></summary><div class="scroll" id="tHits"></div></details>
+    <details class="sec" id="taxbase"><summary><h2>기본 정보</h2></summary><div class="tform" id="taxBaseBox"></div></details>
+    <details class="sec" id="tStepsSec" data-keep><summary><h2>계산 과정</h2></summary><div class="scroll" id="tSteps"></div></details>
     <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이에요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
   </div>
 </section>
@@ -680,38 +684,38 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
-    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">➕ 규칙 추가</button></span></h2></summary>
+    <details class="sec"><summary><h2>자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">➕ 규칙 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">내용(가맹점)에 단어가 들어 있으면 그 분류로 넣어요. 눌러서 고치기.</p>
     <div id="ruleList" class="rules"></div>
     </details>
 
-    <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
+    <details class="sec" id="noti" data-keep><summary><h2>폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
     <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
     <div class="row" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
     <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
     </details>
 
-    <details class="sec" id="secPay"><summary><h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2></summary>
+    <details class="sec" id="secPay"><summary><h2>결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">공제율: 현금성 30% · 신용카드 15% · 계좌이체 제외</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
     </details>
 
-    <details class="sec"><summary><h2>🏷️ 가계부 분류</h2></summary>
+    <details class="sec"><summary><h2>가계부 분류</h2></summary>
     <p class="small mute" style="margin-top:-4px">소분류는 쉼표로 구분 (<code>☕ 편의점·카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역도 같이 바뀌어요.</p>
     <div class="tree" id="treeBox"></div>
     <div class="row" style="margin-top:10px"><button id="btnAddGroup">➕ 대분류 추가</button></div>
-    <h3 style="margin-top:18px">💰 수입 분류</h3>
+    <h3 style="margin-top:18px">수입 분류</h3>
     <textarea id="incList" rows="2" aria-label="수입 분류 (쉼표로 구분)"></textarea>
     </details>
 
-    <details class="sec" id="secGoal"><summary><h2 id="goalHead">🐷 저축 목표</h2></summary>
+    <details class="sec" id="secGoal"><summary><h2 id="goalHead">저축 목표</h2></summary>
     <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
     </details>
 
-    <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
-    <h3 style="margin-top:6px">☁️ 구글 드라이브 동기화</h3>
+    <details class="sec" id="sync"><summary><h2>연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
+    <h3 style="margin-top:6px">구글 드라이브 동기화</h3>
     <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
     <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">드라이브 ‘머니 노트/data.json’에 바로 저장, 매일 새벽 백업.</p>
     <div id="syncForm">
@@ -719,14 +723,14 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
     </div>
-    <h3 style="margin-top:22px">💾 백업과 복원</h3>
+    <h3 style="margin-top:22px">백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px">백업: <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a> ‘머니 노트 › 백업’(최근 60개) → 내려받아 ‘파일로 복원’.</p>
     <div class="row">
       <button id="btnExport">⬇️ JSON 파일 저장</button>
       <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
     <p class="small mute" style="margin-top:8px">복원하면 지금 데이터와 드라이브 data.json을 덮어써요.</p>
-    <h3 style="margin-top:22px">🧹 되돌리기·초기화</h3>
+    <h3 style="margin-top:22px">되돌리기·초기화</h3>
     <div class="row"><button id="btnUndo" disabled>↩️ 되돌리기</button><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
     <p class="small mute">되돌리기: Ctrl+Z</p>
     </details>
@@ -746,7 +750,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <div id="tip" hidden></div>
 <datalist id="acctList"></datalist>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">📥 확인할 결제 내역</h2><p class="small mute" style="margin:4px 0 0">폰에서 읽은 결제 내역. 확인하고 추가하세요.</p></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에 할게요</button><button class="pri" id="revAll">✅ 남은 항목 모두 추가</button></div></dialog>
+<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">확인할 결제 내역</h2><p class="small mute" style="margin:4px 0 0">폰에서 읽은 결제 내역. 확인하고 추가하세요.</p></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에 할게요</button><button class="pri" id="revAll">✅ 남은 항목 모두 추가</button></div></dialog>
 
 <script>
 {
@@ -815,7 +819,7 @@ const OLD_MAP = { '식비': '외식·배달', '카페·간식': '편의점·카�
 const GROUP_TAG = [5, 4, 3, 7, 6, 2, 1, 8]; // 대분류 순서별 태그 색 (t0 = 미분류)
 /* 투자 계좌 종류: [이모지, 이름, 분포 묶음] */
 const KINDS = { general: ['📊', '일반 위탁', 'general'], isa: ['🌱', 'ISA', 'isa'], pension: ['🧓', '연금저축', 'pension'], irp: ['🧓', 'IRP', 'pension'], dc: ['🏢', '퇴직연금(DC)', 'pension'], deposit: ['🐷', '예적금', 'deposit'], cma: ['💵', 'CMA·파킹', 'cash'] };
-const AGROUPS = [['general', '📊 일반 위탁'], ['isa', '🌱 ISA'], ['pension', '🧓 연금 (퇴직·개인)'], ['deposit', '🐷 예적금'], ['cash', '💵 현금 (CMA)']]; // 순서 = 차트 색 순서
+const AGROUPS = [['general', '일반 위탁'], ['isa', 'ISA'], ['pension', '연금 (퇴직·개인)'], ['deposit', '예적금'], ['cash', '현금 (CMA)']]; // 순서 = 차트 색 순서
 const PEN_KIND = { pension: '연금저축', irp: 'IRP', dc: '퇴직연금(DC)' };
 const ACC_TYPES = { check: '💚 현금성 · 체크카드·페이 (30%)', cashrc: '🧾 현금성 · 현금영수증 (30%)', credit: '💳 신용카드 (15%)', none: '🏦 현금 · 계좌이체 (공제 제외)' };
 /* 연말정산에 쓰는 소분류 (분류 이름을 바꾸면 여기도 맞춰 주세요) */
@@ -1071,6 +1075,7 @@ const hValue = (d, h) => h.qty * h.price * fxOf(d, h);
 const hCost = (d, h) => h.qty * h.avgPrice * fxOf(d, h); // 미국 주식도 지금 환율로 (산 날 환율은 따지지 않아요)
 /* 투자 계좌: 평가액 = 보유 종목 (CMA·예적금은 잔액), 원금 = 기록 전 원금 + 납입 기록 + 연결한 가계부 소분류 */
 const kindOf = a => KINDS[a.kind] || KINDS.general;
+const noEmo = s => String(s).replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, ''); // 카드 이름 앞 이모지 빼기
 const acctIcon = a => (a.kind === 'deposit' && D.emoji[a.name]) || kindOf(a)[0]; // 예적금 계좌는 가계부 분류 이모지(주택청약 🏡)와 맞춤
 const isCashKind = a => a.kind === 'deposit' || a.kind === 'cma';
 const acctHold = (a, d = D) => d.holdings.filter(h => h.account === a.name);
@@ -1454,11 +1459,11 @@ function renderHome() {
   $('#sampleNote').hidden = !D.isSample;
   const gain = n.assets - n.cost, sb = saveBaseOf(thisMonth()), saveGoal = sb.v * D.goals.savePct / 100, avg3 = expAvg(thisMonth());
   $('#hCards').innerHTML = [
-    ['💰 총 평가액', wonK(n.assets) + '원', prev ? `지난달보다 ${n.assets >= prev.assets ? '▲' : '▼'} ${wonK(Math.abs(n.assets - prev.assets))}` : ''],
-    ['📈 투자 수익', `<span class="${gain >= 0 ? 'rise' : 'fall'}">${gain >= 0 ? '+' : ''}${wonK(gain)}원</span>`, n.cost ? `납입 원금 대비 ${pct(gain / n.cost * 100)}` : ''],
-    ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(byNowAvg(thisMonth()))}` : ''}` : ''],
-    ['🐷 이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
-  ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+    ['총 평가액', wonK(n.assets) + '원', prev ? `지난달보다 ${n.assets >= prev.assets ? '▲' : '▼'} ${wonK(Math.abs(n.assets - prev.assets))}` : ''],
+    ['투자 수익', `<span class="${gain >= 0 ? 'rise' : 'fall'}">${gain >= 0 ? '+' : ''}${wonK(gain)}원</span>`, n.cost ? `납입 원금 대비 ${pct(gain / n.cost * 100)}` : ''],
+    ['이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(byNowAvg(thisMonth()))}` : ''}` : ''],
+    ['이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
+  ].map(([k, v, s]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   const tips = homeTips(), TIP_M = 2; // 폰에서는 알림 2개만, 나머지는 '더 보기'
   $('#hTips').classList.remove('all');
   $('#hTips').innerHTML = tips.map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('') + (tips.length > TIP_M ? `<button type="button" class="q tipmore">알림 ${tips.length - TIP_M}개 더 보기</button>` : '');
@@ -1556,11 +1561,11 @@ function midBars(ym) {
 function renderLedger() {
   const ym = UI.month, s = monthSum(ym), prog = monthProgress(ym), sb = saveBaseOf(ym), G = D.goals;
   const saveGoal = sb.v * G.savePct / 100, avg3 = expAvg(ym);
-  $('#lCards').innerHTML = [['💰 수입', won(s.inc), s.byInc['월급여'] ? `월급여 ${wonK(s.byInc['월급여'])}` : ''],
-    ['💸 소비', won(s.exp), (avg3 ? `최근 3개월 평균 ${wonK(avg3)}` : '저축·투자를 뺀 지출') + (s.shared ? ` · 🤝 돌려받는 몫 ${wonK(s.shared)} 제외` : '')],
-    ['🐷 저축·투자', won(s.save), sb.v ? `월급의 ${Math.round(s.save / sb.v * 100)}% · 목표 ${G.savePct}% ${s.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - s.save)}`}${sb.from ? ` (${mShort(sb.from)} 월급 기준)` : ''}` : '월급여가 들어오면 비율을 보여 줘요'],
+  $('#lCards').innerHTML = [['수입', won(s.inc), s.byInc['월급여'] ? `월급여 ${wonK(s.byInc['월급여'])}` : ''],
+    ['소비', won(s.exp), (avg3 ? `최근 3개월 평균 ${wonK(avg3)}` : '저축·투자를 뺀 지출') + (s.shared ? ` · 🤝 돌려받는 몫 ${wonK(s.shared)} 제외` : '')],
+    ['저축·투자', won(s.save), sb.v ? `월급의 ${Math.round(s.save / sb.v * 100)}% · 목표 ${G.savePct}% ${s.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - s.save)}`}${sb.from ? ` (${mShort(sb.from)} 월급 기준)` : ''}` : '월급여가 들어오면 비율을 보여 줘요'],
     ['🌿 남은 돈', won(s.left), '수입 − 소비 − 저축·투자']]
-    .map(([k, v, x]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
+    .map(([k, v, x]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
   renderBreak(ym, s);
   renderFlow();
 
@@ -1620,7 +1625,7 @@ function renderFlow() {
   $('#flowCards').innerHTML = [['💸 월평균 소비', won(tot('exp') / n), has.length ? `${has.length}개월 기록 기준` : ''], ['🐷 월평균 저축·투자', won(tot('save') / n), `월평균 수입 ${wonK(tot('inc') / n)}`],
     ['📊 평균 저축률', totB ? Math.round(tot('save') / totB * 100) + '%' : '—', totB ? `월급여 대비 · 목표 ${D.goals.savePct}%` : ''],
     ['🔥 가장 많이 쓴 달', top ? mShort(top.m) : '—', top ? `${won(top.exp)}${low && low !== top ? ` · 가장 적게 쓴 달 ${mShort(low.m)}` : ''}` : '']]
-    .map(([k, v, x]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
+    .map(([k, v, x]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
   drawFlow($('#chFlow'), sums);
   // 분류별 12개월: 월평균 큰 순서, 각 줄에 12개월 미니 막대
   const mids = [];
@@ -1649,7 +1654,7 @@ function renderFlow() {
     const head = `<div class="r1${many ? ' has' : ''}${open ? ' open' : ''}"${many ? ` data-flow-mid="${esc(x.m.name)}"` : ''}><span>${many ? '<i class="chev"></i>' : '<i class="chev none"></i>'}${esc(x.m.emoji)} ${esc(x.m.name)}${many ? `<small class="mute cnt"> ${subs.length}</small>` : ''}</span><span class="av">${wonK(x.av)}<small>월평균</small></span>${spark(x.v, `${x.m.emoji} ${x.m.name}`, col(x.g))}<span class="dl">${fd(x.v[last], x.pv, false, fx, inv)}</span></div>`;
     return head + (open ? subs.map(r => `<div class="r1 sub"><span>${esc(emo(r.c))} ${esc(r.c)}</span><span class="av">${wonK(r.av)}</span>${nums(r.v, `${emo(r.c)} ${r.c}`)}<span class="dl">${fd(r.v[last], r.pv, false, fx, inv)}</span></div>`).join('') : '');
   }).join('') : '';
-  $('#flowTable').innerHTML = `<div class="spk">${block('💸 소비', list.filter(x => !x.g.saving && !x.g.income))}${block('🐷 저축·투자', list.filter(x => x.g.saving))}${block('💰 수입', list.filter(x => x.g.income))}</div>
+  $('#flowTable').innerHTML = `<div class="spk">${block('소비', list.filter(x => !x.g.saving && !x.g.income))}${block('저축·투자', list.filter(x => x.g.saving))}${block('수입', list.filter(x => x.g.income))}</div>
     <p class="small mute" style="margin-top:6px">▲▼ ${mShort(months[last])} vs ${fw} · 줄을 누르면 소분류가 펼쳐져요 (숫자는 만 원)</p>`;
 }
 
@@ -1695,9 +1700,9 @@ function acceptItems(ids) {
 function renderInvest() {
   const n = netWorth(D), g = n.assets - n.cost, ym = thisMonth();
   const monthIn = D.accts.reduce((s, a) => s + acctFlows(a).filter(f => f.date.startsWith(ym)).reduce((x, f) => x + f.amount, 0), 0);
-  $('#iCards').innerHTML = [['💰 총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🧱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
+  $('#iCards').innerHTML = [['총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🧱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
     ['📈 수익', `<span class="${g >= 0 ? 'rise' : 'fall'}">${g >= 0 ? '+' : ''}${wonK(g)}원</span>`, n.cost ? `원금 대비 ${pct(g / n.cost * 100)}` : ''], ['📥 이번 달 납입', won(monthIn), '가계부 연결 + 직접 기록']]
-    .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+    .map(([k, v, s]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 도넛: 계좌 유형별
   $('#donutPen').checked = UI.donutPen;
@@ -1730,7 +1735,7 @@ function renderInvest() {
   $('#acCards').innerHTML = accs.map(x => {
     const gg = x.v - x.c, hs = acctHold(x.a), k = kindOf(x.a);
     return `<button class="acc" data-acc-card="${esc(x.a.id)}" aria-pressed="${UI.hAcct === x.a.id}">
-      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${acctIcon(x.a)} ${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b><i class="sw" style="background:${x.col}"></i>${esc(x.a.name)}</b><span class="tag t0">${esc(k[1])}</span></div>
       <div class="v">${won(x.v)}</div>
       <div class="small ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${won(gg)}${x.c ? ` (${pct(gg / x.c * 100)})` : ''}</div>
       <ul><li><span>🧱 납입 원금</span><span>${won(x.c)}</span></li><li><span>📥 이번 달 납입</span><span>${x.mIn ? won(x.mIn) : '<span class="mute">—</span>'}</span></li>
@@ -1749,7 +1754,7 @@ function renderInvest() {
   $('#hTable').innerHTML = hs.length ? `<thead><tr><th style="min-width:11em">종목</th><th class="n">수량</th><th class="n">평균단가</th><th class="n">현재가</th><th class="n">평가금액 <span class="small">/ 매입</span></th><th class="n">손익</th></tr></thead><tbody>` +
     hs.map(h => {
       const v = hValue(D, h), c = hCost(D, h), gg = v - c, us = h.currency === 'USD', ud = h.updatedAt ? h.updatedAt.slice(5, 10).replace('-', '.') : '';
-      return `<tr data-edit-h="${esc(h.id)}" title="눌러서 수정·삭제"><td><b style="font-weight:600">${us ? '🇺🇸 ' : ''}${esc(h.name)}</b><br><span class="small mute">${esc(h.ticker)} · ${kindOf(D.accts.find(a => a.name === h.account) || {})[0]} ${esc(h.account)}</span></td>
+      return `<tr data-edit-h="${esc(h.id)}" title="눌러서 수정·삭제"><td><b style="font-weight:600">${us ? '🇺🇸 ' : ''}${esc(h.name)}</b><br><span class="small mute">${esc(h.ticker)} · ${esc(h.account)}</span></td>
         <td class="n">${inp('hq', h.id, h.qty, h.name + ' 수량', false, '5.5em')}</td>
         <td class="n">${inp('havg', h.id, h.avgPrice, h.name + ' 평균단가' + (us ? ' (달러)' : ''), us, '7.5em')}</td>
         <td class="n">${us ? '$' + fmtN(h.price, true) + `<br><span class="small mute">${won(h.price * D.fx.USD)}</span>` : won(h.price)}</td>
@@ -1770,14 +1775,14 @@ function renderHousing() {
   let box = '';
   if (h.deposit) {
     const pm = mine / h.deposit * 100;
-    const c1 = `<div class="card"><div class="k">🔑 전세 보증금${h.name ? ' · ' + esc(h.name) : ''}</div><div class="v">${wonK(h.deposit)}원</div>
+    const c1 = `<div class="card"><div class="k">전세 보증금${h.name ? ' · ' + esc(h.name) : ''}</div><div class="v">${wonK(h.deposit)}원</div>
       <div class="split"><i style="width:${pm.toFixed(1)}%;background:var(--c3)"></i><i style="width:${(100 - pm).toFixed(1)}%;background:var(--c2)"></i></div>
       <div class="lg"><span><i class="sw" style="background:var(--c3)"></i> 💪 내 돈 <b>${wonK(mine)}</b> <span class="mute">${Math.round(pm)}%</span></span><span><i class="sw" style="background:var(--c2)"></i> 🏦 대출 <b>${wonK(loan)}</b> <span class="mute">${Math.round(100 - pm)}%</span></span></div>${h.memo ? `<div class="s" style="margin-top:6px">${esc(h.memo)}</div>` : ''}</div>`;
-    let c2 = '<div class="card"><div class="k">📅 계약 기간</div><div class="s" style="margin-top:8px">‘✏️ 전세 정보’에서 시작일·만기일을 적어 주세요.</div></div>';
+    let c2 = '<div class="card"><div class="k">계약 기간</div><div class="s" style="margin-top:8px">‘✏️ 전세 정보’에서 시작일·만기일을 적어 주세요.</div></div>';
     if (h.start && h.end) {
       const tot = dday(h.end) - dday(h.start), left = dday(h.end), done = Math.min(100, Math.max(0, (tot - left) / tot * 100));
       const ym = left > 0 ? `${Math.floor(left / 365) ? Math.floor(left / 365) + '년 ' : ''}${Math.floor(left % 365 / 30.4)}개월` : '';
-      c2 = `<div class="card"><div class="k">📅 계약 기간</div><div class="v" style="font-size:clamp(18px,2vw,21px)">${dot(h.start)} ~ ${dot(h.end)}</div>
+      c2 = `<div class="card"><div class="k">계약 기간</div><div class="v" style="font-size:clamp(18px,2vw,21px)">${dot(h.start)} ~ ${dot(h.end)}</div>
         <div class="split"><i style="width:${done.toFixed(1)}%;background:var(--c1)"></i></div>
         <div class="lg">${left > 0 ? `<span>만기까지 <b>D-${left}</b> <span class="mute">(${ym})</span></span>` : left === 0 ? '<span><b>오늘이 만기일</b>이에요</span>' : `<span class="mute">만기가 ${-left}일 지났어요</span>`}<span class="mute">${Math.round(done)}% 지남</span></div></div>`;
     }
@@ -1812,7 +1817,7 @@ function renderAcMonth() {
       const tip = `${mLabel(m)} · ${a.name}${led ? `\n📒 가계부 ${won(led)}` : ''}${man ? `\n✍️ 직접 ${won(man)}${inM.filter(f => f.src === 'manual' && f.memo).length ? ' (' + inM.filter(f => f.src === 'manual').map(f => f.memo).filter(Boolean).join(', ') + ')' : ''}` : ''}${!t ? '\n넣은 돈 없음' : ''}`;
       return `<td class="${m === cur ? 'now' : ''}"><button type="button" class="mc${man ? ' man' : ''}${todo ? ' todo' : ''}${!t && !todo ? ' none' : ''}" data-mcell="${esc(a.id)}|${m}" title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g, ' · '))}">${t ? wonK(t) : todo ? `＋${wonK(a.monthly)}?` : '·'}</button></td>`;
     }).join('');
-    return `<tr><td><button type="button" class="nm" data-edit-acct="${esc(a.id)}" title="${esc(a.name)} · 눌러서 계좌 설정">${acctIcon(a)} <span>${esc(a.name)}</span>${a.link ? '<span class="small">📒</span>' : ''}</button></td>${cells}<td class="tot">${wonK(acctPrincipal(a))}</td></tr>`;
+    return `<tr><td><button type="button" class="nm" data-edit-acct="${esc(a.id)}" title="${esc(a.name)} · 눌러서 계좌 설정"><span>${esc(a.name)}</span>${a.link ? '<span class="small">📒</span>' : ''}</button></td>${cells}<td class="tot">${wonK(acctPrincipal(a))}</td></tr>`;
   }).join('');
   const snapOf = m => D.snapshots.find(x => x.month === m);
   const cost = months.map(m => m > cur ? 0 : principalAt(D, m)), val = months.map(m => m === cur ? netWorth(D).assets : snapOf(m)?.assets || 0);
@@ -1966,7 +1971,7 @@ function renderTax() {
   const last = histRefund(D.tax.hist[TAX.year - 1]);
   $('#tCards').innerHTML = [refund == null ? ['💰 예상 환급', '—', '원천징수 세액을 넣으면 계산돼요'] : [refund >= 0 ? '💰 예상 환급' : '😢 예상 추가 납부', `<span class="${refund >= 0 ? 'up' : 'down'}">${won(Math.abs(refund))}</span>`, last == null ? `뗀 세금 ${wonK(Math.round(paid * 1.1))}${autoPaid ? ' (추정)' : ''}` : `작년 ${last >= 0 ? '환급' : '납부'} ${wonK(Math.abs(last))} · ${refund - last >= 0 ? '▲' : '▼'} ${wonK(Math.abs(refund - last))}`],
     ['🧮 예상 결정세액', won(t.total), `지방세 포함 · 실효세율 ${(t.total / t.g * 100).toFixed(1)}% · 한계세율 ${Math.round(t.marg * 110)}%`], ['💳 카드 소득공제', won(t.cardDed), `절세 약 ${won(t.cardDed * t.marg * 1.1)}`], ['🎁 세액공제 합계', won(t.credits), t.useStd ? '표준세액공제 13만 원 적용' : '특별세액공제 적용']]
-    .map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+    .map(([k, v, s]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 카드 진행 막대
   const cap = t.floor + t.baseLim / .3, scale = Math.max(cap, t.cardTotal) * 1.08;
