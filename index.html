@@ -139,6 +139,13 @@ details.sec>summary:hover h2{opacity:.8}
 .callout>div{flex:1}
 .callout.b{background:var(--cb)}.callout.y{background:var(--cy)}.callout.r{background:var(--cr)}.callout.g{background:var(--cg)}
 .callouts{display:grid;gap:8px}
+.payadv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.payadv .pa-h{display:flex;gap:10px;align-items:flex-start}.payadv .pa-h>.ci{font-size:20px;line-height:1.4;flex:none}
+.pa-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pa-opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}.pa-opt.best{border-color:var(--c3);background:var(--cg)}
+.pa-opt .k{font-size:13px;color:var(--mute)}.pa-opt .v{font-size:18px;font-weight:700;margin-top:2px}.pa-opt .s{font-size:12px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.pa-opt .bd{font-size:11px;font-weight:700;color:var(--c3);margin-left:4px}
+@media(max-width:600px){.pa-opts{grid-template-columns:minmax(0,1fr)}.pa-opt{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px}.pa-opt .v{margin:0;font-size:16px}.pa-opt .s{grid-column:1/-1}}
 .callout p{margin:0}
 /* 줄을 누르면 수정 창 (수정·삭제 버튼 대신) */
 tr[data-edit-tx],tr[data-edit-h],tr[data-edit-l]{cursor:pointer}
@@ -673,6 +680,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon"><svg class="ico ic-tax" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="13" r="6.8"/><g class="l"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12.5h6"/></g></svg></div>
     <h1 id="tTitle">연말정산</h1>
     <div class="cards" id="tCards"></div>
+    <div class="payadv" id="tPay"></div>
     <div class="callouts" id="tTips" style="margin-top:14px"></div>
 
     <h2>카드·현금성 지출 공제 <span class="r"><div class="seg" role="group" aria-label="계산 기준"><button type="button" data-basis="ytd">지금까지</button><button type="button" data-basis="proj">연말 예상</button></div></span></h2>
@@ -1540,13 +1548,10 @@ function homeTips() {
   if (unk) tips.push(['🏷️', 'b', `분류가 없는 내역이 <b>${unk}건</b> 있어요. <a href="#ledger">가계부에서 정리하기 →</a>`]);
   const sb = saveBaseOf(ym), sg = sb.v * D.goals.savePct / 100;
   if (sb.v && prog >= .5 && s.save < sg) tips.push(['🐷', 'y', `이번 달 저축·투자가 월급의 <b>${Math.round(s.save / sb.v * 100)}%</b>예요. 목표 ${D.goals.savePct}%까지 <b>${won(sg - s.save)}</b> 남았어요.`]);
+  // 🧾 9월부터: 연말정산 예상 환급과 지금 유리한 결제수단
+  const tt = homeTaxTip(); if (tt) tips.push(tt);
   const t = taxCalc(), m = Number(todayStr().slice(5, 7));
   if (D.tax.salary && m >= 10 && t.penRoom > 0) tips.push(['🧓', 'y', `연금저축·IRP 세액공제 한도가 <b>${won(t.penRoom)}</b> 남았어요. 12월 31일까지 넣으면 약 <b>${won(t.penRoom * t.penRate * 1.1)}</b>을 돌려받아요. <a href="#tax">연말정산 보기 →</a>`]);
-  // 💳 카드 공제 문턱을 이번 달에 넘었을 때
-  if (D.tax.salary) {
-    const low = num(D.tax.salary) <= TAX.card.base[0], ct = L => L.credit + L.check + L.market + L.transit + (low ? L.culture : 0), fl = num(D.tax.salary) * TAX.card.floor;
-    if (ct(ledgerYear(ym)) < fl && ct(ledgerYear()) >= fl) tips.push(['💳', 'g', `이번 달 카드 사용이 공제 문턱(총급여 25%, ${wonK(fl)})을 넘었어요. 이제부터는 체크카드·현금영수증이 공제율 2배(30%)예요. <a href="#tax">연말정산 보기 →</a>`]);
-  }
   // 📅 지난달 월말 평가액이 비어 있을 때
   const pm = addMonth(ym, -1);
   if (D.accts.length && D.snapshots.length && !D.snapshots.find(x => x.month === pm)?.assets) tips.push(['📅', 'b', `${Number(pm.slice(5))}월 월말 평가액이 비어 있어요. <a href="#invest">포트폴리오 → 월별 원금과 평가액에서 넣기 →</a>`]);
@@ -1978,11 +1983,44 @@ function taxCalc(extra = {}) {
   const hometownC = h1 * 100 / 110 + h2 * Dn.home2Rate + h3 * Dn.rate;
   return { hometownC, housingDed, housingSavDed, g, v, used, ded, cardTotal, dedRaw, baseLim, cardDed, social, earned, personal, base, calc, medical, donation, insurance, education, rent, pension, penRate, penRoom: Math.max(0, P.total - penBase), special, useStd, credits, finalTax, total, lowSal, floor: g * C.floor, marg: marginal(base), workC: workCredit(calc, g), childC: childCredit(num(T.children)), medBase };
 }
+/* 💳 남은 기간 어떤 걸로 쓸까 — 앞으로 100만 원을 각 수단으로 쓰면 환급이 얼마나 느는지 */
+const PAY_STEP = 1e6;
+function payAdvice(t = taxCalc()) {
+  const g = t.g, base = t.total, gain = k => Math.max(0, base - taxCalc({ [k]: PAY_STEP }).total);
+  const o = { credit: gain('credit'), check: gain('check'), mt: gain('market') };
+  const low = t.lowSal, ct = L => L.credit + L.check + L.market + L.transit + (low ? L.culture : 0);
+  const ytd = ct(ledgerYear()), y = thisYear(), doy = dayOfYear(), left = Math.max(0, (new Date(y, 11, 31) - new Date(y, 0, 1)) / 864e5 + 1 - doy);
+  let when = '';
+  if (ytd >= t.floor) { for (let m = 1; m <= 12; m++) { const nx = m === 12 ? null : `${y}-${String(m + 1).padStart(2, '0')}`; if (ct(ledgerYear(nx || undefined)) >= t.floor) { when = `${m}월에 문턱을 넘었어요`; break; } } }
+  else { const d = ytd > 0 ? Math.ceil((t.floor - ytd) / (ytd / doy)) : Infinity, e = new Date(); e.setDate(e.getDate() + (d <= left ? d : 0));
+    when = d <= left && t.cardTotal >= t.floor ? `지금 속도면 ${e.getMonth() + 1}월 ${e.getDate()}일쯤 문턱을 넘어요` : t.cardTotal >= t.floor ? '연말까지 문턱을 넘을 것 같아요' : '올해는 문턱을 못 넘을 것 같아요'; }
+  const used = {}; for (const x of D.transactions) if (x.type === 'expense' && x.date.startsWith(String(y))) { const ty = accType(x.account); if (ty === 'credit') used[x.account] = 'credit'; else if (ty === 'check' || ty === 'cashrc') used[x.account] = 'check'; }
+  const names = k => Object.keys(used).filter(n => used[n] === k);
+  let best, head, cls;
+  if (o.check > o.credit + 1000) { best = 'check'; cls = 'g'; head = `지금은 <b>체크카드·현금성</b>이 유리해요`; }
+  else if (o.credit + o.check < 1000) { best = 'credit'; cls = 'b'; head = t.dedRaw >= t.baseLim ? '카드 공제 한도를 다 채웠어요. <b>혜택 좋은 카드</b>를 쓰세요' : '공제 차이가 없어요. <b>혜택 좋은 카드</b>를 쓰세요'; }
+  else { best = 'credit'; cls = 'b'; head = '어느 카드로 써도 공제가 같아요. <b>혜택 좋은 카드</b>를 쓰세요'; }
+  return { o, best, head, cls, when, cr: names('credit'), ch: names('check'), ytd, floor: t.floor };
+}
+function payAdviceHtml(a) {
+  const amt = v => v ? `+${wonK(Math.round(v / 1000) * 1000)}` : '0원', mine = l => l.length ? `내 것: ${esc(l.slice(0, 3).join(', '))}` : '';
+  const opt = (k, label, v, sub) => `<div class="pa-opt${a.best === k ? ' best' : ''}"><div class="k">${label}${a.best === k ? '<span class="bd">추천</span>' : ''}</div><div class="v">${amt(v)}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+  return `<div class="pa-h"><span class="ci">💳</span><div><b>${a.head}</b><div class="small mute" style="margin-top:2px">${a.when ? a.when + ' · ' : ''}100만 원 더 쓰면 늘어나는 환급</div></div></div>
+    <div class="pa-opts">${opt('credit', '💳 신용카드', a.o.credit, mine(a.cr))}${opt('check', '💚 체크·현금성', a.o.check, mine(a.ch))}${opt('mt', '🥬 시장·🚌 교통', a.o.mt, '쓸 일이 있을 때')}</div>`;
+}
+/* 홈: 9월부터 연말정산 예상 환급 + 결제수단 안내 */
+function homeTaxTip() {
+  if (!D.tax.salary || Number(todayStr().slice(5, 7)) < 9) return null;
+  const t = taxCalc(), paid = paidOf(), a = payAdvice(t), refund = paid ? Math.round(paid * 1.1) - t.total : null;
+  const r = refund == null ? '' : refund >= 0 ? `연말정산 예상 환급 <b class="up">+${wonK(refund)}</b>. ` : `연말정산 예상 추가 납부 <b class="down">${wonK(-refund)}</b>. `;
+  const adv = a.best === 'check' ? `지금은 <b>체크카드·현금성</b>이 유리해요(100만 원당 +${wonK(Math.round(a.o.check / 1000) * 1000)}, 신용 +${wonK(Math.round(a.o.credit / 1000) * 1000)}).` : a.head.replace(/<\/?b>/g, '') + '.';
+  return ['🧾', a.cls, `${r}${adv} <a href="#tax">연말정산 보기 →</a>`];
+}
 function renderTax() {
   const T = D.tax, g = num(T.salary);
   $$('[data-basis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.basis === T.basis));
   if (!g) {
-    $('#tCards').innerHTML = ''; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>아래 ‘⚙️ 기본 정보’에 총급여를 넣어 주세요.</b> 나머지는 가계부에서 채워요.</div></div>';
+    $('#tCards').innerHTML = ''; $('#tPay').hidden = true; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>아래 ‘⚙️ 기본 정보’에 총급여를 넣어 주세요.</b> 나머지는 가계부에서 채워요.</div></div>';
     $('#tCardBar').innerHTML = ''; $('#tCardTable').innerHTML = ''; $('#tHits').innerHTML = ''; $('#tItems').innerHTML = ''; $('#tItemsOff').innerHTML = ''; $('#tSteps').innerHTML = ''; $('#tItemSum').textContent = '';
     $('#taxBaseBox').innerHTML = taxBaseHtml(); $('#taxbase').open = true; renderTaxHist(null); return;
   }
@@ -1994,7 +2032,6 @@ function renderTax() {
 
   // 카드 진행 막대
   const cap = t.floor + t.baseLim / .3, scale = Math.max(cap, t.cardTotal) * 1.08;
-  const reachFull = t.dedRaw >= t.baseLim;
   $('#tCardBar').innerHTML = `<div class="track" style="height:18px;margin:34px 0 8px"><div class="fill" style="width:${(t.cardTotal / scale * 100).toFixed(1)}%;background:${t.cardTotal < t.floor ? 'var(--cx)' : 'var(--c3)'}"></div>
     <div class="mk" style="left:${(t.floor / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;bottom:22px;left:-3em;white-space:nowrap">🚪 25% ${wonK(t.floor)}</span></div>
     <div class="mk" style="left:${(Math.min(cap, scale) / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;top:22px;right:-1em;white-space:nowrap">🏁 한도 ${wonK(cap)}</span></div></div>
@@ -2013,9 +2050,7 @@ function renderTax() {
   // 더 받을 수 있는 방법
   const tips = [], base = t.total;
   if (t.penRoom > 0) { const s = base - taxCalc({ irp: t.penRoom }).total; tips.push(['🧓', 'y', `연금저축·IRP에 <b>${won(t.penRoom)}</b> 더 넣으면 약 <b>${won(s)}</b> 더 돌려받아요.${Number(todayStr().slice(5, 7)) === 12 ? ' 12월 31일 입금분까지 인정돼요.' : ''}`]); }
-  if (t.cardTotal < t.floor) tips.push(['💳', 'b', `카드 사용액이 아직 문턱(총급여 25%, ${won(t.floor)})에 <b>${won(t.floor - t.cardTotal)}</b> 모자라요. 문턱까지는 혜택 좋은 신용카드를 쓰고, 넘은 뒤에는 공제율 두 배인 체크카드·현금영수증을 쓰세요.`]);
-  else if (!reachFull) { const need = (t.baseLim - t.dedRaw) / .3, s = base - taxCalc({ check: need }).total; tips.push(['🏧', 'b', `문턱은 넘었어요! 이제부터는 체크카드·현금영수증이 유리해요(30%). 기본한도까지 <b>${won(need)}</b> 더 쓰면 약 <b>${won(s)}</b> 더 돌려받지만, 공제를 위해 일부러 쓸 필요는 없어요.`]); }
-  else tips.push(['🎉', 'g', '카드 공제 기본한도를 다 채웠어요. 남은 기간에는 혜택(할인·적립) 좋은 카드를 쓰는 편이 이득이에요.']);
+  const pa = payAdvice(t); $('#tPay').hidden = false; $('#tPay').innerHTML = payAdviceHtml(pa);
   if (t.medBase > 0 && t.medical === 0) tips.push(['💊', '', `의료비 ${won(t.medBase)}는 총급여 3%(${won(g * .03)})를 넘지 않아 공제가 없어요. 맞벌이라면 소득이 적은 쪽에 몰아주는 게 유리해요.`]);
   if (t.housingDed) tips.push(['🏠', 'g', `전세대출 원리금 소득공제 <b>${won(t.housingDed)}</b> 반영 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 회사에 ‘주택임차차입금 원리금상환증명서’ 내기.`]);
   $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
