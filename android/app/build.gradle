@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.hyechinee.moneynote'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.hyechinee.moneynote'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // 서명 키는 저장소에 넣지 않아요. keystore.properties(같은 폴더, .gitignore)에 경로·비밀번호를 적으면 release 서명에 씀
+    def kp = rootProject.file('keystore.properties')
+    if (kp.exists()) {
+        def p = new Properties(); kp.withInputStream { p.load(it) }
+        signingConfigs { release { storeFile file(p.storeFile); storePassword p.storePassword; keyAlias p.keyAlias; keyPassword p.keyPassword } }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+    buildTypes { release { minifyEnabled false } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

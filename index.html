@@ -548,6 +548,13 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
 
+    <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
+    <div id="notiState"></div>
+    <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
+    <div class="row" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
+    <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
+    </details>
+
     <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
     <h3 style="margin-top:6px">☁️ 구글 드라이브 동기화</h3>
     <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
@@ -726,6 +733,7 @@ function emptyData() {
     transactions: [],     // { id, date, type, category, amount, memo, account, src }
     inbox: [],            // 확인 대기: { id, date, time, amount, merchant, account, category, raw, src, cancel }
     rules: {},            // { 가맹점키: 분류 }
+    noti: [],             // 폰 알림 읽기 허용 목록 { id, t: app|sms, key(앱 패키지·발신번호), name, must(포함 단어), not(제외 단어), account(결제수단, 비우면 자동) }
     accts: [],            // 투자 계좌 { id, name, kind, cash(잔액: CMA·예적금만), base(기록 전 원금), monthly(월 납입 계획), link(가계부 소분류), from(연결 시작 월 YYYY-MM, 그 전 가계부 내역은 안 셈), kw(메모 키워드), flows: [{ id, date, amount, memo }] }
     holdings: [],         // { id, account(계좌 이름), name, ticker, currency: KRW|USD, sector, qty, avgPrice, price, updatedAt } — 미국 주식 원금도 지금 환율로 계산 (avgKrw는 쓰지 않음)
     liabilities: [],      // 대출 { id, name, kind: jeonse|other, balance, rate(지금 금리), rates: [{ from: 'YYYY-MM-DD', rate }], resetMonths(변동 주기, 0=고정), memo }
@@ -750,6 +758,7 @@ function normalize(d) {
   o.goals = { savePct: gd.savePct == null ? e.goals.savePct : num(gd.savePct), saveBase: arr(gd.saveBase, e.goals.saveBase).map(String) };
   for (const k of ['transactions', 'inbox', 'holdings', 'liabilities', 'snapshots', 'accounts']) o[k] = arr(d[k], []);
   delete o.budgets; delete o.target; o.rules = obj(d.rules);
+  o.noti = arr(d.noti, []).filter(r => r && r.key).map(r => ({ id: String(r.id || uid()), t: r.t === 'sms' ? 'sms' : 'app', key: String(r.key).trim(), name: String(r.name || ''), must: String(r.must || ''), not: String(r.not || ''), account: String(r.account || '') }));
   if (old) { for (const k in o.rules) o.rules[k] = mapC(o.rules[k]); for (const [n, t] of PAY_DEF) if (!o.accounts.some(a => a.name === n)) o.accounts.push({ name: n, type: t }); }
   o.fx = { USD: num(d.fx?.USD) || 1400, at: d.fx?.at || '' };
   const v4 = c => v < 4 && c === '월세 (대출금)' ? '전세대출 이자' : c;
@@ -1003,18 +1012,77 @@ function smsItem(text, d = D) {
   let account = cm ? (cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + (/체크/.test(raw) ? ' 체크카드' : '카드')) : '';
   const known = d.accounts.find(a => account && a.name.replace(/\s/g, '').startsWith(account.replace(/\s|카드$/g, '')));
   if (known) account = known.name;
-  // 가맹점: 시간 뒤 ~ '누적' 앞, 없으면 금액/일시불 뒤
+  // 가맹점: 시간 뒤 ~ '누적' 앞, 없으면 금액/일시불 뒤. 카드 이름은 ‘○○카드’일 때만 지움 (가맹점 ‘카카오T’·‘현대백화점’은 남김)
   let tail = '';
   if (tm) tail = raw.slice(raw.indexOf(tm[0]) + tm[0].length);
   if (!tail.replace(/누적.*|잔액.*/s, '').trim()) tail = raw.slice(raw.indexOf(amts[0][0]) + amts[0][0].length);
   let merchant = tail.replace(/누적[\s\S]*|잔액[\s\S]*|사용가능[\s\S]*/g, '').replace(/\[[^\]]*\]/g, ' ')
     .replace(/일시불|할부\s*\d*개?월?|승인|취소|결제|사용|체크|\d{1,2}[\/.]\d{1,2}|\d{1,2}:\d{2}|[\d,]+원/g, ' ')
-    .replace(CARD_RE, ' ').replace(/\S*\*\S*님?/g, ' ').replace(/\s+/g, ' ').trim().split('\n')[0].trim();
+    .replace(/(현대|삼성|신한|KB국민|국민|KB|롯데|하나|우리|BC|비씨|NH농협|농협|카카오뱅크|카카오|토스|씨티|IBK|기업)\s*(체크카드|체크|카드)/, ' ').replace(/\S*\*\S*님?/g, ' ').replace(/\s+/g, ' ').trim().split('\n')[0].trim();
   if (!merchant) merchant = '가맹점 확인 필요';
   return { id: uid(), date, time: tm ? `${pad(tm[1])}:${tm[2]}` : '', amount, merchant, account, category: guessCat(merchant, d), raw, src: 'sms', cancel: /취소/.test(raw) };
 }
 function splitMessages(text) {
   return text.replace(/\r/g, '').split(/\n\s*\n|(?=\[Web발신\])|(?=\[(?:현대|삼성|신한|KB|국민|롯데|하나|우리|BC|NH|농협)[^\]]*\])/).map(s => s.trim()).filter(Boolean);
+}
+
+/* =====================================================================
+   5-1. 폰 앱이 보낸 알림·문자 원문 해석
+   폰 앱(안드로이드)은 허용 목록(D.noti)에 맞는 원문만 넘기고, 해석은 전부 여기서 해요.
+   그래서 형식이 바뀌어도 이 파일만 고치면 돼요(앱 재설치 필요 없음).
+   x: { id, text, at(ISO), app(앱 패키지 또는 문자 발신번호), src: 'push'|'sms' }
+   ===================================================================== */
+const sq = s => String(s || '').replace(/\s+/g, '');
+const anyWord = (list, flat) => String(list || '').split(/[,，]/).map(sq).filter(Boolean).some(w => flat.includes(w));
+const smsKey = s => { let k = String(s || '').replace(/\D/g, ''); if (k.startsWith('82') && k.length > 9) k = '0' + k.slice(2); return k; };
+/* 허용 목록에서 이 원문에 맞는 규칙 (결제수단을 정할 때 씀) */
+function notiRule(x, d = D) {
+  const flat = sq(x.text), key = x.src === 'sms' ? smsKey(x.app) : String(x.app || '');
+  return d.noti.find(r => (r.t === 'sms') === (x.src === 'sms') && (r.t === 'sms' ? r.key && (key === r.key || key.endsWith(r.key) || r.key.endsWith(key)) : r.key === key)
+    && !anyWord(r.not, flat) && (!sq(r.must) || anyWord(r.must, flat)));
+}
+const FX_RE = /\b(USD|EUR|JPY|CNY|GBP|HKD|SGD|AUD|CAD|CHF|THB|VND|TWD|PHP)\s*([\d,]+(?:\.\d+)?)/;
+function notiItem(x, d = D) {
+  const raw = String(x.text || '').replace(/\r/g, '').trim(); if (!raw) return null;
+  const flat = raw.replace(/\s+/g, ' ');
+  if (/결제\s*실패|승인\s*거절|거절되었|한도\s*초과/.test(flat)) return null; // 실패·거절은 버림
+  const at = x.at ? new Date(x.at) : new Date(), when = isNaN(at) ? new Date() : at;
+  let it = null;
+  // ① 지역화폐 앱 형식: ‘결제 완료 69,161원’ 다음 줄이 가맹점 (그 아래 인센티브·잔액 줄은 무시)
+  const lc = flat.match(/결제\s*(완료|취소)[\]\s:)]*([\d,]+)\s*원/);
+  if (lc) {
+    const lines = raw.split('\n').map(s => s.trim()).filter(Boolean), i = lines.findIndex(l => /결제\s*(완료|취소)/.test(l));
+    const merchant = lines.slice(i + 1).find(l => !/[\d,]+\s*원|잔액|^\d{4}[\/.-]\d/.test(l)) || '';
+    it = { amount: num(lc[2]), merchant, cancel: lc[1] === '취소', account: d.accounts.find(a => /지역화폐|사랑상품권|사랑화폐/.test(a.name))?.name || '' };
+  }
+  // ② 카드 앱 알림 형식: ‘○○ 님, 현대 ○○ 승인 16,100원 일시불, 12/18 17:57 (가맹점)’, 해외는 ‘해외승인 USD 22.00’
+  if (!it) {
+    const cp = flat.match(/(해외)?(승인|취소)\s*(?:(USD|EUR|JPY|CNY|GBP|HKD|SGD|AUD|CAD|CHF|THB|VND|TWD|PHP)\s*([\d,]+(?:\.\d+)?)|([\d,]+)\s*원)/);
+    if (cp) {
+      const cur = cp[3], fv = cur ? Number(cp[4].replace(/,/g, '')) : 0;
+      const tmm = flat.match(/\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}/);
+      let merchant = tmm ? flat.slice(flat.indexOf(tmm[0]) + tmm[0].length) : '';
+      merchant = merchant.replace(/누적[\s\S]*|잔액[\s\S]*|사용가능[\s\S]*|잔여한도[\s\S]*/g, '').replace(/^[\s,.:·-]+|[\s,]+$/g, '').trim();
+      const cm = flat.match(CARD_RE);
+      it = { amount: cur ? Math.round(fv * (cur === 'USD' ? d.fx.USD : 0)) : num(cp[5]), merchant, cancel: cp[2] === '취소',
+        account: cm ? cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + '카드' : '' };
+      if (cur) it.merchant = `${merchant ? merchant + ' ' : ''}(${cur} ${cp[4]} 가안${cur === 'USD' ? '' : ' · 환율 확인 필요'})`; // 해외 결제: 원화는 지금 환율로 계산한 가안
+    }
+  }
+  // ③ 그 밖의 카드 문자 (삼성·신한·KB 등 일반 승인 문자)
+  if (!it) { const s = smsItem(raw, d); if (!s) return null; it = { amount: s.amount, merchant: s.merchant === '가맹점 확인 필요' ? '' : s.merchant, cancel: s.cancel, account: s.account }; }
+  if (!it.amount && !/가안/.test(it.merchant)) return null;
+  // 날짜·시각: 원문에 ‘12/18 17:57’이 있으면 그것, 없으면 알림 받은 시각
+  const dt = flat.match(/(?:^|[^\d.])(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/), tm = flat.match(/(?:^|\D)(\d{1,2}):(\d{2})(?!\d)/);
+  let date = `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`, time = `${pad(when.getHours())}:${pad(when.getMinutes())}`;
+  if (dt && +dt[1] >= 1 && +dt[1] <= 12 && +dt[2] >= 1 && +dt[2] <= 31) { const y = when.getFullYear() - (+dt[1] > when.getMonth() + 1 ? 1 : 0); date = `${y}-${pad(dt[1])}-${pad(dt[2])}`; }
+  if (dt && dt[3]) time = `${pad(dt[3])}:${dt[4]}`; else if (tm) time = `${pad(tm[1])}:${tm[2]}`;
+  const rule = notiRule(x, d);
+  let account = rule && rule.account || it.account;
+  const known = !rule?.account && d.accounts.find(a => account && a.name.replace(/\s/g, '').startsWith(account.replace(/\s|카드$/g, '')));
+  if (known) account = known.name;
+  const merchant = it.merchant || '가맹점 확인 필요';
+  return { id: x.id || uid(), date, time, amount: it.amount, merchant, account, category: guessCat(merchant, d), raw, src: 'sms', cancel: !!it.cancel };
 }
 
 /* =====================================================================
@@ -1071,15 +1139,9 @@ function syncStatus(st) {
 function inboxFromServer(list) {
   const have = new Set(D.inbox.map(x => x.id)), out = [];
   for (const x of list || []) {
-    if (have.has(x.id)) continue;
-    const it = smsItem(String(x.text || '')); if (!it) continue;
-    const at = x.at ? new Date(x.at) : null;
-    if (at && !isNaN(at)) {
-      if (!/\d{1,2}[\/.월]\s?\d{1,2}/.test(x.text)) it.date = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
-      if (!it.time) it.time = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
-    }
-    it.id = x.id; it.src = 'sms'; it.app = x.app || '';
-    out.push(it);
+    if (!x || have.has(x.id)) continue;
+    const it = notiItem(x); if (!it) continue;
+    it.app = x.app || ''; have.add(it.id); out.push(it);
   }
   return out;
 }
@@ -1165,8 +1227,34 @@ function renderSync() {
   if (UI.linkOn !== on) { $('#sync').open = !on; UI.linkOn = on; } // 연결 안 됐을 때만 펼쳐 둬요
   syncStatus();
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (window.MoneyNoteApp) appTake(); syncNow(); } });
 setInterval(() => { if (document.visibilityState === 'visible' && !S.dirty) syncNow(); }, 120000);
+
+/* =====================================================================
+   6-2. 안드로이드 앱 안에서 열렸을 때 (window.MoneyNoteApp)
+   - 서버 주소·비밀키와 허용 목록을 폰 앱에 넘겨요 (폰 앱은 이걸로 거르고, 서버로 바로 보냄)
+   - 서버에 못 보낸 원문은 앱을 열 때 여기서 받아 확인 대기에 넣어요
+   ===================================================================== */
+const APP = window.MoneyNoteApp || null;
+let appCfgSent = '';
+function appCfg() {
+  if (!APP) return;
+  const c = JSON.stringify({ url: syncOn() ? S.url : '', key: syncOn() ? S.key : '', rules: D.noti.map(r => ({ t: r.t, key: r.key, must: r.must, not: r.not })) });
+  if (c !== appCfgSent) { try { APP.setConfig(c); appCfgSent = c; } catch {} }
+}
+function appInfo() { try { return JSON.parse(APP.info() || '{}'); } catch { return {}; } }
+function appTake() {
+  if (!APP) return;
+  let list = []; try { list = JSON.parse(APP.take() || '[]'); } catch {}
+  if (!list.length) return;
+  const items = inboxFromServer(list);
+  if (!items.length) return;
+  commit(d => d.inbox.push(...items), { keepSample: true });
+  toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`);
+  if (!$('#rev').open) setTimeout(openReview, 300);
+}
+/* 폰 앱이 새 원문이 생기거나 권한이 바뀌면 부름 */
+window.mnNative = what => { if (what === 'perm') { if (UI.view === 'data') renderNoti(); return; } appTake(); syncNow(); };
 
 /* =====================================================================
    7. 라우팅
@@ -1186,6 +1274,7 @@ function render() {
     $('#mYear').innerHTML = Array.from({ length: y1 - y0 + 1 }, (_, i) => y1 - i).map(v => `<option value="${v}"${v === y ? ' selected' : ''}>${v}년</option>`).join('');
     $('#mMon').innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(v => `<option value="${v}"${v === m ? ' selected' : ''}>${v}월</option>`).join(''); }
   $('#inboxN').textContent = D.inbox.length;
+  appCfg();
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
   ({ home: renderHome, ledger: renderLedger, invest: renderInvest, tax: renderTax, data: renderData })[UI.view]();
 }
@@ -1408,7 +1497,7 @@ function renderReview() {
   const opts = c => catOptions('expense', c, [c]);
   const shown = D.inbox.slice(0, 120);
   $('#revList').innerHTML = shown.map(it => `<div class="ri${isDup(it) ? ' dup' : ''}" data-ri="${esc(it.id)}">
-      <div class="src"><span>${it.src === 'sms' ? '💬 문자·알림' : '📄 명세서'}</span><span>${esc(it.account || '결제수단 미상')}</span>${it.time ? `<span>🕒 ${esc(it.time)}</span>` : ''}${it.cancel ? '<b class="down">↩️ 취소 건이에요 — 원래 내역을 지우는 게 맞는지 확인하세요</b>' : ''}${isDup(it) ? '<b>⚠️ 같은 날 같은 금액 내역이 이미 있어요 (중복일 수 있어요)</b>' : ''}</div>
+      <div class="src"><span title="${esc(it.raw)}">${it.src === 'sms' ? '💬 문자·알림' : '📄 명세서'}</span><span>${esc(it.account || '결제수단 미상')}</span>${it.time ? `<span>🕒 ${esc(it.time)}</span>` : ''}${it.cancel ? '<b class="down">↩️ 취소 건이에요 — 원래 내역을 지우는 게 맞는지 확인하세요</b>' : ''}${isDup(it) ? '<b>⚠️ 같은 날 같은 금액 내역이 이미 있어요 (중복일 수 있어요)</b>' : ''}</div>
       <input type="date" value="${esc(it.date)}" data-rf="date" aria-label="날짜">
       <input class="m" value="${esc(it.merchant)}" data-rf="merchant" aria-label="가맹점">
       <input type="number" value="${it.amount}" data-rf="amount" aria-label="금액">
@@ -1817,7 +1906,7 @@ function renderTaxItems(t) {
    12. 데이터·설정 화면
    ===================================================================== */
 function renderData() {
-  renderSync();
+  renderSync(); renderNoti();
   const G = D.goals;
   // 목표
   $('#goalBox').innerHTML = `<div class="box" style="margin-bottom:10px"><div class="row" style="gap:8px 14px"><b>🐷 저축·투자</b><label class="chk">기준 수입의<input type="number" id="goalPct" value="${G.savePct}" min="0" max="100" style="width:5em" aria-label="저축 목표 비율">% 이상</label></div>
@@ -1841,6 +1930,47 @@ function renderData() {
   const rk = Object.entries(D.rules);
   $('#ruleN').textContent = rk.length + '개';
   $('#ruleList').innerHTML = rk.length ? rk.slice(0, 60).map(([k, c]) => `<span class="tag t${GROUP_TAG[CI.gi[groupOf(c).name] % GROUP_TAG.length] ?? 0}">${esc(k)} → ${esc(emo(c))} ${esc(c)} <button class="q" data-del-rule="${esc(k)}" style="min-height:22px;padding:0 4px" aria-label="규칙 삭제">✕</button></span>`).join('') : '<span class="small mute">아직 배운 규칙이 없어요.</span>';
+}
+/* ---------- 데이터·설정 › 폰 알림 읽기 (허용 목록) ---------- */
+function renderNoti() {
+  $('#notiN').textContent = D.noti.length ? D.noti.length + '개' : '';
+  let st = '';
+  if (APP) {
+    const i = appInfo(), ok = (on, lab, btn, act) => on ? `<span>✅ ${lab}</span>` : `<span>⚠️ ${lab} 꺼짐</span><button class="q" data-noti-act="${act}">${btn}</button>`;
+    st = `<div class="row" style="gap:6px 12px">${ok(i.noti, '알림 읽기', '켜기', 'noti')}${ok(i.sms, '문자 읽기', '허용', 'sms')}${i.pending ? `<span class="mute small">보낼 원문 ${i.pending}건</span>` : ''}</div>` +
+      (!i.noti || !i.sms ? `<p class="small mute" style="margin:6px 0 0">회색으로 막히면 <button class="q" data-noti-act="info" style="min-height:22px;padding:0 4px">앱 정보</button> › ⋮ › ‘제한된 설정 허용’ 후 다시.</p>` : '');
+  } else st = `<p class="small mute" style="margin:0">켜기·끄기는 폰 앱에서. 목록은 여기서도 고칠 수 있어요.</p>`;
+  $('#notiState').innerHTML = st;
+  const accOpts = sel => `<option value="">자동</option>` + D.accounts.map(a => `<option value="${esc(a.name)}"${a.name === sel ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (sel && !D.accounts.some(a => a.name === sel) ? `<option selected>${esc(sel)}</option>` : '');
+  $('#notiTable').innerHTML = D.noti.length ? `<thead><tr><th>읽을 앱·번호</th><th>포함 단어</th><th>제외 단어</th><th>결제수단</th><th></th></tr></thead><tbody>` + D.noti.map(r => `<tr>
+      <td><span title="${esc(r.key)}">${r.t === 'sms' ? '💬' : '🔔'} ${esc(r.name || r.key)}</span>${r.t === 'sms' ? ` <span class="mute small">${esc(r.key)}</span>` : ''}</td>
+      <td><input value="${esc(r.must)}" data-nr="${esc(r.id)}:must" placeholder="(전부)" aria-label="포함 단어" style="min-width:7em"></td>
+      <td><input value="${esc(r.not)}" data-nr="${esc(r.id)}:not" placeholder="(없음)" aria-label="제외 단어" style="min-width:7em"></td>
+      <td><select data-nr="${esc(r.id)}:account" aria-label="결제수단">${accOpts(r.account)}</select></td>
+      <td class="a"><button class="q" data-del-noti="${esc(r.id)}" aria-label="삭제">🗑️</button></td></tr>`).join('') + '</tbody>'
+    : '<tbody><tr><td><div class="empty">아직 읽는 앱이 없어요. 아래에서 추가하세요.</div></td></tr></tbody>';
+}
+async function addNotiApp() {
+  let list = []; if (APP) try { list = JSON.parse(APP.apps() || '[]'); } catch {}
+  const have = new Set(D.noti.filter(r => r.t === 'app').map(r => r.key));
+  list = list.filter(a => !have.has(a.pkg));
+  const r = list.length
+    ? await dialog({ title: '🔔 알림 읽을 앱', fields: [{ id: 'pkg', label: '앱 (최근 알림 온 순)', type: 'select', options: list.map(a => [a.pkg, a.name + (a.at ? ' · 최근' : '')]) }, { id: 'must', label: '포함 단어 (쉼표, 비우면 전부)' }], ok: '추가' })
+    : await dialog({ title: '🔔 알림 읽을 앱', text: '폰 앱에서는 목록에서 골라요.', fields: [{ id: 'name', label: '이름' }, { id: 'pkg', label: '앱 패키지 이름', required: true }, { id: 'must', label: '포함 단어 (쉼표, 비우면 전부)' }], ok: '추가' });
+  if (!r || !r.pkg.trim()) return;
+  const name = r.name || list.find(a => a.pkg === r.pkg)?.name || r.pkg;
+  commit(d => d.noti.push({ id: uid(), t: 'app', key: r.pkg.trim(), name, must: r.must || '', not: '', account: '' }));
+}
+async function addNotiSms() {
+  const r = await dialog({ title: '💬 문자 읽을 번호', fields: [{ id: 'key', label: '발신번호', required: true }, { id: 'name', label: '이름' }, { id: 'must', label: '포함 단어 (쉼표, 비우면 전부)' }], ok: '추가' });
+  if (!r || !smsKey(r.key)) return;
+  commit(d => d.noti.push({ id: uid(), t: 'sms', key: smsKey(r.key), name: r.name || '', must: r.must || '', not: '', account: '' }));
+}
+async function testNoti() {
+  const r = await dialog({ title: '🧪 원문 시험', text: '알림·문자 글을 붙여 넣으면 어떻게 읽히는지 보여줘요.', fields: [{ id: 'text', label: '원문', type: 'textarea' }], ok: '읽어 보기' });
+  if (!r || !r.text.trim()) return;
+  const it = notiItem({ text: r.text, src: 'push', at: new Date().toISOString() });
+  toast(it ? `${it.cancel ? '↩️ 취소 · ' : ''}${it.date} ${it.time} · ${won(it.amount)} · ${it.merchant}${it.account ? ' · ' + it.account : ''}` : '읽을 수 없는 글이에요 (결제 실패·광고 등)');
 }
 /* ‘☕ 편의점·카페, 🧻 생활용품’ → [{e, n}] */
 const EMO_RE = /^([\p{Extended_Pictographic}\p{Regional_Indicator}][\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D]*)\s*(.*)$/u;
@@ -1954,6 +2084,7 @@ function toast(msg) { document.querySelector('.toast')?.remove(); const t = docu
    15. 내보내기 / 가져오기
    ===================================================================== */
 function download(name, text, type) {
+  if (window.MoneyNoteApp) { let w = ''; try { w = MoneyNoteApp.saveFile(name, text); } catch {} return toast(w ? '⬇️ ' + w : '저장하지 못했어요'); } // 폰 앱: 다운로드 폴더로
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('⬇️ ' + name); }
   catch { toast('이 화면에서는 파일 저장이 막혀 있어요. PC에서 저장하거나 드라이브의 백업 폴더를 쓰세요.'); }
 }
@@ -1971,6 +2102,7 @@ $('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 �
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').value}-${pad($('#mMon').value)}`; render(); };
 $('#btnInbox').onclick = openReview;
+$('#btnNotiApp').onclick = addNotiApp; $('#btnNotiSms').onclick = addNotiSms; $('#btnNotiTest').onclick = testNoti;
 
 // 기록하기
 /* 수입·저축투자 분류면 결제수단을 '계좌이체'로 먼저 채워 둠 (직접 쓴 값은 그대로) */
@@ -2007,6 +2139,8 @@ document.addEventListener('click', async e => {
   const go = e.target.closest('[data-goto]'); if (go) { const id = go.dataset.goto; setTimeout(() => { const t = $('#' + id); t?.closest('details')?.setAttribute('open', ''); t?.scrollIntoView({ block: 'start' }); }, 60); }
   const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
   if ('openReview' in ds) openReview();
+  if (ds.notiAct) { if (ds.notiAct === 'noti') APP?.openNotiAccess(); else if (ds.notiAct === 'sms') APP?.askSms(); else APP?.openAppInfo(); }
+  if (ds.delNoti) commit(d => d.noti = d.noti.filter(r => r.id !== ds.delNoti));
   if ('riOk' in ds) acceptItems([b.closest('[data-ri]').dataset.ri]);
   if ('riNo' in ds) { const id = b.closest('[data-ri]').dataset.ri; commit(d => d.inbox = d.inbox.filter(x => x.id !== id), { keepSample: true }); renderReview(); }
   if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
@@ -2152,6 +2286,7 @@ document.addEventListener('click', async e => {
 // 값 변경 (위임)
 document.addEventListener('change', e => {
   const el = e.target, ds = el.dataset;
+  if (ds.nr) { const [id, f] = ds.nr.split(':'); commit(d => { const r = d.noti.find(x => x.id === id); if (r) r[f] = el.value.trim(); }); }
   if (ds.price) commit(d => { const h = d.holdings.find(x => x.id === ds.price); if (h) { h.price = Math.max(0, num(el.value)); h.updatedAt = new Date().toISOString(); } });
   if (ds.hq) commit(d => { const h = d.holdings.find(x => x.id === ds.hq); if (h) h.qty = Math.max(0, num(el.value)); });
   if (ds.havg) commit(d => { const h = d.holdings.find(x => x.id === ds.havg); if (h) { h.avgPrice = Math.max(0, num(el.value)); h.avgKrw = 0; } });
@@ -2242,6 +2377,7 @@ reindex(); writeLocal(true);
   document.querySelectorAll('details.sec>summary').forEach(sm => sm.addEventListener('click', e => { if (e.target.closest('button,select,input,label,a')) e.preventDefault(); }));
 }
 route();
+appTake();
 if (D.inbox.length) setTimeout(openReview, 400);
 syncNow();
 }
