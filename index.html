@@ -132,15 +132,15 @@ details.sec>summary:hover h2{opacity:.8}
 .t0{background:var(--t0)}.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}.t5{background:var(--t5)}.t6{background:var(--t6)}.t7{background:var(--t7)}.t8{background:var(--t8)}
 
 /* 컨트롤 */
-button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}
+button,select,input,textarea{font:inherit;font-size:15px;color:inherit}
+button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}
 button:hover{background:var(--hover)}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 button.pri:hover{filter:brightness(1.07);background:var(--blue)}
 button.q{border-color:transparent;background:transparent;padding:0 8px;color:var(--mute)}
 button.q:hover{background:var(--hover);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
-input,select,textarea{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);width:100%}
+input,select,textarea{min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);width:100%}
 textarea{min-height:110px;font-size:15px}
 input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -151,6 +151,13 @@ label>input,label>select,label>textarea{color:var(--ink)}
 
 /* 속성 목록 (노션 페이지 속성) */
 .props{display:grid;gap:2px}
+.tform{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:32px}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) 10em 1.4em;gap:8px;align-items:center;min-height:42px;border-bottom:1px solid var(--line)}
+.tf>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tf input:not([type=checkbox]),.tf select{min-height:32px;padding:3px 8px;text-align:right}
+.tf select{text-align-last:right}
+.tf input[type=checkbox]{justify-self:end}
+.tf .u{color:var(--mute);font-size:13px}
 .props.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:28px}
 .tis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .ti{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start;background:var(--bg)}
@@ -171,11 +178,12 @@ label>input,label>select,label>textarea{color:var(--ink)}
 /* 표 (노션 데이터베이스 느낌) */
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:500;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
-td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle}
+td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:middle}
 tbody tr:hover{background:var(--hover)}
 td.n,th.n{text-align:right;white-space:nowrap}
 td.a{white-space:nowrap;text-align:right}
-td input,td select{min-height:36px;padding:4px 8px}
+td input,td select{min-height:30px;padding:3px 8px}
+td button{min-height:28px;padding:0 8px}td button.q{padding:0 5px}
 td input.num{text-align:right;max-width:9.5em}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
 @media(max-width:600px){
@@ -487,7 +495,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="scroll"><table class="stack" id="tHist"></table></div>
 
     <details class="sec" id="tHitsSec" data-keep><summary><h2>🔎 내용(메모)으로 찾은 내역</h2></summary><div class="scroll" id="tHits"></div></details>
-    <details class="sec" id="taxbase"><summary><h2>⚙️ 기본 정보</h2></summary><div class="box"><div class="props two" id="taxBaseBox"></div></div></details>
+    <details class="sec" id="taxbase"><summary><h2>⚙️ 기본 정보</h2></summary><div class="tform" id="taxBaseBox"></div></details>
     <details class="sec" id="tStepsSec" data-keep><summary><h2>📐 계산 과정</h2></summary><div class="scroll" id="tSteps"></div></details>
     <div class="callout y" style="margin-top:12px"><span class="ci">⚠️</span><div class="small">올해 귀속(다음 해 1월 연말정산) <b>추정치</b>예요. 공제율·한도는 2026년 세법 기준이에요. 본인 의료비 전액 공제, 8세 이상 자녀 기준 자녀세액공제 등 단순화한 부분이 있어요. 확정 금액은 홈택스 ‘연말정산 미리보기’에서 확인하세요.</div></div>
   </div>
@@ -1705,13 +1713,16 @@ function renderTax() {
 }
 /* 연말정산 기본 정보 (연말정산 탭 아래 ⚙️) */
 function taxBaseHtml() {
-  const T = D.tax, g = num(T.salary), tp = (k, label, suf, ph = '', note = '') => `<div class="prop"><span>${label}${note ? `<br><span class="small mute">${note}</span>` : ''}</span><div class="row" style="flex-wrap:nowrap"><input type="number" step="${k === 'dependents' || k === 'children' ? 1 : 10000}" min="0" value="${T[k] ?? ''}" placeholder="${ph}" data-tax="${k}" aria-label="${label}"><span class="mute small">${suf}</span></div></div>`;
-  return tp('salary', '💼 총급여', '원', '50000000', '비과세(식대 등) 뺀 금액') +
-    tp('paid', '🧾 원천징수된 소득세', '원', g ? '자동 ' + won(withholdAuto()) : '자동', '비우면 추정 · 지방소득세 빼고') +
-    `<div class="prop"><span>📐 원천징수 비율</span><select data-wrate style="width:auto" aria-label="원천징수 비율">${[80, 100, 120].map(r => `<option value="${r}"${(num(T.wRate) || 100) === r ? ' selected' : ''}>${r}%</option>`).join('')}</select></div>` +
-    tp('social', '🏥 4대보험 본인부담 (연)', '원', g ? '자동 ' + won(Math.round(socialAuto(g))) : '자동', '비우면 자동') +
-    `<div class="prop"><span>🏠 무주택 세대주</span><label class="chk"><input type="checkbox" data-taxhome${T.homeless === false ? '' : ' checked'}>맞아요</label></div>` +
-    tp('dependents', '👨‍👩‍👧 부양가족', '명', '0', '본인 빼고') + tp('children', '🧒 자녀세액공제 자녀', '명', '0', '8세 이상');
+  const T = D.tax, g = num(T.salary);
+  const row = (label, ctl, u = '', tip = '') => `<label class="tf"${tip ? ` title="${tip}"` : ''}><span>${label}</span>${ctl}<span class="u">${u}</span></label>`;
+  const inp = (k, ph, step = 10000) => `<input type="number" step="${step}" min="0" value="${T[k] ?? ''}" placeholder="${ph}" data-tax="${k}">`;
+  return row('💼 총급여', inp('salary', '비과세 뺀 금액'), '원', '비과세(식대 등)를 뺀 금액') +
+    row('🧾 원천징수된 소득세', inp('paid', g ? '자동 ' + withholdAuto().toLocaleString('ko-KR') : '자동'), '원', '비우면 간이세액표로 추정 · 지방소득세 빼고') +
+    row('🏥 4대보험 (연)', inp('social', g ? '자동 ' + Math.round(socialAuto(g)).toLocaleString('ko-KR') : '자동'), '원', '비우면 총급여로 자동 계산') +
+    row('📐 원천징수 비율', `<select data-wrate aria-label="원천징수 비율">${[80, 100, 120].map(r => `<option value="${r}"${(num(T.wRate) || 100) === r ? ' selected' : ''}>${r}%</option>`).join('')}</select>`) +
+    row('🏠 무주택 세대주', `<input type="checkbox" data-taxhome${T.homeless === false ? '' : ' checked'}>`) +
+    row('👨‍👩‍👧 부양가족 (본인 빼고)', inp('dependents', '0', 1), '명') +
+    row('🧒 자녀 (8세 이상)', inp('children', '0', 1), '명');
 }
 /* 지난 연말정산: 원천징수영수증의 총급여·결정세액·기납부세액 (소득세+지방소득세 합계) */
 const histRefund = h => h && h.paid != null && h.decided != null ? h.paid - h.decided : null; // 둘 다 지방소득세 포함 금액
