@@ -129,6 +129,28 @@ details.sec>summary:hover h2{opacity:.8}
 .callout.b{background:var(--cb)}.callout.y{background:var(--cy)}.callout.r{background:var(--cr)}.callout.g{background:var(--cg)}
 .callouts{display:grid;gap:8px}
 .callout p{margin:0}
+.htop{display:flex;flex-direction:column;gap:16px}
+.tipmore{display:none}
+/* 폰 첫 화면: 띠·제목 낮게, 카드 2열, 알림은 촘촘하게 2개까지 */
+@media(max-width:640px){
+  .cover{height:56px}
+  .pg-icon{font-size:44px;margin-top:-26px}
+  .page>h1{font-size:26px;margin:6px 0 2px}
+  .page>h1+.cards,.page>h1+section,.page>h1+div:not(.row){margin-top:12px}
+  .page>.desc{font-size:13px;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .htop{gap:10px}
+  .htop>.cards{order:-1}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card{padding:10px 12px}
+  .card .k{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .v{font-size:19px}
+  .card .s{font-size:11.5px;line-height:1.4}
+  .callouts{gap:6px}
+  .callout{padding:9px 12px;gap:8px;font-size:13.5px;line-height:1.5}
+  .callout>.ci{font-size:16px;line-height:1.5}
+  .callouts:not(.all)>.callout:nth-child(n+3){display:none}
+  .callouts:not(.all)>.tipmore{display:block;justify-self:start;min-height:28px;font-size:13px}
+}
 
 /* 태그 */
 .tag{display:inline-block;padding:0 8px;border-radius:4px;font-size:13px;line-height:22px;background:var(--t0);white-space:nowrap}
@@ -386,8 +408,8 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🏠</div>
     <h1>홈</h1>
     <p class="desc" id="hDesc"></p>
-    <div class="callouts" id="hTips"></div>
-    <div class="cards" id="hCards" style="margin-top:16px"></div>
+    <div class="htop"><div class="callouts" id="hTips"></div>
+    <div class="cards" id="hCards"></div></div>
 
     <h2>📊 자산 현황 추이 <span class="r row" style="gap:10px;flex-wrap:nowrap"><span class="mute small" id="trendRange"></span><span class="seg" id="trendSeg" role="group" aria-label="기간"><button type="button" data-trend="12">12개월</button><button type="button" data-trend="all">전체</button></span></span></h2>
     <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>납입 원금</span><span><i class="sw" style="background:var(--c3)"></i>수익</span><span><i class="sw" style="background:var(--c2)"></i>손실</span></div>
@@ -1300,7 +1322,9 @@ function renderHome() {
     ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(byNowAvg(thisMonth()))}` : ''}` : ''],
     ['🐷 이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
   ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
-  $('#hTips').innerHTML = homeTips().map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('');
+  const tips = homeTips(), TIP_M = 2; // 폰에서는 알림 2개만, 나머지는 '더 보기'
+  $('#hTips').classList.remove('all');
+  $('#hTips').innerHTML = tips.map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('') + (tips.length > TIP_M ? `<button type="button" class="q tipmore">알림 ${tips.length - TIP_M}개 더 보기</button>` : '');
 
   $$('#trendSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.trend === UI.trend));
   $('#trendRange').textContent = snaps.length ? `${UI.trend === 'all' ? mLabel(snaps[0].month) + '부터' : '최근 12개월'} · 월말 기준` : '';
@@ -2007,6 +2031,7 @@ const hideTip = () => tip.hidden = true;
 const flowTip = e => { const c = e.target.closest('.sl [data-t]'); if (!c) return hideTip(); const [n, m, v] = c.dataset.t.split('|'); showTip(`<b>${esc(m)}</b><br>${esc(n)} ${won(+v)}`, e.clientX, e.clientY); };
 $('#flowTable').addEventListener('pointermove', flowTip); $('#flowTable').addEventListener('pointerdown', flowTip);
 $('#flowTable').addEventListener('pointerleave', hideTip);
+$('#hTips').addEventListener('click', e => { if (e.target.closest('.tipmore')) $('#hTips').classList.add('all'); });
 $('#flowTable').addEventListener('click', e => { const r = e.target.closest('[data-flow-mid]'); if (!r) return; const n = r.dataset.flowMid, i = UI.flowOpen.indexOf(n); i < 0 ? UI.flowOpen.push(n) : UI.flowOpen.splice(i, 1); renderFlow(); });
 function niceStep(x) { const p = 10 ** Math.floor(Math.log10(x || 1)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
 function yScale(max, h, T, B) { const step = niceStep(Math.max(max, 1) / 4), hi = Math.ceil(Math.max(max, 1) / step) * step, ticks = []; for (let v = 0; v <= hi + 1e-6; v += step) ticks.push(v); return { y: v => T + (hi - v) / hi * (h - T - B), ticks }; }
