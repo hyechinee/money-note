@@ -530,9 +530,10 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
-    <h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2>
+    <details class="sec" id="secPay"><summary><h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">공제율: 현금성 30% · 신용카드 15% · 계좌이체 제외</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
+    </details>
 
     <details class="sec"><summary><h2>🏷️ 가계부 분류</h2></summary>
     <p class="small mute" style="margin-top:-4px">소분류는 쉼표로 구분 (<code>☕ 편의점·카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역도 같이 바뀌어요.</p>
@@ -547,9 +548,10 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div id="ruleList" class="row"></div>
     </details>
 
-    <h2 id="goalHead">🐷 저축 목표</h2>
+    <details class="sec" id="secGoal"><summary><h2 id="goalHead">🐷 저축 목표</h2></summary>
     <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
+    </details>
 
     <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
