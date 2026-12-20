@@ -799,14 +799,14 @@ const TREE_DEF = [
   ['고정비', '📌', false, [['주거', '🏠', ['전세대출 이자', '관리비', '가스비']], ['통신·보험', '📱', ['통신비', '보험']]]],
   ['저축·투자', '🐷', true, [['저축', '🏦', ['주택청약', '적금']], ['투자', '📈', ['연금저축·IRP', 'ISA', '주식 계좌']]]],
   ['생활비', '🛒', false, [['교통·차량', '🚗', ['대중교통', '택시·대리', '주유·주차', '차관리']], ['식비·생활소비', '🍚', ['마트·컬리', '외식·배달', '편의점·카페', '생활용품', '생활_기타']]]],
-  ['여가비', '🎈', false, [['꾸밈비', '💅', ['의류·패션', '미용', '화장품']], ['여가생활', '🎡', ['여행·문화', '친목', '운동', '여가_기타']]]],
+  ['여가비', '🎈', false, [['꾸밈비', '🎀', ['의류·패션', '미용', '화장품']], ['여가생활', '🎬', ['여행·문화', '친목', '운동', '여가_기타']]]],
   ['이벤트', '🎉', false, [['건강', '🩺', ['병원·약국', '영양제']], ['경조사', '💌', ['가족', '축의·조의']], ['기타', '📦', ['세금', '기타']]]]
 ];
 const INCOME_DEF = ['월급여', '주식 배당금', '상여금', '기타수익'];
 const EMOJI_DEF = {
   '전세대출 이자': '🏠', '관리비': '🧾', '가스비': '🔥', '통신비': '📱', '보험': '🛡️', '주택청약': '🏡', '적금': '🐷', '연금저축·IRP': '🧓', 'ISA': '🌱', '주식 계좌': '📈',
   '대중교통': '🚌', '택시·대리': '🚕', '주유·주차': '⛽', '차관리': '🔧', '마트·컬리': '🛒', '외식·배달': '🍽️', '편의점·카페': '☕', '생활용품': '🧻', '생활_기타': '📦',
-  '의류·패션': '👗', '미용': '💇', '화장품': '💄', '여행·문화': '✈️', '친목': '🍻', '운동': '💪', '여가_기타': '🎈', '병원·약국': '💊', '영양제': '🍊',
+  '의류·패션': '👗', '미용': '💅', '화장품': '💄', '여행·문화': '✈️', '친목': '🍻', '운동': '💪', '여가_기타': '🎈', '병원·약국': '💊', '영양제': '🍊',
   '가족': '👨‍👩‍👧', '축의·조의': '💐', '세금': '🏛️', '기타': '📦', '월급여': '💼', '주식 배당금': '💸', '상여금': '🎁', '기타수익': '➕'
 };
 /* 결제수단 기본값 — 종류에 따라 연말정산 카드 공제율이 달라져요 */
@@ -883,7 +883,7 @@ const KEYWORDS = [
    ===================================================================== */
 function emptyData() {
   return {
-    version: 9, updatedAt: new Date().toISOString(), isSample: false,
+    version: 10, updatedAt: new Date().toISOString(), isSample: false,
     tree: treeDefault(),  // [{ name, emoji, saving, mids: [{ name, emoji, subs: [소분류] }] }]
     categories: { income: INCOME_DEF.slice() },
     emoji: { ...EMOJI_DEF }, // { 소분류·수입 분류: 이모지 }
@@ -983,7 +983,11 @@ function normalize(d) {
       if (c === '연금저축·IRP' && pens.length > 1 && !a.kw) a.kw = a.kind === 'irp' ? 'IRP' : '연금저축';
     }
   }
-  o.version = 9;
+  if (v < 10) { // v9 이하: 기본 이모지 바꾸기 (예전 기본값 그대로 쓰던 것만) — 여가생활 🎬, 꾸밈비 🎀, 미용 💅
+    o.tree.forEach(g => g.mids.forEach(m => { if (m.name === '여가생활' && m.emoji === '🎡') m.emoji = '🎬'; if (m.name === '꾸밈비' && m.emoji === '💅') m.emoji = '🎀'; }));
+    if (o.emoji['미용'] === '💇') o.emoji['미용'] = '💅';
+  }
+  o.version = 10;
   return o;
 }
 function treeDefault() { return TREE_DEF.map(([name, emoji, saving, mids]) => ({ name, emoji, saving, mids: mids.map(([name, emoji, subs]) => ({ name, emoji, subs: subs.slice() })) })); }
@@ -1914,7 +1918,7 @@ function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
   }
   return r;
 }
-const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎭 도서·공연·영화·체육시설'], ['transit', '🚌 대중교통'], ['market', '🏮 전통시장']];
+const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎬 도서·공연·영화·체육시설'], ['transit', '🚌 대중교통'], ['market', '🏮 전통시장']];
 const SPEND_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'medical', 'glasses', 'donation', 'hometown', 'insurance', 'education', 'rent', 'jeonse', 'housingSav'];
 const PROJ_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'jeonse', 'housingSav']; // 매달 비슷하게 나가서 연말까지 늘려 잡는 항목
 function taxInputs(extra = {}) {
@@ -2041,7 +2045,7 @@ function renderTaxItems(t) {
     { e: '🛡️', n: '보장성 보험', keys: [['insurance', '보험료']], have: v.insurance, lim: TAX.insurance.max, save: sx(t.insurance), note: '100만까지 12%', ok: true },
     { e: '🏠', n: '전세대출 원리금', keys: [['jeonse', '갚은 원금+이자']], have: v.jeonse, lim: Math.max(0, H.max - t.housingSavDed) / H.rate, save: ix(t.housingDed - t.housingSavDed), note: '40% 소득공제, 400만까지 · 금융기관 대출은 소득 제한 없음', ok: home, why: '무주택 세대주만' },
     { e: '💝', n: '고향사랑기부', keys: [['hometown', '기부액']], have: v.hometown, lim: Dn.home2, save: sx(t.hometownC), note: '10만까지 전액, 10~20만 40%', ok: true },
-    { e: '🎁', n: '기부금', keys: [['donation', '기부액']], have: v.donation, save: sx(t.donation - t.hometownC), note: '15% (1천만 넘는 부분 30%)', ok: true, opt: true },
+    { e: '💝', n: '기부금', keys: [['donation', '기부액']], have: v.donation, save: sx(t.donation - t.hometownC), note: '15% (1천만 넘는 부분 30%)', ok: true, opt: true },
     { e: '💊', n: '의료비·안경', keys: [['medical', '의료비'], ['glasses', '안경·렌즈']], have: t.medBase, floor: g * M.floor, save: sx(t.medical), note: `총급여 3%(${wonK(g * M.floor)}) 넘는 부분 15% · 안경 1인 50만까지`, ok: true, opt: true },
     { e: '📚', n: '교육비', keys: [['education', '교육비']], have: v.education, save: sx(t.education), note: '본인 대학원 등 15%', ok: true, opt: true },
     { e: '🔑', n: '월세', keys: [['rent', '월세']], have: v.rent, lim: R.max, save: sx(t.rent), note: `1천만까지 ${g <= R.cut1 ? 17 : 15}%`, ok: home && g <= R.cut2, why: home ? '총급여 8천만 이하만' : '무주택 세대주만' },
