@@ -43,6 +43,10 @@
   /* 페이지 커버 색 */
   --cv-home:light-dark(#fbe4cf,#4a3426);--cv-ledger:light-dark(#dcefd9,#23402b);--cv-invest:light-dark(#d6e7f7,#1f3550);
   --cv-pension:light-dark(#ebe0f5,#3b2b4f);--cv-tax:light-dark(#fcefc0,#4a3f18);--cv-data:light-dark(#e8e7e4,#333331);
+  /* 주 버튼: 탭 색 (바탕=커버 색, 테두리·글자는 같은 계열 진하게) */
+  --pb-home:light-dark(#f3cfae,#6a4a36);--pt-home:light-dark(#8a4a1c,#fbe4cf);--pb-ledger:light-dark(#c5e4c0,#35603f);--pt-ledger:light-dark(#1f5132,#dcefd9);
+  --pb-invest:light-dark(#bfd8f0,#2f4f75);--pt-invest:light-dark(#1d4a7a,#d6e7f7);--pb-tax:light-dark(#f2dc8c,#6a5a24);--pt-tax:light-dark(#6b5414,#fcefc0);
+  --pb-data:light-dark(#d6d5d1,#4a4a47);--pt-data:light-dark(#37352f,#e8e7e4);
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -245,14 +249,17 @@ tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:va
 button,select,input,textarea{font:inherit;font-size:15px;color:inherit}
 button{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}
 button:hover{background:var(--hover)}
-button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-button.pri:hover{filter:brightness(1.07);background:var(--blue)}
+html{--pcv:var(--cv-home);--pb:var(--pb-home);--pt:var(--pt-home)}
+html[data-view=ledger]{--pcv:var(--cv-ledger);--pb:var(--pb-ledger);--pt:var(--pt-ledger)}html[data-view=invest]{--pcv:var(--cv-invest);--pb:var(--pb-invest);--pt:var(--pt-invest)}
+html[data-view=tax]{--pcv:var(--cv-tax);--pb:var(--pb-tax);--pt:var(--pt-tax)}html[data-view=data]{--pcv:var(--cv-data);--pb:var(--pb-data);--pt:var(--pt-data)}
+button.pri{background:var(--pcv);border-color:var(--pb);color:var(--pt);font-weight:600}
+button.pri:hover{filter:brightness(.97);background:var(--pcv)}
 button.q{border-color:transparent;background:transparent;padding:0 8px;color:var(--mute)}
 button.q:hover{background:var(--hover);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
 input,select,textarea{min-height:36px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field);width:100%}
 textarea{min-height:110px;font-size:15px}
-input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--blue)}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--pt)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 label>input,label>select,label>textarea{color:var(--ink)}
@@ -481,7 +488,7 @@ td input.num{text-align:right;max-width:9.5em}
 .monthnav select option{font-size:16px;font-weight:400}
 
 /* 입력 폼 */
-.quick{display:grid;grid-template-columns:auto 9.5em minmax(8em,1fr) minmax(7em,.8fr) minmax(7em,.9fr) minmax(8em,1.6fr) auto;gap:8px;align-items:center}
+.quick{display:grid;grid-template-columns:max-content 9.2em minmax(6em,1fr) minmax(6em,.8fr) minmax(6em,.9fr) minmax(6em,1.6fr) auto;gap:8px;align-items:center}
 .quick .seg{height:42px;align-items:center;justify-self:start}.quick .seg button{min-height:34px;padding:0 12px}.quick>button{padding-inline:18px}
 @media(max-width:900px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
 @media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo{grid-column:1/-1}.quick>button{grid-column:1/-1}}
@@ -632,11 +639,11 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       </div>
     </div>
 
-    <h2>계좌별 <span class="r row"><span class="mute small">카드를 누르면 그 계좌만 보여요</span><button id="btnAddAcct">➕ 계좌 추가</button></span></h2>
+    <h2>계좌별 <span class="r row"><span class="mute small">카드를 누르면 그 계좌만 보여요</span><button id="btnAddAcct">계좌 추가</button></span></h2>
     <div class="stackbar" id="acStack"></div>
     <div class="acgrid" id="acCards"></div>
 
-    <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>보유 종목 <span class="r row"><button class="pri" id="btnAddH">➕ 종목 추가</button></span></h2></summary>
+    <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>보유 종목 <span class="r row"><button class="pri" id="btnAddH">종목 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동 (국내 6자리 코드, 미국 티커).</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
@@ -647,7 +654,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="scroll" id="mWrap"><table class="mgrid" id="acMonth"></table></div>
     </details>
 
-    <h2>주거 <span class="r row"><button id="btnHome">✏️ 전세 정보</button><button id="btnAddL">➕ 대출 추가</button></span></h2>
+    <h2>주거 <span class="r row"><button id="btnHome">전세 정보</button><button id="btnAddL">대출 추가</button></span></h2>
     <div id="homeBox"></div>
     <div class="scroll" style="margin-top:12px"><table class="stack" id="lTable"></table></div>
   </div>
@@ -687,7 +694,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
-    <details class="sec"><summary><h2>자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">➕ 규칙 추가</button></span></h2></summary>
+    <details class="sec"><summary><h2>자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">규칙 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">내용(가맹점)에 단어가 들어 있으면 그 분류로 넣어요. 눌러서 고치기.</p>
     <div id="ruleList" class="rules"></div>
     </details>
@@ -695,11 +702,11 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <details class="sec" id="noti" data-keep><summary><h2>폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
     <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
-    <div class="row" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
+    <div class="row" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">앱 알림</button><button id="btnNotiSms">문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">원문 시험</button></div>
     <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
     </details>
 
-    <details class="sec" id="secPay"><summary><h2>결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2></summary>
+    <details class="sec" id="secPay"><summary><h2>결제수단 <span class="r"><button id="btnAddAcc">결제수단 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">공제율: 현금성 30% · 신용카드 15% · 계좌이체 제외</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
     </details>
@@ -707,7 +714,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <details class="sec"><summary><h2>가계부 분류</h2></summary>
     <p class="small mute" style="margin-top:-4px">소분류는 쉼표로 구분 (<code>☕ 편의점·카페, 🧻 생활용품</code>). 이름을 바꾸면 지난 내역도 같이 바뀌어요.</p>
     <div class="tree" id="treeBox"></div>
-    <div class="row" style="margin-top:10px"><button id="btnAddGroup">➕ 대분류 추가</button></div>
+    <div class="row" style="margin-top:10px"><button id="btnAddGroup">대분류 추가</button></div>
     <h3 style="margin-top:18px">수입 분류</h3>
     <textarea id="incList" rows="2" aria-label="수입 분류 (쉼표로 구분)"></textarea>
     </details>
@@ -724,7 +731,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div id="syncForm">
     <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
-    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">🔗 연결하기</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">연결하기</button></div>
     </div>
     <h3 style="margin-top:22px">백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px">백업: <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a> ‘머니 노트 › 백업’(최근 60개) → 내려받아 ‘파일로 복원’.</p>
@@ -1397,7 +1404,7 @@ function renderSync() {
   $('#syncOnRow').hidden = $('#syncOnNote').hidden = !on; // 연결되면 상태 한 줄만, 주소·비밀키 칸은 ‘바꾸기’를 눌러야 보여요
   $('#syncForm').hidden = on && !UI.syncEdit;
   $('#btnSyncEdit').textContent = UI.syncEdit ? '닫기' : '⚙️ 주소·비밀키 바꾸기';
-  $('#btnSyncOn').textContent = on ? '🔁 다시 연결' : '🔗 연결하기';
+  $('#btnSyncOn').textContent = on ? '다시 연결' : '연결하기';
   $('#syncCallout').hidden = on;
   if (UI.linkOn !== on) { $('#sync').open = !on; UI.linkOn = on; } // 연결 안 됐을 때만 펼쳐 둬요
   syncStatus();
@@ -1438,7 +1445,7 @@ const VIEWS = ['home', 'ledger', 'invest', 'tax', 'data'];
 const UI = { trend: '12', mYearA: 0, mEnd: '', brkSubs: false, flowOpen: [], hAcct: '', tmSel: 'all', donutPen: true, view: 'home', month: thisMonth(), txType: 'expense', q: '', cat: '', catTouched: false, syncEdit: false };
 function route() {
   const h = location.hash.slice(1);
-  UI.view = VIEWS.includes(h) ? h : 'home';
+  UI.view = VIEWS.includes(h) ? h : 'home'; document.documentElement.dataset.view = UI.view; // 주 버튼 색 = 탭 색
   for (const v of VIEWS) $('#v-' + v).hidden = v !== UI.view;
   $$('.side a, .tabbar a').forEach(a => a.getAttribute('href') === '#' + UI.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   render(); scrollTo(0, 0);
@@ -2089,7 +2096,7 @@ function renderData() {
       <div class="small mute" style="margin-top:6px">‘${esc(D.tree.filter(g => g.saving).map(g => g.name).join(', ') || '저축·투자로 계산하는 대분류 없음')}’ 대분류에 기록한 금액이 저축·투자로 계산돼요.</div></div>`;
   // 분류 트리
   $('#treeBox').innerHTML = D.tree.map((g, gi) => `<div class="box"><div class="gh"><input type="text" value="${esc(g.emoji)}" data-tg="${gi}:emoji" style="width:3.4em;text-align:center" aria-label="대분류 이모지"><input type="text" value="${esc(g.name)}" data-tg="${gi}:name" style="flex:1 1 140px;font-weight:700" aria-label="대분류 이름">
-      <label class="chk"><input type="checkbox" data-tg="${gi}:saving"${g.saving ? ' checked' : ''}>저축·투자로 계산</label><span class="sp"></span><button class="q" data-add-mid="${gi}">➕ 중분류</button><button class="q" data-del-group="${gi}" aria-label="대분류 삭제">삭제</button></div>
+      <label class="chk"><input type="checkbox" data-tg="${gi}:saving"${g.saving ? ' checked' : ''}>저축·투자로 계산</label><span class="sp"></span><button class="q" data-add-mid="${gi}">중분류</button><button class="q" data-del-group="${gi}" aria-label="대분류 삭제">삭제</button></div>
       <div class="mrows">` +
       g.mids.map((m, mi) => `<div class="mrow"><input value="${esc(m.emoji)}" data-tm="${gi}:${mi}:emoji" class="me" aria-label="중분류 이모지"><input value="${esc(m.name)}" data-tm="${gi}:${mi}:name" class="mn" aria-label="중분류 이름">
         <textarea rows="1" data-tm="${gi}:${mi}:subs" class="ms" aria-label="${esc(m.name)} 소분류 (쉼표로 구분)">${esc(m.subs.map(c => `${emo(c)} ${c}`).join(', '))}</textarea>
