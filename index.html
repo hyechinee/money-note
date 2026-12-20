@@ -1934,10 +1934,18 @@ $('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').v
 $('#btnInbox').onclick = openReview;
 
 // 기록하기
-$$('#fTx .seg button').forEach(b => b.onclick = () => { UI.txType = b.dataset.ty; UI.catTouched = false; render(); });
+/* 수입·저축투자 분류면 결제수단을 '계좌이체'로 먼저 채워 둠 (직접 쓴 값은 그대로) */
+let acctAuto = false;
+function autoAcct() {
+  const el = $('#txAcct'), want = UI.txType === 'income' || isSaving($('#txCat').value);
+  if (want && (!el.value.trim() || acctAuto)) { el.value = '계좌이체'; acctAuto = true; }
+  else if (!want && acctAuto) { el.value = ''; acctAuto = false; }
+}
+$('#txAcct').addEventListener('input', () => acctAuto = false);
+$$('#fTx .seg button').forEach(b => b.onclick = () => { UI.txType = b.dataset.ty; UI.catTouched = false; render(); autoAcct(); });
 $$('#trendSeg button').forEach(b => b.onclick = () => { UI.trend = b.dataset.trend; render(); });
-$('#txCat').onchange = () => UI.catTouched = true;
-$('#txMemo').oninput = e => { if (UI.txType === 'expense' && !UI.catTouched && e.target.value.trim()) $('#txCat').value = guessCat(e.target.value); };
+$('#txCat').onchange = () => { UI.catTouched = true; autoAcct(); };
+$('#txMemo').oninput = e => { if (UI.txType === 'expense' && !UI.catTouched && e.target.value.trim()) { $('#txCat').value = guessCat(e.target.value); autoAcct(); } };
 $('#fTx').onsubmit = e => {
   e.preventDefault();
   const amount = Math.abs(num($('#txAmt').value)); if (!amount) return $('#txAmt').focus();
