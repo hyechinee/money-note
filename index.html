@@ -462,7 +462,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <input type="date" id="txDate" required aria-label="날짜">
       <select id="txCat" aria-label="분류"></select>
       <input type="number" id="txAmt" inputmode="numeric" min="0" required placeholder="금액" aria-label="금액">
-      <input id="txAcct" list="acctList" placeholder="결제수단" aria-label="결제수단">
+      <select id="txAcct" aria-label="결제수단"></select>
       <input id="txMemo" placeholder="내용" aria-label="내용">
       <button class="pri" type="submit">추가</button>
     </form>
@@ -554,6 +554,18 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="pg-icon">🗂️</div>
     <h1>데이터·설정</h1>
 
+    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2></summary>
+    <p class="small mute" style="margin-top:-4px">가맹점별로 고른 분류를 기억해요.</p>
+    <div id="ruleList" class="row"></div>
+    </details>
+
+    <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
+    <div id="notiState"></div>
+    <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
+    <div class="row" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
+    <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
+    </details>
+
     <details class="sec" id="secPay"><summary><h2>💳 결제수단 <span class="r"><button id="btnAddAcc">➕ 결제수단 추가</button></span></h2></summary>
     <p class="small mute" style="margin-top:-4px">공제율: 현금성 30% · 신용카드 15% · 계좌이체 제외</p>
     <div class="scroll"><table class="stack" id="accTable"></table></div>
@@ -567,21 +579,9 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <textarea id="incList" rows="2" aria-label="수입 분류 (쉼표로 구분)"></textarea>
     </details>
 
-    <details class="sec"><summary><h2>🧠 자동 분류 규칙 <span class="r mute small" id="ruleN"></span></h2></summary>
-    <p class="small mute" style="margin-top:-4px">가맹점별로 고른 분류를 기억해요.</p>
-    <div id="ruleList" class="row"></div>
-    </details>
-
     <details class="sec" id="secGoal"><summary><h2 id="goalHead">🐷 저축 목표</h2></summary>
     <p class="small mute" style="margin-top:-4px">기준 수입 대비 저축·투자 목표 비율.</p>
     <div id="goalBox"></div>
-    </details>
-
-    <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
-    <div id="notiState"></div>
-    <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
-    <div class="row" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
-    <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
     </details>
 
     <details class="sec" id="sync"><summary><h2>🔗 연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
@@ -1305,6 +1305,7 @@ function render() {
   $('#inboxN').textContent = D.inbox.length;
   appCfg();
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
+  { const el = $('#txAcct'), v = el.value; el.innerHTML = '<option value="">결제수단</option>' + D.accounts.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join(''); el.value = D.accounts.some(a => a.name === v) ? v : ''; }
   ({ home: renderHome, ledger: renderLedger, invest: renderInvest, tax: renderTax, data: renderData })[UI.view]();
 }
 
@@ -1329,7 +1330,7 @@ function renderHome() {
   $('#hTips').innerHTML = tips.map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('') + (tips.length > TIP_M ? `<button type="button" class="q tipmore">알림 ${tips.length - TIP_M}개 더 보기</button>` : '');
 
   $$('#trendSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.trend === UI.trend));
-  $('#trendRange').textContent = snaps.length ? `${UI.trend === 'all' ? mLabel(snaps[0].month) + '부터' : '최근 12개월'} · 월말 기준` : '';
+  $('#trendRange').textContent = snaps.length ? `${UI.trend === 'all' ? mLabel(snaps[0].month) + '부터' : '최근 12개월'}` : '';
   const multiYear = snaps.length && snaps[0].month.slice(0, 4) !== snaps[snaps.length - 1].month.slice(0, 4);
   drawStack($('#chTrend'), snaps.map(s => {
     const g = s.assets - s.cost;
@@ -2144,7 +2145,7 @@ function autoAcct() {
   if (want && (!el.value.trim() || acctAuto)) { el.value = '계좌이체'; acctAuto = true; }
   else if (!want && acctAuto) { el.value = ''; acctAuto = false; }
 }
-$('#txAcct').addEventListener('input', () => acctAuto = false);
+$('#txAcct').addEventListener('change', () => acctAuto = false);
 $$('#fTx .seg button').forEach(b => b.onclick = () => { UI.txType = b.dataset.ty; UI.catTouched = false; render(); autoAcct(); });
 $$('#trendSeg button').forEach(b => b.onclick = () => { UI.trend = b.dataset.trend; render(); });
 $('#txCat').onchange = () => { UI.catTouched = true; autoAcct(); };
