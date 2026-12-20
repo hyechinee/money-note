@@ -1914,7 +1914,7 @@ function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
   }
   return r;
 }
-const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎭 도서·공연·영화·체육시설'], ['transit', '🚇 대중교통'], ['market', '🏮 전통시장']];
+const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎭 도서·공연·영화·체육시설'], ['transit', '🚌 대중교통'], ['market', '🏮 전통시장']];
 const SPEND_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'medical', 'glasses', 'donation', 'hometown', 'insurance', 'education', 'rent', 'jeonse', 'housingSav'];
 const PROJ_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'jeonse', 'housingSav']; // 매달 비슷하게 나가서 연말까지 늘려 잡는 항목
 function taxInputs(extra = {}) {
@@ -1997,7 +1997,7 @@ function renderTax() {
   else if (!reachFull) { const need = (t.baseLim - t.dedRaw) / .3, s = base - taxCalc({ check: need }).total; tips.push(['🏧', 'b', `문턱은 넘었어요! 이제부터는 체크카드·현금영수증이 유리해요(30%). 기본한도까지 <b>${won(need)}</b> 더 쓰면 약 <b>${won(s)}</b> 더 돌려받지만, 공제를 위해 일부러 쓸 필요는 없어요.`]); }
   else tips.push(['🎉', 'g', '카드 공제 기본한도를 다 채웠어요. 남은 기간에는 혜택(할인·적립) 좋은 카드를 쓰는 편이 이득이에요.']);
   if (t.medBase > 0 && t.medical === 0) tips.push(['💊', '', `의료비 ${won(t.medBase)}는 총급여 3%(${won(g * .03)})를 넘지 않아 공제가 없어요. 맞벌이라면 소득이 적은 쪽에 몰아주는 게 유리해요.`]);
-  if (t.housingDed) tips.push(['🏦', 'g', `전세대출 원리금 소득공제 <b>${won(t.housingDed)}</b> 반영 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 회사에 ‘주택임차차입금 원리금상환증명서’ 내기.`]);
+  if (t.housingDed) tips.push(['🏠', 'g', `전세대출 원리금 소득공제 <b>${won(t.housingDed)}</b> 반영 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 회사에 ‘주택임차차입금 원리금상환증명서’ 내기.`]);
   $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
   $('#tTips').innerHTML = tips.map(([e, c, h]) => `<div class="callout ${c}"><span class="ci">${e}</span><div>${h}</div></div>`).join('');
 
@@ -2039,12 +2039,12 @@ function renderTaxItems(t) {
   const items = [
     { e: '🧓', n: '연금저축·IRP', keys: [['pensionSav', '연금저축'], ['irp', 'IRP']], have: Math.min(v.pensionSav, P.sav) + v.irp, lim: P.total, save: sx(t.pension), note: `연금저축 600만 포함 900만까지 ${(t.penRate * 110).toFixed(1)}%`, room: t.penRoom ? { irp: t.penRoom } : null, ok: true },
     { e: '🛡️', n: '보장성 보험', keys: [['insurance', '보험료']], have: v.insurance, lim: TAX.insurance.max, save: sx(t.insurance), note: '100만까지 12%', ok: true },
-    { e: '🏦', n: '전세대출 원리금', keys: [['jeonse', '갚은 원금+이자']], have: v.jeonse, lim: Math.max(0, H.max - t.housingSavDed) / H.rate, save: ix(t.housingDed - t.housingSavDed), note: '40% 소득공제, 400만까지 · 금융기관 대출은 소득 제한 없음', ok: home, why: '무주택 세대주만' },
+    { e: '🏠', n: '전세대출 원리금', keys: [['jeonse', '갚은 원금+이자']], have: v.jeonse, lim: Math.max(0, H.max - t.housingSavDed) / H.rate, save: ix(t.housingDed - t.housingSavDed), note: '40% 소득공제, 400만까지 · 금융기관 대출은 소득 제한 없음', ok: home, why: '무주택 세대주만' },
     { e: '💝', n: '고향사랑기부', keys: [['hometown', '기부액']], have: v.hometown, lim: Dn.home2, save: sx(t.hometownC), note: '10만까지 전액, 10~20만 40%', ok: true },
     { e: '🎁', n: '기부금', keys: [['donation', '기부액']], have: v.donation, save: sx(t.donation - t.hometownC), note: '15% (1천만 넘는 부분 30%)', ok: true, opt: true },
     { e: '💊', n: '의료비·안경', keys: [['medical', '의료비'], ['glasses', '안경·렌즈']], have: t.medBase, floor: g * M.floor, save: sx(t.medical), note: `총급여 3%(${wonK(g * M.floor)}) 넘는 부분 15% · 안경 1인 50만까지`, ok: true, opt: true },
     { e: '📚', n: '교육비', keys: [['education', '교육비']], have: v.education, save: sx(t.education), note: '본인 대학원 등 15%', ok: true, opt: true },
-    { e: '🏠', n: '월세', keys: [['rent', '월세']], have: v.rent, lim: R.max, save: sx(t.rent), note: `1천만까지 ${g <= R.cut1 ? 17 : 15}%`, ok: home && g <= R.cut2, why: home ? '총급여 8천만 이하만' : '무주택 세대주만' },
+    { e: '🔑', n: '월세', keys: [['rent', '월세']], have: v.rent, lim: R.max, save: sx(t.rent), note: `1천만까지 ${g <= R.cut1 ? 17 : 15}%`, ok: home && g <= R.cut2, why: home ? '총급여 8천만 이하만' : '무주택 세대주만' },
     { e: '🏡', n: '주택청약', keys: [['housingSav', '납입액']], have: v.housingSav, lim: H.savMax, save: ix(t.housingSavDed), note: '300만까지 40% 소득공제 (전세대출과 합쳐 400만)', ok: home && g <= H.savCut, why: home ? '총급여 7천만 이하만' : '무주택 세대주만' },
   ];
   const card = it => {
