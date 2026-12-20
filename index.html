@@ -456,7 +456,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h3 style="margin:26px 0 4px">🏷️ 분류별 12개월</h3>
     <div id="flowTable"></div>
 
-    <h2>✍️ 기록하기</h2>
+    <h2>📝 기록하기</h2>
     <form class="quick" id="fTx">
       <div class="seg" role="group" aria-label="구분"><button type="button" data-ty="expense" aria-pressed="true">지출</button><button type="button" data-ty="income" aria-pressed="false">수입</button></div>
       <input type="date" id="txDate" required aria-label="날짜">
@@ -1441,7 +1441,7 @@ function renderLedger() {
   const q = UI.q.trim().toLowerCase(), c = UI.cat;
   const match = t => !c || (c === 'income' ? t.type === 'income' : c.startsWith('g:') ? t.type === 'expense' && groupOf(t.category).name === c.slice(2) : c.startsWith('m:') ? t.type === 'expense' && midOf(t.category).name === c.slice(2) : t.category === c);
   const list = txOfMonth(UI.month).filter(match).filter(t => !q || `${t.memo} ${t.category} ${midOf(t.category).name} ${t.account}`.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
-  $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 ✍️'}</div>`;
+  $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 📝'}</div>`;
 }
 function txTable(list) {
   return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>내용</th><th></th></tr></thead><tbody>` +
