@@ -129,6 +129,9 @@ details.sec>summary:hover h2{opacity:.8}
 .callout.b{background:var(--cb)}.callout.y{background:var(--cy)}.callout.r{background:var(--cr)}.callout.g{background:var(--cg)}
 .callouts{display:grid;gap:8px}
 .callout p{margin:0}
+/* 줄을 누르면 수정 창 (수정·삭제 버튼 대신) */
+tr[data-edit-tx],tr[data-edit-h],tr[data-edit-l]{cursor:pointer}
+tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:var(--hover)}
 /* ===== 폰 다듬기 (2026-12-21) ===== */
 /* 작은 선택 목록 (기본 선택 창 대신) */
 .pick{position:fixed;z-index:1000;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.16);overflow:auto;overscroll-behavior:contain;padding:4px 0}
@@ -299,7 +302,7 @@ td input.num{text-align:right;max-width:9.5em}
   .stack td.a,.stack td.n{text-align:start}
   .stack td input.num{text-align:left}
   /* 가계부 내역: 폰에서는 두 줄 한 칸 (내용 · 금액 / 분류 · 날짜 · 결제수단 · 버튼) */
-  .txl tr{grid-template-columns:auto auto minmax(0,1fr) 7.6em;grid-template-areas:"m m m n" "c d p a";gap:2px 8px;align-items:center;padding-block:8px}
+  .txl tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"m m m n" "c d p p";gap:2px 8px;align-items:center;padding-block:8px}
   .txl td{padding:0}.txl td::before{display:none}
   .txl td:nth-child(1){grid-area:d;font-size:13px;color:var(--mute)}.txl td:nth-child(2){grid-area:c}.txl td:nth-child(5){grid-area:m;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .txl td:nth-child(4){grid-area:p;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txl td.n{grid-area:n;text-align:right;font-weight:600}.txl td.a{grid-area:a;display:flex;justify-content:flex-end}.txl td.a .q{padding:0 5px}.txl td:nth-child(2),.txl td:nth-child(1){min-width:max-content}
@@ -375,11 +378,11 @@ td input.num{text-align:right;max-width:9.5em}
   .spk .r1 .av{font-size:15px}.spk .r1 .dl{font-size:12.5px}
   /* 대출: 다음 변동은 한 줄 통째로, 수정·삭제는 오른쪽 아래 */
   #lTable tr{grid-template-areas:"nm bal" "rt in" "nx nx";position:relative}
-  #lTable td:nth-child(4){white-space:nowrap;font-size:12.5px;padding-right:64px}
+  #lTable td:nth-child(4){white-space:nowrap;font-size:12.5px}
   #lTable td:nth-child(4)::before{white-space:nowrap}
   #lTable td.a{position:absolute;right:0;bottom:6px}
   /* 보유 종목: 이름·평가금액 / 계좌·손익 / 수량·평단·현재가·수정 */
-  #hTable tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"nm nm v v" "tk tk pl pl" "q av cu a";gap:3px 6px}
+  #hTable tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"nm nm v v" "tk tk pl pl" "q av cu cu";gap:3px 6px}
   #hTable td:nth-child(1){display:contents}#hTable td:nth-child(1)>br{display:none}
   #hTable td:nth-child(1)>b{grid-area:nm;min-width:0;font-size:14.5px;align-self:center}
   #hTable td:nth-child(1)>span{grid-area:tk;min-width:0;font-size:12px;align-self:center}
@@ -1576,11 +1579,10 @@ function renderLedger() {
   $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 📝'}</div>`;
 }
 function txTable(list) {
-  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>내용</th><th></th></tr></thead><tbody>` +
-    list.map(t => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td>` +
+  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>내용</th></tr></thead><tbody>` +
+    list.map(t => `<tr data-edit-tx="${esc(t.id)}" title="눌러서 수정·삭제"><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td>` +
       `<td class="n ${t.type === 'income' ? 'up' : ''}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}${t.mine != null ? `<br><span class="small mute" title="나눠 낸 결제: 통계에는 내 몫만 들어가요">🤝 내 몫 ${won(t.mine)}</span>` : ''}</td>` +
-      `<td class="mute">${esc(t.account)}</td><td>${esc(t.memo)}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td>` +
-      `<td class="a"><button class="q" data-edit-tx="${esc(t.id)}" aria-label="수정">✏️</button><button class="q" data-del-tx="${esc(t.id)}" aria-label="삭제">🗑️</button></td></tr>`).join('') + '</tbody></table></div>';
+      `<td class="mute">${esc(t.account)}</td><td>${esc(t.memo)}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
 }
 
 /* ---------- 대분류 › 중분류 › 소분류 (3개월 평균과 비교) ---------- */
@@ -1744,15 +1746,15 @@ function renderInvest() {
   const hs = D.holdings.filter(h => !sel || h.account === sel.name).sort((a, b) => hValue(D, b) - hValue(D, a));
   const fmtN = (v, us) => num(v).toLocaleString('ko-KR', { maximumFractionDigits: us ? 4 : 8 });
   const inp = (attr, id, v, label, us, w = '6.5em') => `<input type="text" inputmode="decimal" value="${fmtN(v, us)}" style="width:${w};text-align:right" data-${attr}="${esc(id)}" aria-label="${esc(label)}">`;
-  $('#hTable').innerHTML = hs.length ? `<thead><tr><th style="min-width:11em">종목</th><th class="n">수량</th><th class="n">평균단가</th><th class="n">현재가</th><th class="n">평가금액 <span class="small">/ 매입</span></th><th class="n">손익</th><th></th></tr></thead><tbody>` +
+  $('#hTable').innerHTML = hs.length ? `<thead><tr><th style="min-width:11em">종목</th><th class="n">수량</th><th class="n">평균단가</th><th class="n">현재가</th><th class="n">평가금액 <span class="small">/ 매입</span></th><th class="n">손익</th></tr></thead><tbody>` +
     hs.map(h => {
       const v = hValue(D, h), c = hCost(D, h), gg = v - c, us = h.currency === 'USD', ud = h.updatedAt ? h.updatedAt.slice(5, 10).replace('-', '.') : '';
-      return `<tr><td><b style="font-weight:600">${us ? '🇺🇸 ' : ''}${esc(h.name)}</b><br><span class="small mute">${esc(h.ticker)} · ${kindOf(D.accts.find(a => a.name === h.account) || {})[0]} ${esc(h.account)}</span></td>
+      return `<tr data-edit-h="${esc(h.id)}" title="눌러서 수정·삭제"><td><b style="font-weight:600">${us ? '🇺🇸 ' : ''}${esc(h.name)}</b><br><span class="small mute">${esc(h.ticker)} · ${kindOf(D.accts.find(a => a.name === h.account) || {})[0]} ${esc(h.account)}</span></td>
         <td class="n">${inp('hq', h.id, h.qty, h.name + ' 수량', false, '5.5em')}</td>
         <td class="n">${inp('havg', h.id, h.avgPrice, h.name + ' 평균단가' + (us ? ' (달러)' : ''), us, '7.5em')}</td>
         <td class="n">${us ? '$' + fmtN(h.price, true) + `<br><span class="small mute">${won(h.price * D.fx.USD)}</span>` : won(h.price)}</td>
         <td class="n"><b style="font-weight:600">${won(v)}</b><br><span class="small mute">${won(c)}</span></td><td class="n ${gg >= 0 ? 'rise' : 'fall'}">${gg >= 0 ? '+' : ''}${wonK(gg)}<br><span class="small">${c ? pct(gg / c * 100) : ''}</span></td>
-        <td class="a" style="white-space:nowrap"><button class="q" data-edit-h="${esc(h.id)}" aria-label="수정">✏️</button><button class="q" data-del-h="${esc(h.id)}" aria-label="삭제">🗑️</button></td></tr>`;
+        </tr>`;
     }).join('') + '</tbody>' : `<tbody><tr><td><div class="empty">${sel ? '이 계좌에 종목이 없어요. ‘종목 추가’를 눌러 보세요.' : '‘종목 추가’로 주식·ETF를 등록하세요.'}</div></td></tr></tbody>`;
 
   renderHousing();
@@ -1782,15 +1784,14 @@ function renderHousing() {
     box = `<div class="grid g2">${c1}${c2}</div>`;
   } else box = '<div class="empty">‘✏️ 전세 정보’에 보증금과 계약 기간을 적으면, 보증금 중 내 돈과 대출이 얼마인지 보여 드려요.</div>';
   $('#homeBox').innerHTML = box;
-  $('#lTable').innerHTML = D.liabilities.length ? `<thead><tr><th>대출</th><th class="n">잔액</th><th class="n">금리</th><th class="n">다음 금리 변동</th><th class="n">월 이자(대략)</th><th></th></tr></thead><tbody>` +
+  $('#lTable').innerHTML = D.liabilities.length ? `<thead><tr><th>대출</th><th class="n">잔액</th><th class="n">금리</th><th class="n">다음 금리 변동</th><th class="n">월 이자(대략)</th></tr></thead><tbody>` +
     D.liabilities.map(l => {
       const prev = l.rates.length > 1 ? l.rates[l.rates.length - 2].rate : null, dlt = prev == null ? '' : +(l.rate - prev).toFixed(2);
       const nx = nextReset(l), nd = nx ? dday(nx) : 0;
-      return `<tr><td>${l.kind === 'jeonse' ? '🏠' : '💳'} ${esc(l.name)}${l.memo ? `<br><span class="small mute">${esc(l.memo)}</span>` : ''}</td><td class="n">${won(l.balance)}</td>
+      return `<tr data-edit-l="${esc(l.id)}" title="눌러서 수정·삭제"><td>${l.kind === 'jeonse' ? '🏠' : '💳'} ${esc(l.name)}${l.memo ? `<br><span class="small mute">${esc(l.memo)}</span>` : ''}</td><td class="n">${won(l.balance)}</td>
         <td class="n"><button type="button" class="q" style="padding-inline:0" data-rate-l="${esc(l.id)}" title="금리 기록 보기·추가"><b>${l.rate ? l.rate + '%' : '-'}</b> 📈</button>${dlt ? `<br><span class="small ${dlt > 0 ? 'rise' : 'fall'}">${dlt > 0 ? '▲' : '▼'}${Math.abs(dlt)}%p</span>` : ''}</td>
         <td class="n">${l.resetMonths ? (nx ? `${dot(nx)}<br><span class="small ${nd <= 30 ? 'rise' : 'mute'}">${nd > 0 ? 'D-' + nd : nd === 0 ? '오늘' : '지남 · 새 금리 적어 주세요'}</span>` : '-') : '<span class="mute">고정</span>'}${l.resetMonths ? `<br><span class="small mute">${l.resetMonths}개월마다</span>` : ''}</td>
-        <td class="n">${l.rate ? won(Math.round(l.balance * l.rate / 100 / 12)) : '-'}</td>
-        <td class="a"><button class="q" data-edit-l="${esc(l.id)}" aria-label="수정">✏️</button><button class="q" data-del-l="${esc(l.id)}" aria-label="삭제">🗑️</button></td></tr>`;
+        <td class="n">${l.rate ? won(Math.round(l.balance * l.rate / 100 / 12)) : '-'}</td></tr>`;
     }).join('') + '</tbody>'
     : '<tbody><tr><td><div class="empty">전세 대출이나 다른 대출이 있으면 ‘대출 추가’를 눌러 주세요.</div></td></tr></tbody>';
 }
@@ -2077,11 +2078,11 @@ function renderData() {
       <div class="small mute" style="margin-top:6px">‘${esc(D.tree.filter(g => g.saving).map(g => g.name).join(', ') || '저축·투자로 계산하는 대분류 없음')}’ 대분류에 기록한 금액이 저축·투자로 계산돼요.</div></div>`;
   // 분류 트리
   $('#treeBox').innerHTML = D.tree.map((g, gi) => `<div class="box"><div class="gh"><input type="text" value="${esc(g.emoji)}" data-tg="${gi}:emoji" style="width:3.4em;text-align:center" aria-label="대분류 이모지"><input type="text" value="${esc(g.name)}" data-tg="${gi}:name" style="flex:1 1 140px;font-weight:700" aria-label="대분류 이름">
-      <label class="chk"><input type="checkbox" data-tg="${gi}:saving"${g.saving ? ' checked' : ''}>저축·투자로 계산</label><span class="sp"></span><button class="q" data-add-mid="${gi}">➕ 중분류</button><button class="q" data-del-group="${gi}" aria-label="대분류 삭제">🗑️</button></div>
+      <label class="chk"><input type="checkbox" data-tg="${gi}:saving"${g.saving ? ' checked' : ''}>저축·투자로 계산</label><span class="sp"></span><button class="q" data-add-mid="${gi}">➕ 중분류</button><button class="q" data-del-group="${gi}" aria-label="대분류 삭제">삭제</button></div>
       <div class="mrows">` +
       g.mids.map((m, mi) => `<div class="mrow"><input value="${esc(m.emoji)}" data-tm="${gi}:${mi}:emoji" class="me" aria-label="중분류 이모지"><input value="${esc(m.name)}" data-tm="${gi}:${mi}:name" class="mn" aria-label="중분류 이름">
         <textarea rows="1" data-tm="${gi}:${mi}:subs" class="ms" aria-label="${esc(m.name)} 소분류 (쉼표로 구분)">${esc(m.subs.map(c => `${emo(c)} ${c}`).join(', '))}</textarea>
-        <button class="q" data-del-mid="${gi}:${mi}" aria-label="중분류 삭제">🗑️</button></div>`).join('') +
+        <button class="q" data-del-mid="${gi}:${mi}" aria-label="중분류 삭제">삭제</button></div>`).join('') +
       `</div></div>`).join('');
   if (document.activeElement !== $('#incList')) $('#incList').value = D.categories.income.map(c => `${emo(c)} ${c}`).join(', ');
   // 결제수단
@@ -2110,7 +2111,7 @@ function renderNoti() {
       <td><input value="${esc(r.must)}" data-nr="${esc(r.id)}:must" placeholder="(전부)" aria-label="포함 단어" style="min-width:7em"></td>
       <td><input value="${esc(r.not)}" data-nr="${esc(r.id)}:not" placeholder="(없음)" aria-label="제외 단어" style="min-width:7em"></td>
       <td><select data-nr="${esc(r.id)}:account" aria-label="결제수단">${accOpts(r.account)}</select></td>
-      <td class="a"><button class="q" data-del-noti="${esc(r.id)}" aria-label="삭제">🗑️</button></td></tr>`).join('') + '</tbody>'
+      <td class="a"><button class="q" data-del-noti="${esc(r.id)}" aria-label="삭제">삭제</button></td></tr>`).join('') + '</tbody>'
     : '<tbody><tr><td><div class="empty">아직 읽는 앱이 없어요. 아래에서 추가하세요.</div></td></tr></tbody>';
 }
 async function addNotiApp() {
@@ -2328,7 +2329,9 @@ $('#revAll').onclick = () => { const ids = D.inbox.slice(0, 120).map(x => x.id).
 // 클릭 (위임)
 document.addEventListener('click', async e => {
   const go = e.target.closest('[data-goto]'); if (go) { const id = go.dataset.goto; setTimeout(() => { const t = $('#' + id); t?.closest('details')?.setAttribute('open', ''); t?.scrollIntoView({ block: 'start' }); }, 60); }
-  const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
+  let b = e.target.closest('button');
+  if (!b && !e.target.closest('input,select,textarea,a,label')) b = e.target.closest('tr[data-edit-tx],tr[data-edit-h],tr[data-edit-l]'); // 줄을 누르면 수정 창
+  if (!b) return; const ds = b.dataset;
   if ('openReview' in ds) openReview();
   if (ds.notiAct) { if (ds.notiAct === 'noti') APP?.openNotiAccess(); else if (ds.notiAct === 'sms') APP?.askSms(); else APP?.openAppInfo(); }
   if (ds.delNoti) commit(d => d.noti = d.noti.filter(r => r.id !== ds.delNoti));
@@ -2337,7 +2340,7 @@ document.addEventListener('click', async e => {
   if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
   if (ds.editTx) {
     const t = D.transactions.find(x => x.id === ds.editTx); if (!t) return;
-    const rP = dialog({ title: '✏️ 내역 수정', fields: [{ id: 'date', label: '날짜', type: 'date', value: t.date, required: true }, { id: 'type', label: '구분', type: 'select', options: [['expense', '지출'], ['income', '수입']], value: t.type },
+    const rP = dialog({ title: '✏️ 내역 수정', extra: '삭제', fields: [{ id: 'date', label: '날짜', type: 'date', value: t.date, required: true }, { id: 'type', label: '구분', type: 'select', options: [['expense', '지출'], ['income', '수입']], value: t.type },
       { id: 'category', label: '분류', html: `<optgroup label="💰 수입">${catOptions('income', t.category)}</optgroup>` + catOptions('expense', t.category, [t.category]) },
       { id: 'amount', label: '금액(원)', type: 'number', value: t.amount, required: true }, { id: 'memo', label: '내용', value: t.memo }, { id: 'account', label: '결제수단', value: t.account, list: 'acctList' },
       { id: 'split', label: '🤝 나눠 냄 (일부 돌려받음)', type: 'checkbox', value: t.mine != null },
@@ -2348,6 +2351,7 @@ document.addEventListener('click', async e => {
     $('#f_category').addEventListener('change', () => { const c = $('#f_category').value; if (D.categories.income.includes(c)) fType.value = 'income'; else if (CI.group[c]) fType.value = 'expense'; syncSplit(); });
     fType.onchange = syncSplit; syncSplit();
     const r = await rP;
+    if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r && r.split && r.type === 'expense' && Math.abs(r.mine) >= Math.abs(r.amount)) toast('내 몫이 결제 금액과 같거나 많아서 나눠 내지 않은 것으로 저장했어요');
     if (r) commit(d => { const split = r.split, mine = Math.round(Math.abs(r.mine)); delete r.split; delete r.mine; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense') d.rules[mKey(t.memo)] = t.category; });
   }
@@ -2377,15 +2381,16 @@ document.addEventListener('click', async e => {
     const sel = D.accts.find(a => a.id === UI.hAcct);
     const h = D.holdings.find(x => x.id === ds.editH) || { id: uid(), name: '', ticker: '', account: sel && !isCashKind(sel) ? sel.name : D.accts.find(a => !isCashKind(a)).name, currency: 'KRW', sector: '', qty: 0, avgPrice: 0, avgKrw: 0, price: 0 };
     const accOpts = D.accts.filter(a => !isCashKind(a)).map(a => `<option value="${esc(a.name)}"${a.name === h.account ? ' selected' : ''}>${kindOf(a)[0]} ${esc(a.name)}</option>`).join('');
-    const r = await dialog({ title: ds.editH ? '✏️ 종목 수정' : '➕ 종목 추가', fields: [{ id: 'account', label: '계좌', html: accOpts }, { id: 'name', label: '종목명', value: h.name, required: true }, { id: 'ticker', label: '코드·티커 (선택)', value: h.ticker },
+    const r = await dialog({ title: ds.editH ? '✏️ 종목 수정' : '➕ 종목 추가', extra: ds.editH ? '삭제' : '', fields: [{ id: 'account', label: '계좌', html: accOpts }, { id: 'name', label: '종목명', value: h.name, required: true }, { id: 'ticker', label: '코드·티커 (선택)', value: h.ticker },
       { id: 'currency', label: '시장', type: 'select', options: [['KRW', '🇰🇷 한국 (원화)'], ['USD', '🇺🇸 미국 (달러)']], value: h.currency }, 
       { id: 'qty', label: '수량', type: 'number', value: h.qty }, { id: 'avgPrice', label: '평균매입가 (미국은 달러)', type: 'number', value: h.avgPrice }, { id: 'price', label: '현재가 (미국은 달러)', type: 'number', value: h.price }] });
+    if (r?._extra) { commit(d => d.holdings = d.holdings.filter(x => x.id !== h.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r) commit(d => { const pc = r.price !== h.price; Object.assign(h, r, { name: r.name.trim(), avgKrw: 0, updatedAt: pc || !h.updatedAt ? new Date().toISOString() : h.updatedAt }); if (!d.holdings.includes(h)) d.holdings.push(h); });
   }
   if (ds.editAcct || b.id === 'btnAddAcct') {
     const a = D.accts.find(x => x.id === ds.editAcct) || { id: uid(), name: '', kind: 'general', cash: 0, base: 0, monthly: 0, link: '', kw: '', flows: [] };
     const subs = [...new Set([...D.tree.filter(g => g.saving).flatMap(g => g.mids.flatMap(m => m.subs)), ...(a.link ? [a.link] : [])])];
-    const r = await dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '🗑️ 계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
+    const r = await dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
       { id: 'kind', label: '종류', type: 'select', options: Object.entries(KINDS).map(([k, [e, l]]) => [k, `${e} ${l}`]), value: a.kind },
       { id: 'link', label: '가계부 소분류 연결 (여기로 이체한 돈 = 납입 원금)', html: `<option value="">연결 안 함</option>` + subs.map(c => `<option value="${esc(c)}"${c === a.link ? ' selected' : ''}>${esc(emo(c))} ${esc(c)}</option>`).join('') },
       { id: 'from', label: '가계부 연결 시작 월 (비우면 처음부터)', type: 'month', value: a.from || '' },
@@ -2450,7 +2455,8 @@ document.addEventListener('click', async e => {
       { id: 'balance', label: '남은 금액 (원)', type: 'number', value: l.balance || '' }, { id: 'resetMonths', label: '금리 방식', type: 'select', options: [['0', '고정 금리'], ['3', '변동 · 3개월마다'], ['6', '변동 · 6개월마다'], ['12', '변동 · 12개월마다']], value: String(l.resetMonths) }];
     if (!l.rates.length) fields.push({ id: 'rate', label: '지금 금리 (%)', type: 'number', value: l.rate || '' }, { id: 'from', label: '이 금리 적용 시작일 (대출일 또는 마지막 변동일)', type: 'date', value: D.home.start || todayStr() });
     fields.push({ id: 'memo', label: '메모 (선택, 예: ○○은행 · 기준금리 COFIX+1.2)', value: l.memo });
-    const r = await dialog({ title: ds.editL ? '✏️ 대출 수정' : '➕ 대출 추가', text: l.rates.length ? '금리가 바뀌면 표의 금리(📈)를 눌러 새 금리를 추가하세요.' : '', fields });
+    const r = await dialog({ title: ds.editL ? '✏️ 대출 수정' : '➕ 대출 추가', text: l.rates.length ? '금리가 바뀌면 표의 금리(📈)를 눌러 새 금리를 추가하세요.' : '', extra: ds.editL ? '삭제' : '', fields });
+    if (r?._extra) { commit(d => d.liabilities = d.liabilities.filter(x => x.id !== l.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r) commit(d => { const { rate, from, ...rest } = r; Object.assign(l, rest, { name: r.name.trim(), resetMonths: num(r.resetMonths) }); if (rate > 0 && from) { l.rates = [{ from, rate }]; l.rate = rate; } if (!d.liabilities.includes(l)) d.liabilities.push(l); });
   }
   if (ds.basis) commit(d => d.tax.basis = ds.basis, { keepSample: true });
