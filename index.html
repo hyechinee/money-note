@@ -129,6 +129,80 @@ details.sec>summary:hover h2{opacity:.8}
 .callout.b{background:var(--cb)}.callout.y{background:var(--cy)}.callout.r{background:var(--cr)}.callout.g{background:var(--cg)}
 .callouts{display:grid;gap:8px}
 .callout p{margin:0}
+/* ===== 폰 다듬기 (2026-12-21) ===== */
+/* 작은 선택 목록 (기본 선택 창 대신) */
+.pick{position:fixed;z-index:1000;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.16);overflow:auto;overscroll-behavior:contain;padding:4px 0}
+.pick .pg{font-size:11.5px;color:var(--mute);font-weight:700;padding:8px 12px 2px;position:sticky;top:-4px;background:var(--bg)}
+.pick .po{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;min-height:34px;padding:0 12px;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .po.on{background:var(--hover);font-weight:700}
+.pick .po:active{background:var(--hover)}
+@media(max-width:600px){
+  /* 기록하기: 구분·날짜 / 금액 / 분류·결제수단 / 내용 / 추가 */
+  .quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ty dt" "am am" "ct ac" "me me" "go go";gap:6px}
+  .quick .seg{grid-area:ty;height:38px}.quick .seg button{min-height:30px;flex:1}
+  .quick #txDate{grid-area:dt}.quick #txCat{grid-area:ct}.quick #txAcct{grid-area:ac}.quick #txMemo{grid-area:me}.quick>button{grid-area:go;min-height:40px}
+  .quick #txAmt{grid-area:am;font-size:20px;font-weight:700;min-height:46px;text-align:right}
+  .quick select,.quick input{min-width:0}
+  #txSearch{flex:1 1 55%!important}#txFilter{flex:0 0 42%!important}
+}
+@media(max-width:640px){
+  /* 보유 종목: 한 종목 = 3줄 카드 */
+  #hTable tr{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"nm nm v" "q av pl" "cu cu a";gap:2px 10px;align-items:center;padding-block:10px}
+  #hTable td{padding:0;padding-inline-start:0;font-size:13px}
+  #hTable td::before{float:none;display:inline;width:auto;margin:0 4px 0 0;font-size:11.5px}
+  #hTable td:nth-child(1){grid-area:nm;font-size:14.5px}#hTable td:nth-child(1)::before{display:none}
+  #hTable td:nth-child(2){grid-area:q}#hTable td:nth-child(2)::before{content:'수량'}
+  #hTable td:nth-child(3){grid-area:av}#hTable td:nth-child(3)::before{content:'평단'}
+  #hTable td:nth-child(2) input,#hTable td:nth-child(3) input{min-height:28px;height:28px;font-size:13px;padding:0 6px;width:5.2em!important}
+  #hTable td:nth-child(3) input{width:6.4em!important}
+  #hTable td:nth-child(4){grid-area:cu;color:var(--mute)}#hTable td:nth-child(4)::before{content:'현재가'}#hTable td:nth-child(4) br{display:none}#hTable td:nth-child(4) .small{margin-left:4px}
+  #hTable td:nth-child(5){grid-area:v;text-align:right;font-size:14.5px}#hTable td:nth-child(5)::before{display:none}
+  #hTable td:nth-child(6){grid-area:pl;text-align:right}#hTable td:nth-child(6)::before{display:none}#hTable td:nth-child(6) br{display:none}#hTable td:nth-child(6) .small{margin-left:5px}
+  #hTable td:nth-child(5) br{display:none}#hTable td:nth-child(5) .small{display:none}
+  #hTable td.a{grid-area:a;text-align:right}#hTable td.a::before{display:none}#hTable td.a .q{min-height:26px;padding:0 4px}
+  /* 대출: 이름·잔액 / 금리·월 이자 / 다음 변동·버튼 */
+  #lTable tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm bal" "rt in" "nx a";gap:3px 10px;align-items:center}
+  #lTable td{padding:0;font-size:13px}
+  #lTable td::before{float:none;display:inline;width:auto;margin:0 5px 0 0;font-size:11.5px}
+  #lTable td br{display:none}#lTable td .small{margin-left:5px}
+  #lTable td:nth-child(1){grid-area:nm;font-weight:600;font-size:14.5px}#lTable td:nth-child(1)::before{display:none}
+  #lTable td:nth-child(2){grid-area:bal;text-align:right;font-weight:700;font-size:14.5px}#lTable td:nth-child(2)::before{display:none}
+  #lTable td:nth-child(3){grid-area:rt}#lTable td:nth-child(3) .q{min-height:24px}
+  #lTable td:nth-child(4){grid-area:nx;color:var(--mute)}#lTable td:nth-child(4)::before{content:'다음 변동'}
+  #lTable td:nth-child(5){grid-area:in;text-align:right}#lTable td:nth-child(5)::before{content:'월 이자'}
+  #lTable td.a{grid-area:a;text-align:right}#lTable td.a::before{display:none}#lTable td.a .q{min-height:26px;padding:0 4px}
+  /* 연말정산 표들: 한 줄에 여러 칸 (이름 줄 + 숫자 줄) */
+  #tCardTable tr,#tHist tr,#tHits tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;padding-block:9px}
+  #tCardTable td,#tHist td,#tHits td{display:inline-flex;align-items:center;gap:4px;padding:0;font-size:13px}
+  #tCardTable td::before,#tHist td::before,#tHits td::before{float:none;width:auto;margin:0;font-size:11.5px}
+  #tCardTable td:first-child,#tHist td:first-child{flex:1 1 55%;font-size:14.5px;font-weight:600}
+  #tCardTable td:first-child::before,#tHist td:first-child::before{display:none}
+  #tCardTable td:last-child{order:1;margin-left:auto;font-weight:700;font-size:14.5px}#tCardTable td:last-child::before{display:none}
+  #tCardTable td:not(:first-child):not(:last-child){order:2}
+  #tCardTable td input,#tHist td input{min-height:28px;height:28px;font-size:13px;width:8.5em;padding:0 6px}
+  #tHist td:nth-child(5){order:1;margin-left:auto;font-weight:700;font-size:14.5px}#tHist td:nth-child(5)::before{display:none}
+  #tHist td:not(:first-child):not(:nth-child(5)){order:2}
+  #tHits td:nth-child(3){order:0;flex:0 0 calc(100% - 8.5em);font-size:14px}#tHits td:nth-child(5){order:1;margin-left:auto;font-weight:600;font-size:14px}
+  #tHits td:nth-child(1),#tHits td:nth-child(2),#tHits td:nth-child(4){order:2;color:var(--mute)}
+  #tHits td::before{display:none}
+  #tCardTable td:empty,#tHist td:empty{display:none}
+  #lTable td:nth-child(4) .small::before{content:'· '}
+  #notiTable tr{background:var(--bg)!important}
+  .ti{padding:10px 12px;gap:6px}
+  /* 폰 알림 읽기: 규칙 = 작은 카드 */
+  #notiTable tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"nm nm d" "mu no no" "ac ac ac";gap:6px 8px;align-items:center;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px}
+  #notiTable td{padding:0}
+  #notiTable td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:11.5px}
+  #notiTable td:nth-child(1){grid-area:nm;font-weight:600}#notiTable td:nth-child(1)::before{display:none}
+  #notiTable td:nth-child(2){grid-area:mu}#notiTable td:nth-child(3){grid-area:no}
+  #notiTable td:nth-child(4){grid-area:ac;display:flex;align-items:center;gap:8px}#notiTable td:nth-child(4)::before{display:inline;margin:0;white-space:nowrap}
+  #notiTable td input,#notiTable td select{min-height:30px;height:30px;font-size:13px;min-width:0!important;width:100%}
+  #notiTable td.a{grid-area:d}#notiTable td.a::before{display:none}
+  #notiTable tbody tr:last-child{border-bottom:1px solid var(--line)}
+  #notiBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}#notiBtns .sp{display:none}#notiBtns #btnNotiTest{grid-column:1/-1;justify-self:start}
+  #notiState .row span{font-size:13px;background:var(--hover);border-radius:999px;padding:2px 10px}
+}
+
 .rules{display:flex;flex-wrap:wrap;gap:6px}
 .rules .rule{min-height:28px;padding:0 10px;border:0;display:inline-flex;gap:5px;align-items:center;font-size:13.5px;cursor:pointer}
 .rules .rule b{font-weight:600}
@@ -566,7 +640,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <details class="sec" id="noti" data-keep><summary><h2>📱 폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
     <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
-    <div class="row" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
+    <div class="row" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">➕ 앱 알림</button><button id="btnNotiSms">➕ 문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">🧪 원문 시험</button></div>
     <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
     </details>
 
@@ -2046,6 +2120,33 @@ const hideTip = () => tip.hidden = true;
 const flowTip = e => { const c = e.target.closest('.sl [data-t]'); if (!c) return hideTip(); const [n, m, v] = c.dataset.t.split('|'); showTip(`<b>${esc(m)}</b><br>${esc(n)} ${won(+v)}`, e.clientX, e.clientY); };
 $('#flowTable').addEventListener('pointermove', flowTip); $('#flowTable').addEventListener('pointerdown', flowTip);
 $('#flowTable').addEventListener('pointerleave', hideTip);
+/* ---------- 폰: 기본 선택 창(화면 전체) 대신 작은 목록 ---------- */
+{ const MOBI = matchMedia('(max-width:860px)'); let pick = null, t0 = null;
+  if (matchMedia('(max-width:600px)').matches) $('#txSearch').placeholder = '🔎 검색';
+  const closePick = () => { pick?.remove(); pick = null; };
+  const optH = o => `<button type="button" class="po${o.selected ? ' on' : ''}" data-v="${esc(o.value)}"${o.disabled ? ' disabled' : ''}>${esc(o.textContent)}</button>`;
+  function openPick(sel) {
+    closePick();
+    const r = sel.getBoundingClientRect(), host = sel.closest('dialog') || document.body, el = document.createElement('div');
+    el.className = 'pick'; el.setAttribute('role', 'listbox');
+    el.innerHTML = [...sel.children].map(n => n.tagName === 'OPTGROUP' ? `<div class="pg">${esc(n.label)}</div>` + [...n.children].map(optH).join('') : optH(n)).join('');
+    host.appendChild(el);
+    const W = innerWidth, H = innerHeight, below = H - r.bottom - 10, above = r.top - 10, h = Math.min(el.scrollHeight, Math.max(160, Math.min(H * .5, Math.max(below, above))));
+    const w = Math.min(W - 16, Math.max(r.width, 200)), left = Math.min(Math.max(8, r.left), W - 8 - w);
+    Object.assign(el.style, { left: left + 'px', width: w + 'px', maxHeight: h + 'px', top: (below >= h || below >= above ? r.bottom + 4 : Math.max(8, r.top - 4 - h)) + 'px' });
+    const on = el.querySelector('.on'); if (on) el.scrollTop = on.offsetTop - h / 2 + 17;
+    el.addEventListener('click', e => { const b = e.target.closest('.po'); if (!b || b.disabled) return; if (sel.value !== b.dataset.v) { sel.value = b.dataset.v; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); } closePick(); });
+    pick = el;
+  }
+  const ok = s => s && MOBI.matches && !s.disabled && !s.multiple && !('native' in s.dataset);
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; if (pick && !pick.contains(e.target)) { closePick(); if (e.target.closest('select')) t0.closed = true; } }, { capture: true, passive: true });
+  document.addEventListener('touchend', e => { const s = e.target.closest?.('select'), t = e.changedTouches[0]; if (!ok(s) || !t0) return; e.preventDefault(); if (Math.hypot(t.clientX - t0.x, t.clientY - t0.y) < 10 && !t0.closed) openPick(s); }, { capture: true });
+  document.addEventListener('mousedown', e => { const s = e.target.closest?.('select'); if (pick && !pick.contains(e.target)) { closePick(); if (s) return e.preventDefault(); } if (!ok(s)) return; e.preventDefault(); openPick(s); }, true);
+  addEventListener('scroll', e => { if (pick && !pick.contains(e.target)) closePick(); }, true);
+  addEventListener('resize', closePick);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) { e.stopPropagation(); closePick(); } }, true);
+}
+
 $('#hTips').addEventListener('click', e => { if (e.target.closest('.tipmore')) $('#hTips').classList.add('all'); });
 $('#flowTable').addEventListener('click', e => { const r = e.target.closest('[data-flow-mid]'); if (!r) return; const n = r.dataset.flowMid, i = UI.flowOpen.indexOf(n); i < 0 ? UI.flowOpen.push(n) : UI.flowOpen.splice(i, 1); renderFlow(); });
 function niceStep(x) { const p = 10 ** Math.floor(Math.log10(x || 1)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
