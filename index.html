@@ -1916,19 +1916,19 @@ function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
     const card = ty !== 'none' && !isSaving(c) && !has('noCard', c) && !donate && !insure && !rent;
     if (card) {
       if (has('transit', c)) r.transit += t.amount;
-      else if (MARKET_RE.test(m) && !NOT_MARKET_RE.test(m)) { r.market += t.amount; hit('🏮 전통시장'); }
+      else if (MARKET_RE.test(m) && !NOT_MARKET_RE.test(m)) { r.market += t.amount; hit('🥬 전통시장'); }
       else if (low && has('culture', c) && CULTURE_RE.test(m)) r.culture += t.amount;
       else r[ty === 'credit' ? 'credit' : 'check'] += t.amount;
     }
     if (GLASSES_RE.test(m)) { r.glasses += t.amount; hit('👓 안경·렌즈'); }
     else if (has('medical', c)) r.medical += t.amount;
-    if (donate) { r[home ? 'hometown' : 'donation'] += t.amount; hit(home ? '💝 고향사랑기부' : '🎁 기부금'); }
+    if (donate) { r[home ? 'hometown' : 'donation'] += t.amount; hit(home ? '💝 고향사랑기부' : '💝 기부금'); }
     if (insure) { r.insurance += t.amount; if (!has('insurance', c)) hit('🛡️ 보험료'); }
-    if (rent) { r.rent += t.amount; hit('🏠 월세'); }
+    if (rent) { r.rent += t.amount; hit('🔑 월세'); }
   }
   return r;
 }
-const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎬 도서·공연·영화·체육시설'], ['transit', '🚌 대중교통'], ['market', '🏮 전통시장']];
+const CARD_KEYS = [['credit', '💳 신용카드'], ['check', '💚 현금성 (체크카드·페이·지역화폐·현금영수증)'], ['culture', '🎬 도서·공연·영화·체육시설'], ['transit', '🚌 대중교통'], ['market', '🥬 전통시장']];
 const SPEND_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'medical', 'glasses', 'donation', 'hometown', 'insurance', 'education', 'rent', 'jeonse', 'housingSav'];
 const PROJ_KEYS = ['credit', 'check', 'culture', 'transit', 'market', 'jeonse', 'housingSav']; // 매달 비슷하게 나가서 연말까지 늘려 잡는 항목
 function taxInputs(extra = {}) {
