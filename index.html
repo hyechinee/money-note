@@ -1184,7 +1184,7 @@ function renderHome() {
   $('#hCards').innerHTML = [
     ['💰 총 평가액', wonK(n.assets) + '원', prev ? `지난달보다 ${n.assets >= prev.assets ? '▲' : '▼'} ${wonK(Math.abs(n.assets - prev.assets))}` : ''],
     ['📈 투자 수익', `<span class="${gain >= 0 ? 'rise' : 'fall'}">${gain >= 0 ? '+' : ''}${wonK(gain)}원</span>`, n.cost ? `납입 원금 대비 ${pct(gain / n.cost * 100)}` : ''],
-    ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(avg3 * monthProgress(thisMonth()))}` : ''}` : ''],
+    ['💸 이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(byNowAvg(thisMonth()))}` : ''}` : ''],
     ['🐷 이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
   ].map(([k, v, s]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   $('#hTips').innerHTML = homeTips().map(([e, cls, html]) => `<div class="callout ${cls}"><span class="ci">${e}</span><div>${html}</div></div>`).join('');
@@ -1214,7 +1214,8 @@ function homeTips() {
   const tips = [];
   if (D.inbox.length) tips.push(['📥', 'b', `<b>확인할 결제 내역이 ${D.inbox.length}건 있어요.</b> <button class="q" data-open-review style="color:var(--blue)">지금 확인하기 →</button>`]);
   const ym = thisMonth(), s = monthSum(ym), prog = monthProgress(ym), avg3 = expAvg(ym);
-  if (avg3 && prog > .2 && s.exp > avg3 * prog * 1.2) tips.push(['🏃', 'y', `이번 달 소비가 이맘때 평균보다 <b>${won(s.exp - avg3 * prog)}</b> 많아요. <a href="#ledger">어디서 늘었는지 보기 →</a>`]);
+  const byNow = byNowAvg(ym, prog);
+  if (avg3 && prog > .2 && s.exp > byNow * 1.2) tips.push(['🏃', 'y', `이번 달 소비가 이맘때 평균보다 <b>${won(s.exp - byNow)}</b> 많아요. <a href="#ledger">어디서 늘었는지 보기 →</a>`]);
   // 💸 분류 급증: 이번 달(지금까지)이 직전 3개월 평균의 2배 넘고 10만 원 이상 많을 때
   const past = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save);
   if (past.length && prog > .2) {
@@ -1261,6 +1262,10 @@ function homeTips() {
 }
 /* 직전 3개월 평균 소비 (기록 있는 달만) */
 function expAvg(ym) { const p = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save); return p.length ? p.reduce((a, x) => a + x.exp, 0) / p.length : 0; }
+/* 고정비('고정'이 들어간 대분류)는 달 초에 한꺼번에 나가서, 이맘때 비교에서 날짜 비율로 줄이지 않아요 */
+const isFixedG = g => !!g && !g.saving && /고정/.test(g.name);
+function fixedAvg(ym) { const p = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save), gs = D.tree.filter(isFixedG).map(g => g.name); return p.length ? p.reduce((a, x) => a + gs.reduce((b, n) => b + (x.byGroup[n] || 0), 0), 0) / p.length : 0; }
+const byNowAvg = (ym, prog = monthProgress(ym)) => { const a = expAvg(ym), f = fixedAvg(ym); return f + (a - f) * prog; }; // 이맘때까지 평균 소비
 function midBars(ym) {
   const s = monthSum(ym), rows = [];
   D.tree.forEach(g => !g.saving && g.mids.forEach(m => s.byMid[m.name] && rows.push([m, s.byMid[m.name]])));
@@ -1311,7 +1316,7 @@ function txTable(list) {
 function renderBreak(ym, s) {
   const prev = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save), avg = (key, name) => prev.length ? prev.reduce((a, x) => a + (x[key][name] || 0), 0) / prev.length : 0;
   const prog = monthProgress(ym), word = prog < 1 ? '이맘때 평균' : '평소';
-  const dl = (v, a0, short = true) => { const a = a0 * prog; if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${short ? '비슷' : word + '과 비슷'}</span>` : `<span class="small ${d > 0 ? 'down' : 'up'}">${short ? '' : word + '보다 '}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
+  const dl = (v, a0, short = true, fixed = false) => { const a = a0 * (fixed ? 1 : prog); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${short ? '비슷' : word + '과 비슷'}</span>` : `<span class="small ${d > 0 ? 'down' : 'up'}">${short ? '' : word + '보다 '}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
   const gcol = g => g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
   const groups = [...D.tree, ...(s.byGroup['미분류'] ? [NO_G] : [])], spend = groups.filter(g => !g.saving), saving = groups.filter(g => g.saving);
   const midsOf = g => g === NO_G ? [{ ...NO_M, subs: Object.keys(s.byCat).filter(c => !CI.group[c]) }] : g.mids;
@@ -1325,9 +1330,9 @@ function renderBreak(ym, s) {
     const rows = mids.map(m => {
       const mv = s.byMid[m.name] || 0, ma = avg('byMid', m.name); if (!mv && !ma) return '';
       const subs = subsOf(m), tip = subs.map(c => `${c} ${wonK(s.byCat[c])}`).join(', ');
-      return `<div class="bar one" title="${esc(tip)}"><span>${esc(m.emoji)} ${esc(m.name)}</span><span class="val">${won(mv)}</span><div class="track"><div class="fill" style="width:${(mv / mx * 100).toFixed(1)}%;background:${g.saving ? 'var(--c3)' : gcol(g)}"></div></div><span class="dl">${dl(mv, ma)}</span>${UI.brkSubs && subs.length ? `<span class="subs">${subs.map(c => `<span class="tag t0">${esc(emo(c))} ${esc(c)} <b>${wonK(s.byCat[c])}</b></span>`).join(' ')}</span>` : ''}</div>`;
+      return `<div class="bar one" title="${esc(tip)}"><span>${esc(m.emoji)} ${esc(m.name)}</span><span class="val">${won(mv)}</span><div class="track"><div class="fill" style="width:${(mv / mx * 100).toFixed(1)}%;background:${g.saving ? 'var(--c3)' : gcol(g)}"></div></div><span class="dl">${dl(mv, ma, true, isFixedG(g))}</span>${UI.brkSubs && subs.length ? `<span class="subs">${subs.map(c => `<span class="tag t0">${esc(emo(c))} ${esc(c)} <b>${wonK(s.byCat[c])}</b></span>`).join(' ')}</span>` : ''}</div>`;
     }).join('');
-    return `<details class="tg"${v ? ' open' : ''}><summary><span class="tag t${g === NO_G ? 8 : GROUP_TAG[CI.gi[g.name] % GROUP_TAG.length]}">${esc(g.emoji)} ${esc(g.name)}</span><b style="white-space:nowrap">${won(v)}</b>${g.saving ? '' : `<span class="mute small" style="white-space:nowrap">${Math.round(v / tot * 100)}%</span>`}<span class="sp"></span><span style="white-space:nowrap;min-width:4.6em;text-align:right">${dl(v, a)}</span></summary><div class="in"><div class="bars" style="gap:6px">${rows || '<div class="empty">이 달은 기록이 없어요</div>'}</div></div></details>`;
+    return `<details class="tg"${v ? ' open' : ''}><summary><span class="tag t${g === NO_G ? 8 : GROUP_TAG[CI.gi[g.name] % GROUP_TAG.length]}">${esc(g.emoji)} ${esc(g.name)}</span><b style="white-space:nowrap">${won(v)}</b>${g.saving ? '' : `<span class="mute small" style="white-space:nowrap">${Math.round(v / tot * 100)}%</span>`}<span class="sp"></span><span style="white-space:nowrap;min-width:4.6em;text-align:right">${dl(v, a, true, isFixedG(g))}</span></summary><div class="in"><div class="bars" style="gap:6px">${rows || '<div class="empty">이 달은 기록이 없어요</div>'}</div></div></details>`;
   }).join('');
   $('#lBreak').innerHTML = `<label class="chk small mute" style="margin:0 0 4px 6px"><input type="checkbox" id="brkSubs"${UI.brkSubs ? ' checked' : ''}>소분류 금액도 보기</label>` + out;
 }
@@ -1352,11 +1357,11 @@ function renderFlow() {
   if (!rows.length) { $('#flowTable').innerHTML = '<div class="empty">기록이 쌓이면 보여요.</div>'; return; }
   const last = months.length - 1, avgOf = vals => vals.reduce((a, b) => a + b, 0) / n, prevAvg = vals => { const p = vals.slice(0, last).filter((v, i) => has.includes(sums[i])); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : 0; };
   const fp = monthProgress(months[last]), fw = fp < 1 ? '이맘때 평균' : '그 전 평균';
-  const fd = (v, pv, long) => { const a = pv * fp; if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${long ? fw + '과 ' : ''}비슷</span>` : `<span class="small ${d > 0 ? 'down' : 'up'}">${long ? fw + '보다 ' : ''}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
+  const fd = (v, pv, long, fixed = false) => { const a = pv * (fixed ? 1 : fp); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${long ? fw + '과 ' : ''}비슷</span>` : `<span class="small ${d > 0 ? 'down' : 'up'}">${long ? fw + '보다 ' : ''}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
   const col = g => g.saving ? 'var(--c3)' : g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
   const list = rows.map(([g, m, v]) => ({ g, m, v, av: avgOf(v), pv: prevAvg(v) }));
   const block = (title, arr) => arr.length ? `<div class="gh">${title}</div>` + arr.sort((a, b) => b.av - a.av).map(x => { const mx = Math.max(...x.v, 1);
-    return `<div class="r1"><span>${esc(x.m.emoji)} ${esc(x.m.name)}</span><span class="av">${wonK(x.av)}<small>월평균</small></span><span class="sl">${x.v.map((v, i) => `<span class="${i === last ? 'now' : ''}" data-t="${esc(`${x.m.emoji} ${x.m.name}`)}|${mLabel(months[i])}|${v}"><i style="height:${(v / mx * 100).toFixed(0)}%;background:${col(x.g)}"></i></span>`).join('')}</span><span class="dl">${fd(x.v[last], x.pv)}</span></div>`; }).join('') : '';
+    return `<div class="r1"><span>${esc(x.m.emoji)} ${esc(x.m.name)}</span><span class="av">${wonK(x.av)}<small>월평균</small></span><span class="sl">${x.v.map((v, i) => `<span class="${i === last ? 'now' : ''}" data-t="${esc(`${x.m.emoji} ${x.m.name}`)}|${mLabel(months[i])}|${v}"><i style="height:${(v / mx * 100).toFixed(0)}%;background:${col(x.g)}"></i></span>`).join('')}</span><span class="dl">${fd(x.v[last], x.pv, false, isFixedG(x.g))}</span></div>`; }).join('') : '';
   $('#flowTable').innerHTML = `<div class="spk">${block('💸 소비 · 월평균 큰 순서', list.filter(x => !x.g.saving))}${block('🐷 저축·투자', list.filter(x => x.g.saving))}</div>
     <p class="small mute" style="margin-top:6px">▲▼ ${mShort(months[last])} vs ${fw}</p>`;
 }
