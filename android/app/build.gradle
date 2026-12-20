@@ -7,8 +7,8 @@ android {
         applicationId 'io.github.hyechinee.moneynote'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     // 서명 키는 저장소에 넣지 않아요. keystore.properties(같은 폴더, .gitignore)에 경로·비밀번호를 적으면 release 서명에 씀
     def kp = rootProject.file('keystore.properties')
