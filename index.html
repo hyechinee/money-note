@@ -2451,9 +2451,9 @@ document.addEventListener('click', async e => {
     const accOpts = D.accts.filter(a => !isCashKind(a)).map(a => `<option value="${esc(a.name)}"${a.name === h.account ? ' selected' : ''}>${kindOf(a)[0]} ${esc(a.name)}</option>`).join('');
     const r = await dialog({ title: ds.editH ? '✏️ 종목 수정' : '➕ 종목 추가', extra: ds.editH ? '삭제' : '', fields: [{ id: 'account', label: '계좌', html: accOpts }, { id: 'name', label: '종목명', value: h.name, required: true }, { id: 'ticker', label: '코드·티커 (선택)', value: h.ticker },
       { id: 'currency', label: '시장', type: 'select', options: [['KRW', '🇰🇷 한국 (원화)'], ['USD', '🇺🇸 미국 (달러)']], value: h.currency }, 
-      { id: 'qty', label: '수량', type: 'number', value: h.qty }, { id: 'avgPrice', label: '평균매입가 (미국은 달러)', type: 'number', value: h.avgPrice }, { id: 'price', label: '현재가 (미국은 달러)', type: 'number', value: h.price }] });
+      { id: 'qty', label: '수량', type: 'number', value: h.qty }, { id: 'avgPrice', label: '평균매입가 (미국은 달러)', type: 'number', value: h.avgPrice }] }); // 현재가는 시트에서 자동으로 가져와서 칸 없음
     if (r?._extra) { commit(d => d.holdings = d.holdings.filter(x => x.id !== h.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
-    if (r) commit(d => { const pc = r.price !== h.price; Object.assign(h, r, { name: r.name.trim(), avgKrw: 0, updatedAt: pc || !h.updatedAt ? new Date().toISOString() : h.updatedAt }); if (!d.holdings.includes(h)) d.holdings.push(h); });
+    if (r) { const fetch1 = !D.holdings.includes(h) || r.ticker !== h.ticker || r.currency !== h.currency; commit(d => { Object.assign(h, r, { name: r.name.trim(), avgKrw: 0 }); if (!d.holdings.includes(h)) d.holdings.push(h); }); if (fetch1 && syncOn()) fetchPrices(false); } // 새 종목·코드 변경이면 현재가 바로 가져오기
   }
   if (ds.editAcct || b.id === 'btnAddAcct') {
     const a = D.accts.find(x => x.id === ds.editAcct) || { id: uid(), name: '', kind: 'general', cash: 0, base: 0, monthly: 0, link: '', kw: '', flows: [] };
