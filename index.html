@@ -315,11 +315,11 @@ td input.num{text-align:right;max-width:9.5em}
   .stack td:empty{display:none}
   .stack td.a,.stack td.n{text-align:start}
   .stack td input.num{text-align:left}
-  /* 가계부 내역: 폰에서는 두 줄 한 칸 (내용 · 금액 / 분류 · 날짜 · 결제수단 · 버튼) */
-  .txl tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"m m m n" "c d p p";gap:2px 8px;align-items:center;padding-block:8px}
+  /* 가계부 내역: 폰에서는 두 줄 한 칸 (분류 · 날짜 · 결제수단 · 금액 / 내용) */
+  .txl tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"c d p n" "m m m n";gap:2px 8px;align-items:center;padding-block:8px}
   .txl td{padding:0}.txl td::before{display:none}
   .txl td:nth-child(1){grid-area:d;font-size:13px;color:var(--mute)}.txl td:nth-child(2){grid-area:c}.txl td:nth-child(5){grid-area:m;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .txl td:nth-child(4){grid-area:p;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txl td.n{grid-area:n;text-align:right;font-weight:600}.txl td.a{grid-area:a;display:flex;justify-content:flex-end}.txl td.a .q{padding:0 5px}.txl td:nth-child(2),.txl td:nth-child(1){min-width:max-content}
+  .txl td:nth-child(4){grid-area:p;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.txl td.n{grid-area:n;align-self:start;padding-top:3px;text-align:right;font-weight:600}.txl td.a{grid-area:a;display:flex;justify-content:flex-end}.txl td.a .q{padding:0 5px}.txl td:nth-child(2),.txl td:nth-child(1){min-width:max-content}
 }
 
 /* 막대 행 */
