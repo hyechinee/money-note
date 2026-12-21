@@ -400,7 +400,8 @@ td input.num{text-align:right;max-width:9.5em}
   #lTable td:nth-child(4)::before{white-space:nowrap}
   #lTable td.a{position:absolute;right:0;bottom:6px}
   /* 보유 종목: 이름·평가금액 / 계좌·손익 / 수량·평단·현재가·수정 */
-  #hTable tr{grid-template-columns:60px 112px minmax(0,1fr) auto;grid-template-areas:"nm nm nm v" "tk tk pl pl" "q av cu cu";gap:3px 6px}
+  #hTable tr{grid-template-columns:60px auto minmax(0,1fr) auto;grid-template-areas:"nm nm nm v" "tk tk tk pl" "q av cu cu";gap:3px 6px}#hTable td:nth-child(3){margin-right:8px}
+  #hTable td:nth-child(4) .small{font-size:inherit;margin-left:3px}#hTable td:nth-child(4) .small::before{content:"("}#hTable td:nth-child(4) .small::after{content:")"}
   #hTable td:nth-child(1){display:contents}#hTable td:nth-child(1)>br{display:none}
   #hTable td:nth-child(1)>b{grid-area:nm;min-width:0;font-size:14.5px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #hTable td:nth-child(1)>span{grid-area:tk;min-width:0;font-size:12px;align-self:center}
