@@ -571,7 +571,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <div class="hpanel">
         <h2 id="hSpendTitle">이번 달 지출</h2>
         <div class="hbody"><div class="bars" id="hSpend"></div></div>
-        <p class="hfoot small mute">저축·투자 제외 · <a href="#ledger">가계부에서 자세히 보기 →</a></p>
+        <p class="hfoot small mute">고정비·저축·투자 제외 · <a href="#ledger">가계부에서 자세히 보기 →</a></p>
       </div>
     </div>
     <p class="sample" id="sampleNote" hidden>지금은 예시 데이터가 들어 있어요. ‘데이터·설정’에서 지우고 시작하세요.</p>
@@ -1501,7 +1501,7 @@ function renderHome() {
   drawDonut($('#chHome'), grp, gt);
   $('#hAllocList').innerHTML = dlist(grp, gt) || '<div class="empty">포트폴리오에 계좌를 추가하세요.</div>';
 
-  $('#hSpendTitle').textContent = `💸 ${Number(thisMonth().slice(5))}월 소비`;
+  $('#hSpendTitle').textContent = `${Number(thisMonth().slice(5))}월 소비`;
   $('#hSpend').innerHTML = midBars(thisMonth());
 }
 /* 계좌 묶음별 평가액 (홈·포트폴리오 도넛) */
@@ -1567,7 +1567,8 @@ function fixedAvg(ym) { const p = [1, 2, 3].map(k => monthSum(addMonth(ym, -k)))
 const byNowAvg = (ym, prog = monthProgress(ym)) => { const a = expAvg(ym), f = fixedAvg(ym); return f + (a - f) * prog; }; // 이맘때까지 평균 소비
 function midBars(ym) {
   const s = monthSum(ym), rows = [];
-  D.tree.forEach(g => !g.saving && g.mids.forEach(m => s.byMid[m.name] && rows.push([m, s.byMid[m.name]])));
+  // 홈 그래프: 고정비('고정' 대분류)는 빼고 보여줘요
+  D.tree.forEach(g => !g.saving && !isFixedG(g) && g.mids.forEach(m => s.byMid[m.name] && rows.push([m, s.byMid[m.name]])));
   if (s.byMid['미분류']) rows.push([NO_M, s.byMid['미분류']]);
   if (!rows.length) return '<div class="empty">아직 소비가 없어요 🍃</div>';
   rows.sort((a, b) => b[1] - a[1]);
