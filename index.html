@@ -1833,7 +1833,7 @@ function renderHousing() {
     const pm = mine / h.deposit * 100;
     const c1 = `<div class="card"><div class="k">전세 보증금${h.name ? ' · ' + esc(h.name) : ''}</div><div class="v">${wonK(h.deposit)}원</div>
       <div class="split"><i style="width:${pm.toFixed(1)}%;background:var(--c3)"></i><i style="width:${(100 - pm).toFixed(1)}%;background:var(--c2)"></i></div>
-      <div class="lg"><span><i class="sw" style="background:var(--c3)"></i> 💪 내 돈 <b>${wonK(mine)}</b> <span class="mute">${Math.round(pm)}%</span></span><span><i class="sw" style="background:var(--c2)"></i> 🏦 대출 <b>${wonK(loan)}</b> <span class="mute">${Math.round(100 - pm)}%</span></span></div>${h.memo ? `<div class="s" style="margin-top:6px">${esc(h.memo)}</div>` : ''}</div>`;
+      <div class="lg"><span><i class="sw" style="background:var(--c3)"></i> 내 돈 <b>${wonK(mine)}</b> <span class="mute">${Math.round(pm)}%</span></span><span><i class="sw" style="background:var(--c2)"></i> 대출 <b>${wonK(loan)}</b> <span class="mute">${Math.round(100 - pm)}%</span></span></div>${h.memo ? `<div class="s" style="margin-top:6px">${esc(h.memo)}</div>` : ''}</div>`;
     let c2 = '<div class="card"><div class="k">계약 기간</div><div class="s" style="margin-top:8px">‘전세 정보’에서 시작일·만기일을 적어 주세요.</div></div>';
     if (h.start && h.end) {
       const tot = dday(h.end) - dday(h.start), left = dday(h.end), done = Math.min(100, Math.max(0, (tot - left) / tot * 100));
@@ -2313,6 +2313,7 @@ const chartObserver = new ResizeObserver(es => es.forEach(e => { const s = e.tar
 /* =====================================================================
    14. 대화상자·알림 (alert/confirm 대신)
    ===================================================================== */
+const TOUCH = matchMedia('(pointer:coarse)').matches;
 function dialog({ title, text = '', fields = [], ok = '저장', danger = false, extra = '' }) {
   const f = $('#dlgForm');
   f.innerHTML = `<h2 class="t" style="font-size:20px">${esc(noEmo(title))}</h2><button value="cancel" class="xbtn" formnovalidate aria-label="닫기" title="닫기">✕</button>${text ? `<p style="margin:0">${esc(text)}</p>` : ''}` + fields.map(x => {
@@ -2327,7 +2328,7 @@ function dialog({ title, text = '', fields = [], ok = '저장', danger = false, 
   const dlg = $('#dlg');
   return new Promise(res => {
     dlg.onclose = () => { if (dlg.returnValue === 'extra') return res({ _extra: true }); if (dlg.returnValue !== 'ok') return res(null); const out = {}; fields.forEach(x => { if (x.type === 'info') return; const el = $('#f_' + x.id), v = el.value; out[x.id] = x.type === 'checkbox' ? el.checked : x.type === 'number' ? num(v) : v; }); res(out); };
-    dlg.returnValue = ''; dlg.showModal(); (dlg.querySelector('input,select') || dlg.querySelector('button.pri'))?.focus(); // 입력칸 없으면 기본 버튼에 (삭제·덮어쓰기 쪽에 가지 않게)
+    dlg.returnValue = ''; dlg.showModal(); ((TOUCH ? null : dlg.querySelector('input,select')) || dlg.querySelector('button.pri'))?.focus(); // 폰: 입력칸에 바로 커서를 두지 않아 글자판이 저절로 뜨지 않게 // 입력칸 없으면 기본 버튼에 (삭제·덮어쓰기 쪽에 가지 않게)
   });
 }
 let toastT;
@@ -2351,6 +2352,10 @@ const csvCell = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g, '""')}"`
    16. 이벤트
    ===================================================================== */
 addEventListener('hashchange', route);
+/* 팝업이 열려 있으면 뒤로가기(안드로이드 아래 버튼·브라우저)로 팝업만 닫아요: 열 때 기록 한 칸을 쌓고, 다른 방법으로 닫으면 그 칸을 빼요 */
+{ let mine = 0; const showM = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { showM.call(this); history.pushState({ dlg: 1 }, ''); this.addEventListener('close', () => { if (this._byBack) { this._byBack = false; return; } mine++; history.back(); }, { once: true }); };
+  addEventListener('popstate', () => { if (mine) { mine--; return; } const d = [...document.querySelectorAll('dialog[open]')].pop(); if (d) { d._byBack = true; d.close(); } }); }
 $('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 위쪽 버튼, 데이터·설정의 연동·백업 안에도 있어요
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').value}-${pad($('#mMon').value)}`; render(); };
