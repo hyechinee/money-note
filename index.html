@@ -1477,11 +1477,13 @@ function renderHome() {
   const d = new Date();
   $('#hDesc').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일 · ${CHEERS[Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % CHEERS.length]}`;
   $('#sampleNote').hidden = !D.isSample;
-  const gain = n.assets - n.cost, sb = saveBaseOf(thisMonth()), saveGoal = sb.v * D.goals.savePct / 100, avg3 = expAvg(thisMonth());
+  const gain = n.assets - n.cost, sb = saveBaseOf(thisMonth()), saveGoal = sb.v * D.goals.savePct / 100;
+  // 홈 소비 카드는 고정비('고정' 대분류)를 빼고 보여줘요
+  const fixedNow = D.tree.filter(isFixedG).reduce((a, g) => a + (m.byGroup[g.name] || 0), 0), vExp = m.exp - fixedNow, vAvg3 = expAvg(thisMonth()) - fixedAvg(thisMonth());
   $('#hCards').innerHTML = [
     ['총 평가액', wonK(n.assets) + '원', prev ? `지난달보다 ${n.assets >= prev.assets ? '▲' : '▼'} ${wonK(Math.abs(n.assets - prev.assets))}` : ''],
     ['투자 수익', `<span class="${gain >= 0 ? 'rise' : 'fall'}">${gain >= 0 ? '+' : ''}${wonK(gain)}원</span>`, n.cost ? `납입 원금 대비 ${pct(gain / n.cost * 100)}` : ''],
-    ['이번 달 소비', won(m.exp), avg3 ? `최근 3개월 평균 ${wonK(avg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(byNowAvg(thisMonth()))}` : ''}` : ''],
+    ['고정비 뺀 소비', won(vExp), vAvg3 > 0 ? `최근 3개월 평균 ${wonK(vAvg3)}${monthProgress(thisMonth()) < 1 ? ` · 이맘때까지 평균 ${wonK(vAvg3 * monthProgress(thisMonth()))}` : ''}` : ''],
     ['이번 달 저축·투자', won(m.save), sb.v ? `월급의 ${Math.round(m.save / sb.v * 100)}% · 목표 ${D.goals.savePct}% ${m.save >= saveGoal ? '✅' : `까지 ${wonK(saveGoal - m.save)}`}` : '']
   ].map(([k, v, s]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
   const tips = homeTips(), TIP_M = 2; // 폰에서는 알림 2개만, 나머지는 '더 보기'
