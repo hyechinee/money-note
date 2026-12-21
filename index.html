@@ -1869,7 +1869,7 @@ function renderAcMonth() {
     const cells = months.map((m, i) => {
       const inM = fl.filter(f => f.date.startsWith(m)), led = inM.filter(f => f.src === 'ledger').reduce((x, f) => x + f.amount, 0), man = inM.filter(f => f.src === 'manual').reduce((x, f) => x + f.amount, 0), t = led + man;
       colTot[i] += t;
-      const todo = !t && m === cur && (!a.link || (a.from && m < a.from)) && a.monthly > 0;
+      const todo = false; // 월 납입 계획 칸은 없앰 (2026-12-22)
       const tip = `${mLabel(m)} · ${a.name}${led ? `\n📒 가계부 ${won(led)}` : ''}${man ? `\n✍️ 직접 ${won(man)}${inM.filter(f => f.src === 'manual' && f.memo).length ? ' (' + inM.filter(f => f.src === 'manual').map(f => f.memo).filter(Boolean).join(', ') + ')' : ''}` : ''}${!t ? '\n넣은 돈 없음' : ''}`;
       return `<td class="${m === cur ? 'now' : ''}"><button type="button" class="mc${man ? ' man' : ''}${todo ? ' todo' : ''}${!t && !todo ? ' none' : ''}" data-mcell="${esc(a.id)}|${m}" title="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g, ' · '))}">${t ? wonK(t) : todo ? `＋${wonK(a.monthly)}?` : '·'}</button></td>`;
     }).join('');
@@ -2458,17 +2458,20 @@ document.addEventListener('click', async e => {
   if (ds.editAcct || b.id === 'btnAddAcct') {
     const a = D.accts.find(x => x.id === ds.editAcct) || { id: uid(), name: '', kind: 'general', cash: 0, base: 0, monthly: 0, link: '', kw: '', flows: [] };
     const subs = [...new Set([...D.tree.filter(g => g.saving).flatMap(g => g.mids.flatMap(m => m.subs)), ...(a.link ? [a.link] : [])])];
-    const r = await dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
+    const rP = dialog({ title: ds.editAcct ? '⚙️ 계좌 설정' : '➕ 계좌 추가', extra: ds.editAcct ? '계좌 삭제' : '', fields: [{ id: 'name', label: '계좌 이름 (예: 일반 위탁, ISA)', value: a.name, required: true },
       { id: 'kind', label: '종류', type: 'select', options: Object.entries(KINDS).map(([k, [e, l]]) => [k, `${e} ${l}`]), value: a.kind },
       { id: 'link', label: '가계부 소분류 연결 (여기로 이체한 돈 = 납입 원금)', html: `<option value="">연결 안 함</option>` + subs.map(c => `<option value="${esc(c)}"${c === a.link ? ' selected' : ''}>${esc(emo(c))} ${esc(c)}</option>`).join('') },
-      { id: 'from', label: '가계부 연결 시작 월 (비우면 처음부터)', type: 'month', value: a.from || '' },
       { id: 'kw', label: '내용 키워드 (한 소분류를 여러 계좌가 나눠 쓸 때, 예: IRP)', value: a.kw },
-      { id: 'cash', label: '잔액 — CMA·예적금만 (비우면 납입 원금으로)', type: 'number', value: a.cash || '' }, { id: 'base', label: '기록 전 원금 (납입 기록을 시작하기 전까지 넣은 돈)', type: 'number', value: a.base || '' },
-      { id: 'monthly', label: '월 납입 계획', type: 'number', value: a.monthly || '' }] });
+      { id: 'cash', label: '지금 잔액', type: 'number', value: a.cash || '' }, { id: 'base', label: '시작 원금 (앱 쓰기 전에 넣은 돈)', type: 'number', value: a.base || '' }] });
+    /* 종류에 맞는 칸만: 투자 계좌는 시작 원금, CMA·예적금은 지금 잔액. 내용 키워드는 연결 소분류를 골랐을 때만 */
+    const showF = () => { const cash = isCashKind({ kind: $('#f_kind').value }); $('#f_cash').closest('label').hidden = !cash; $('#f_base').closest('label').hidden = cash; $('#f_kw').closest('label').hidden = !$('#f_link').value; };
+    $('#f_kind').onchange = $('#f_link').onchange = showF; showF();
+    const r = await rP;
     if (r && r._extra) return delAcct(a);
     if (r) {
       const nm = r.name.trim(); if (!nm) return; if (D.accts.some(x => x.name === nm && x !== a)) return toast('이미 있는 계좌 이름이에요');
-      commit(d => { const old = a.name; Object.assign(a, r, { name: nm, kw: r.kw.trim(), from: r.link ? r.from : '', cash: ['cma', 'deposit'].includes(r.kind) ? r.cash : 0 }); if (old && old !== nm) d.holdings.forEach(h => { if (h.account === old) h.account = nm; }); if (!d.accts.includes(a)) d.accts.push(a); });
+      commit(d => { const old = a.name; const isNew = !d.accts.includes(a), cashK = ['cma', 'deposit'].includes(r.kind);
+        Object.assign(a, r, { name: nm, kw: r.link ? r.kw.trim() : '', from: !r.link ? '' : r.link === a.link ? a.from || '' : thisMonth(), cash: cashK ? r.cash : 0, base: cashK && isNew ? r.cash : r.base }); /* 연결은 소분류를 고른 달부터. 새 CMA·예적금은 처음 잔액 = 시작 원금 */ if (old && old !== nm) d.holdings.forEach(h => { if (h.account === old) h.account = nm; }); if (!d.accts.includes(a)) d.accts.push(a); });
       if (!ds.editAcct) UI.hAcct = a.id; render();
     }
   }
@@ -2492,7 +2495,7 @@ document.addEventListener('click', async e => {
     const inM = acctFlows(a).filter(f => f.date.startsWith(m)), led = inM.filter(f => f.src === 'ledger').reduce((x, f) => x + f.amount, 0), mans = a.flows.filter(f => f.date.startsWith(m)), man = mans.reduce((x, f) => x + f.amount, 0);
     const r = await dialog({ title: `✍️ ${a.name} · ${mLabel(m)} 납입`, ok: '저장',
       text: `${led ? `📒 가계부에서 자동으로 ${won(led)}이 들어왔어요. 아래에는 그 밖에 넣은 돈만 적으세요. ` : a.link ? '이 달은 가계부에서 들어온 돈이 없어요. ' : ''}${mans.length > 1 ? `직접 기록 ${mans.length}건(합계 ${won(man)})은 저장하면 한 건으로 합쳐져요. ` : ''}0이나 빈칸으로 저장하면 이 달 직접 기록을 지워요. 뺀 돈은 음수로 적어요.`,
-      fields: [{ id: 'amt', label: '직접 넣은 돈 (원)', type: 'number', value: man || (!led && !a.link && a.monthly ? a.monthly : '') }, { id: 'memo', label: '메모 (예: 회사 적립)', value: mans.map(f => f.memo).filter(Boolean)[0] || (a.kind === 'dc' ? '회사 적립' : '') }] });
+      fields: [{ id: 'amt', label: '직접 넣은 돈 (원)', type: 'number', value: man || '' }, { id: 'memo', label: '메모 (예: 회사 적립)', value: mans.map(f => f.memo).filter(Boolean)[0] || (a.kind === 'dc' ? '회사 적립' : '') }] });
     if (!r) return;
     commit(d => {
       const x = d.accts.find(y => y.id === aid), keep = x.flows.filter(f => !f.date.startsWith(m));
