@@ -150,6 +150,7 @@ tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:va
 .pick .po{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;min-height:34px;padding:0 12px;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pick .po.on{background:var(--hover);font-weight:700}
 .pick .po:active{background:var(--hover)}
+#tCardTable .rt{display:none}#tCardTable .cx{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 @media(max-width:600px){
   /* 기록하기: 구분·날짜 / 금액 / 분류·결제수단 / 내용 / 추가 */
   .quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ty dt" "am am" "ct ac" "me me" "go go";gap:6px}
@@ -412,14 +413,19 @@ td input.num{text-align:right;max-width:9.5em}
   #hTable td::before{font-size:11.5px!important}
   #hTable td.a{white-space:nowrap}#hTable td.a .q{padding:0 1px;font-size:13px}
   /* 연말정산 카드 표: 이름·공제액 / 계산 금액·공제율 / 가계부·문턱 */
-  #tCardTable .cx{display:block;font-size:11.5px;font-weight:400;color:var(--mute);margin-top:1px}
+  #tCardTable .cx{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
+  #tCardTable .rt{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--call);color:var(--mute);font-size:11.5px;font-weight:600;vertical-align:2px}
+  #tCardTable td:nth-child(4){display:none!important}
+  #tCardTable td:nth-child(2):not(.x){order:3;flex:1 0 auto;justify-content:flex-end}
+  #tCardTable td:nth-child(5):not(.x){order:5;flex:1 0 100%;font-size:12px;color:var(--mute)}
+  #tCardTable tr.sum{background:var(--call);border:0;border-radius:10px;padding:12px;margin-top:8px}
+  #tCardTable tr.sum td:nth-child(3){order:3;font-size:12.5px;color:var(--mute)}#tCardTable tr.sum td:nth-child(3)::before{content:'사용 합계'}
+  #tCardTable tr.sum td:last-child{font-size:16px}
   #tCardTable td:nth-child(1){display:block}
   #tCardTable td:nth-child(3):not(.x){order:2}#tCardTable td:nth-child(3)::before{content:'계산 금액'}
   #tCardTable td:nth-child(3) input{width:7.5em}
-  #tCardTable td:nth-child(4):not(.x){order:3;flex:1 0 auto;justify-content:flex-end}
-  #tCardTable td:nth-child(2):not(.x),#tCardTable td:nth-child(5){order:4;font-size:12px;color:var(--mute)}
+  #tCardTable td:nth-child(2):not(.x){font-size:12px;color:var(--mute)}
   #tCardTable td:nth-child(2)::before{content:'가계부'}
-  #tCardTable td:nth-child(5):not(.x){order:5}
   /* 지난 연말정산: 연도·실효세율·환급 / 총급여·결정세액·기납부세액 */
   #tHist tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"y rt rf" "g d p";gap:4px 8px}
   #tHist tbody td{display:block}
@@ -2033,17 +2039,18 @@ function renderTax() {
   const cap = t.floor + t.baseLim / .3, scale = Math.max(cap, t.cardTotal) * 1.08;
   const reachFull = t.dedRaw >= t.baseLim;
   $('#tCardBar').innerHTML = `<div class="track" style="height:18px;margin:34px 0 8px"><div class="fill" style="width:${(t.cardTotal / scale * 100).toFixed(1)}%;background:${t.cardTotal < t.floor ? 'var(--cx)' : 'var(--c3)'}"></div>
-    <div class="mk" style="left:${(t.floor / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;bottom:22px;left:-3em;white-space:nowrap">🚪 25% ${wonK(t.floor)}</span></div>
-    <div class="mk" style="left:${(Math.min(cap, scale) / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;top:22px;right:-1em;white-space:nowrap">🏁 한도 ${wonK(cap)}</span></div></div>
-    <p class="small mute" style="margin:26px 0 0">카드 사용 합계 <b>${won(t.cardTotal)}</b>${D.tax.basis === 'proj' && proj > 1 ? ` (연말 예상 ×${proj.toFixed(2)})` : ''} · 🚪 총급여 25% · 🏁 기본한도</p>`;
+    <div class="mk" style="left:${(t.floor / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;bottom:22px;left:-3em;white-space:nowrap">문턱 25% ${wonK(t.floor)}</span></div>
+    <div class="mk" style="left:${(Math.min(cap, scale) / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;top:22px;right:-1em;white-space:nowrap">한도 ${wonK(cap)}</span></div></div>
+    <p class="small mute" style="margin:26px 0 0">카드 사용 합계 <b>${won(t.cardTotal)}</b>${D.tax.basis === 'proj' && proj > 1 ? ` <span class="nw">(연말 예상 ×${proj.toFixed(2)})</span>` : ''}</p>`;
   const ov = D.tax.ov;
   $('#tCardTable').innerHTML = `<thead><tr><th>구분</th><th class="n">가계부 기준</th><th class="n">계산에 쓴 금액</th><th class="n">공제율</th><th class="n">문턱 차감</th><th class="n">공제액</th></tr></thead><tbody>` +
     CARD_KEYS.map(([k, label]) => {
       const off = k === 'culture' && !t.lowSal;
-      return `<tr><td>${label.replace(/ (\(.+\))$/, ' <span class="cx">$1</span>')}${off ? ' <span class="small mute">(총급여 7천만 원 초과는 대상 아님)</span>' : ''}</td><td class="n mute">${k === 'market' ? '직접 입력' : won(Math.round(L[k] * proj))}</td>
+      const [nm, sub] = [label.replace(/ \(.+\)$/, ''), (label.match(/\((.+)\)$/) || [])[1]], rt = Math.round(TAX.card.rate[k] * 100);
+      return `<tr><td>${nm}<span class="rt">${rt}%</span>${sub ? `<span class="cx">${sub}</span>` : ''}${off ? '<span class="cx">총급여 7천만 원 초과는 대상 아님</span>' : ''}</td><td class="n mute">${k === 'market' ? '직접 입력' : won(Math.round(L[k] * proj))}</td>
         <td class="n"><input type="number" step="10000" value="${ov[k] ?? ''}" placeholder="${t.v[k]}" data-ov="${k}" aria-label="${label} 금액"></td>
         <td class="n">${Math.round(TAX.card.rate[k] * 100)}%</td><td class="n mute">${won(t.used[k] || 0)}</td><td class="n">${won(t.ded[k] || 0)}</td></tr>`;
-    }).join('') + `<tr><td><b>합계</b></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b></td></tr></tbody><caption class="small mute" style="caption-side:bottom;text-align:end;padding-top:6px">공제 기본한도 ${won(t.baseLim)} · 전통시장·대중교통은 추가 한도</caption>`;
+    }).join('') + `<tr class="sum"><td><b>카드 공제 합계</b><span class="cx">한도 ${wonK(t.baseLim)} (전통시장·대중교통 별도)</span></td><td></td><td class="n"><b>${won(t.cardTotal)}</b></td><td></td><td></td><td class="n"><b>${won(t.cardDed)}</b></td></tr></tbody>`;
 
   renderTaxItems(t);
 
