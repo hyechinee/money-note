@@ -516,20 +516,25 @@ dialog form{padding:22px;display:grid;gap:12px}
 dialog .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
 #dlgForm h2.t{display:flex;align-items:center;gap:8px}#dlgForm h2.t::before{content:"";flex:none;width:5px;height:1.05em;border-radius:3px;background:var(--pt)}
 .cmp{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--call);border-radius:8px;padding:10px 12px;font-size:14px}.cmp span{color:var(--mute)}.dnote{font-size:12.5px;color:var(--mute);margin:0}
-@media(max-width:640px){dialog .acts.has3{display:grid;grid-template-columns:1fr;justify-content:stretch;gap:8px}dialog .acts.has3 button{width:100%;margin:0!important}dialog .acts.has3 .pri{order:1}dialog .acts.has3 .ex{order:2;border-color:var(--crit)}dialog .acts.has3 button[value=cancel]{order:3;background:none;border-color:transparent;color:var(--mute)}}
+/* 팝업 공통: 닫기는 오른쪽 위 ✕, 아래엔 저장(+삭제)만. 삭제는 회색 테두리 + 빨간 글씨 */
+#dlgForm,#rev .hd{position:relative}#dlgForm h2.t,#rev .hd h2{padding-right:40px}
+.xbtn{position:absolute;top:14px;right:14px;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;border-radius:50%}.xbtn:hover{background:var(--call);color:var(--ink)}
+dialog .acts .ex{background:none;border:1px solid var(--line);color:var(--crit);margin-right:auto}dialog .acts .ex:hover{border-color:var(--crit)}
+dialog .acts .pri{min-width:7em}
+@media(max-width:640px){dialog .acts{display:grid;grid-template-columns:1fr;gap:8px}dialog .acts button{width:100%;margin:0}dialog .acts.has3{grid-template-columns:1fr 2fr}dialog .acts.has3 .pri{order:1}dialog .acts.has3.long{grid-template-columns:1fr}dialog .acts.has3.long .ex{order:2}}
 #rev{width:min(760px,calc(100vw - 24px))}
 #rev .hd{padding:20px 22px 8px;position:sticky;top:0;background:var(--bg);z-index:1}
 #rev .list{padding:0 22px;display:grid;gap:10px}
 #rev .ft{padding:14px 22px 20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line)}
 #rev .hd h2{display:flex;align-items:center;gap:8px}#rev .hd h2::before{content:"";flex:none;width:5px;height:1.05em;border-radius:3px;background:var(--c3)}
 .bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--down);color:#fff;font-size:12px;font-weight:700;margin-left:6px}
-#rev .ft{justify-content:stretch}#rev .ft button{flex:1}
+#rev .ft{justify-content:stretch}#rev .ft button{flex:1}#rev .ft:not(:has(button:not([hidden]))){display:none}#rev .list{padding-bottom:20px}
 .ri{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
 .ri .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ri .mch{font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere}.ri .amt{font-size:19px;white-space:nowrap}
 .ri .src{margin-top:-4px;font-size:13px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}.ri .src span:empty{display:none}.ri .src span+span::before{content:"·";margin-right:6px}
 .ri .warn{font-size:12.5px;color:var(--down);background:var(--cy);border-radius:6px;padding:4px 8px}
 .ri .ed{display:none;gap:8px}.ri.editing .ed{display:grid}.ri label{display:grid;gap:3px;font-size:12.5px;color:var(--mute)}.ri label input{width:100%;color:var(--ink);font-size:15px}
-.ri select{width:100%}.ri .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ri .two.b{grid-template-columns:1fr 2fr}.ri .two.b button:first-child{color:var(--mute)}
+.ri select{width:100%}.ri .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ri .two.b{grid-template-columns:1fr 2fr}.ri .two.b button:first-child{color:var(--crit)}
 .ri .tg2{justify-self:start;font-size:13px;color:var(--mute);padding:0;min-height:0;text-decoration:underline}
 @media(min-width:641px){.ri{grid-template-columns:minmax(0,1fr) 15em}.ri>*{grid-column:1/-1}.ri select{grid-column:1}.ri .two.b{grid-column:2}}
 
@@ -788,7 +793,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <div id="tip" hidden></div>
 <datalist id="acctList"></datalist>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">확인할 결제</h2></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에</button><button class="pri" id="revAll">중복 빼고 추가</button></div></dialog>
+<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">확인할 결제</h2><button class="xbtn" id="revLater" aria-label="닫기" title="닫기">✕</button></div><div class="list" id="revList"></div><div class="ft"><button class="pri" id="revAll">중복 빼고 추가</button></div></dialog>
 
 <script>
 {
@@ -2309,7 +2314,7 @@ const chartObserver = new ResizeObserver(es => es.forEach(e => { const s = e.tar
    ===================================================================== */
 function dialog({ title, text = '', fields = [], ok = '저장', danger = false, extra = '' }) {
   const f = $('#dlgForm');
-  f.innerHTML = `<h2 class="t" style="font-size:20px">${esc(noEmo(title))}</h2>${text ? `<p style="margin:0">${esc(text)}</p>` : ''}` + fields.map(x => {
+  f.innerHTML = `<h2 class="t" style="font-size:20px">${esc(noEmo(title))}</h2><button value="cancel" class="xbtn" formnovalidate aria-label="닫기" title="닫기">✕</button>${text ? `<p style="margin:0">${esc(text)}</p>` : ''}` + fields.map(x => {
     const id = 'f_' + x.id, val = x.value ?? '';
     if (x.type === 'info') return `<div>${x.raw}</div>`;
     if (x.type === 'checkbox') return `<label class="chk" style="margin:0"><input id="${id}" type="checkbox"${val ? ' checked' : ''}>${esc(x.label)}</label>`;
@@ -2317,7 +2322,7 @@ function dialog({ title, text = '', fields = [], ok = '저장', danger = false, 
     if (x.html) return `<label>${esc(x.label)}<select id="${id}">${x.html}</select></label>`;
     if (x.type === 'select') return `<label>${esc(x.label)}<select id="${id}">${x.options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select></label>`;
     return `<label>${esc(x.label)}<input id="${id}" type="${x.type || 'text'}" ${x.type === 'number' ? 'step="any"' : ''} value="${esc(val)}" ${x.required ? 'required' : ''} ${x.list ? `list="${x.list}"` : ''}></label>`;
-  }).join('') + `<div class="acts${extra ? ' has3' : ''}">${extra ? `<button value="extra" class="ex" formnovalidate style="margin-right:auto;color:var(--crit)">${esc(extra)}</button>` : ''}<button value="cancel" formnovalidate>취소</button><button value="ok" class="pri"${danger ? ' style="background:var(--crit);border-color:var(--crit)"' : ''}>${esc(ok)}</button></div>`;
+  }).join('') + `<div class="acts${extra ? ' has3' : ''}${extra.length > 5 ? ' long' : ''}">${extra ? `<button value="extra" class="ex" formnovalidate>${esc(extra)}</button>` : ''}<button value="ok" class="pri"${danger ? ' style="background:var(--crit);border-color:var(--crit);color:#fff"' : ''}>${esc(ok)}</button></div>`;
   const dlg = $('#dlg');
   return new Promise(res => {
     dlg.onclose = () => { if (dlg.returnValue === 'extra') return res({ _extra: true }); if (dlg.returnValue !== 'ok') return res(null); const out = {}; fields.forEach(x => { if (x.type === 'info') return; const el = $('#f_' + x.id), v = el.value; out[x.id] = x.type === 'checkbox' ? el.checked : x.type === 'number' ? num(v) : v; }); res(out); };
