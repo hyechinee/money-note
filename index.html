@@ -440,7 +440,7 @@ td input.num{text-align:right;max-width:9.5em}
 .bar.one .subs{grid-column:3/-1;margin-top:0}
 .bar.one .val{text-align:right;font-weight:600}
 .bar.one .dl .small,.spk .dl .small{font-size:inherit}
-@media(max-width:640px){.bar.one{grid-template-columns:minmax(0,1fr) auto 4em;column-gap:6px}.bar.one .track{grid-column:1/-1;grid-row:2}.bar.one .subs{grid-column:1/-1}}
+@media(max-width:640px){.bar.one{grid-template-columns:auto minmax(0,1fr) 4em;column-gap:10px}.bar.one>span:first-child{white-space:nowrap}.bar.one .val{text-align:left}.bar.one .track{grid-column:1/-1;grid-row:2}.bar.one .subs{grid-column:1/-1}}
 
 .mgrid{border-collapse:collapse;width:100%}
 .mgrid th,.mgrid td{padding:5px 4px;text-align:right;white-space:nowrap;font-size:13px;border-bottom:1px solid var(--line)}
