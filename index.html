@@ -518,10 +518,17 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin
 #rev .hd{padding:20px 22px 8px;position:sticky;top:0;background:var(--bg);z-index:1}
 #rev .list{padding:0 22px;display:grid;gap:10px}
 #rev .ft{padding:14px 22px 20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line)}
-.ri{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) minmax(0,7.5em) minmax(0,9em) auto;gap:8px;align-items:center}
-.ri .src{grid-column:1/-1;font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
-.ri.dup{background:var(--cy)}
-@media(max-width:640px){.ri{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ri .m{grid-column:1/-1}.ri .acts2{grid-column:1/-1;display:flex;gap:8px}.ri .acts2 button{flex:1}}
+#rev .hd h2{display:flex;align-items:center;gap:8px}#rev .hd h2::before{content:"";flex:none;width:5px;height:1.05em;border-radius:3px;background:var(--c3)}
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--down);color:#fff;font-size:12px;font-weight:700;margin-left:6px}
+#rev .ft{justify-content:stretch}#rev .ft button{flex:1}
+.ri{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.ri .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ri .mch{font-size:16px;font-weight:600;min-width:0;overflow-wrap:anywhere}.ri .amt{font-size:19px;white-space:nowrap}
+.ri .src{margin-top:-4px;font-size:13px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}.ri .src span:empty{display:none}.ri .src span+span::before{content:"·";margin-right:6px}
+.ri .warn{font-size:12.5px;color:var(--down);background:var(--cy);border-radius:6px;padding:4px 8px}
+.ri .ed{display:none;gap:8px}.ri.editing .ed{display:grid}.ri label{display:grid;gap:3px;font-size:12.5px;color:var(--mute)}.ri label input{width:100%;color:var(--ink);font-size:15px}
+.ri select{width:100%}.ri .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ri .two.b{grid-template-columns:1fr 2fr}.ri .two.b button:first-child{color:var(--mute)}
+.ri .tg2{justify-self:start;font-size:13px;color:var(--mute);padding:0;min-height:0;text-decoration:underline}
+@media(min-width:641px){.ri{grid-template-columns:minmax(0,1fr) 15em}.ri>*{grid-column:1/-1}.ri select{grid-column:1}.ri .two.b{grid-column:2}}
 
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:15px;z-index:90;max-width:calc(100vw - 32px)}
 .sample{font-size:13px;color:var(--mute)}
@@ -588,7 +595,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="row" style="margin:6px 0 16px">
       <div class="monthnav"><select id="mYear" aria-label="연도"></select><select id="mMon" aria-label="월"></select></div>
       <span class="sp"></span>
-      <button id="btnInbox">📥 확인 대기 <b id="inboxN">0</b>건</button>
+      <button id="btnInbox">확인 대기<span class="bdg" id="inboxN" hidden>0</span></button>
     </div>
     <div class="cards" id="lCards"></div>
 
@@ -767,7 +774,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 <div id="tip" hidden></div>
 <datalist id="acctList"></datalist>
 <dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
-<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">확인할 결제 내역</h2><p class="small mute" style="margin:4px 0 0">폰에서 읽은 결제 내역. 확인하고 추가하세요.</p></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에 할게요</button><button class="pri" id="revAll">✅ 남은 항목 모두 추가</button></div></dialog>
+<dialog id="rev" aria-labelledby="revTitle"><div class="hd"><h2 id="revTitle" style="font-size:20px">확인할 결제</h2></div><div class="list" id="revList"></div><div class="ft"><button id="revLater">나중에</button><button class="pri" id="revAll">중복 빼고 추가</button></div></dialog>
 
 <script>
 {
@@ -1462,7 +1469,7 @@ function render() {
   { const [y, m] = UI.month.split('-').map(Number), ys = [...D.transactions.map(t => +t.date.slice(0, 4)), ...D.snapshots.map(x => +x.month.slice(0, 4)), thisYear(), y].filter(Boolean), y0 = Math.min(...ys), y1 = Math.max(...ys);
     $('#mYear').innerHTML = Array.from({ length: y1 - y0 + 1 }, (_, i) => y1 - i).map(v => `<option value="${v}"${v === y ? ' selected' : ''}>${v}년</option>`).join('');
     $('#mMon').innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(v => `<option value="${v}"${v === m ? ' selected' : ''}>${v}월</option>`).join(''); }
-  $('#inboxN').textContent = D.inbox.length;
+  $('#inboxN').textContent = D.inbox.length; $('#inboxN').hidden = !D.inbox.length;
   appCfg();
   $('#acctList').innerHTML = D.accounts.map(a => `<option value="${esc(a.name)}">`).join('');
   { const el = $('#txAcct'), v = el.value; el.innerHTML = '<option value="">결제수단</option>' + D.accounts.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join(''); el.value = D.accounts.some(a => a.name === v) ? v : ''; }
@@ -1685,16 +1692,19 @@ const isDup = it => D.transactions.some(t => t.type === 'expense' && t.date === 
 function openReview() { if (!D.inbox.length) return toast('확인할 내역이 없어요 👍'); renderReview(); if (!$('#rev').open) $('#rev').showModal(); }
 function renderReview() {
   if (!D.inbox.length) { $('#rev').close(); return; }
-  $('#revTitle').textContent = `📥 확인할 결제 내역 ${D.inbox.length}건`;
+  $('#revTitle').textContent = `확인할 결제 ${D.inbox.length}건`;
   const opts = c => catOptions('expense', c, [c]);
-  const shown = D.inbox.slice(0, 120);
+  const shown = D.inbox.slice(0, 120), md = d => d ? `${Number(d.slice(5, 7))}.${d.slice(8, 10)}` : '';
+  $('#revAll').hidden = shown.length < 2;
   $('#revList').innerHTML = shown.map(it => `<div class="ri${isDup(it) ? ' dup' : ''}" data-ri="${esc(it.id)}">
-      <div class="src"><span title="${esc(it.raw)}">${it.src === 'sms' ? '💬 문자·알림' : '📄 명세서'}</span><span>${esc(it.account || '결제수단 미상')}</span>${it.time ? `<span>🕒 ${esc(it.time)}</span>` : ''}${it.cancel ? '<b class="down">↩️ 취소 건이에요 — 원래 내역을 지우는 게 맞는지 확인하세요</b>' : ''}${isDup(it) ? '<b>⚠️ 같은 날 같은 금액 내역이 이미 있어요 (중복일 수 있어요)</b>' : ''}</div>
-      <input type="date" value="${esc(it.date)}" data-rf="date" aria-label="날짜">
-      <input class="m" value="${esc(it.merchant)}" data-rf="merchant" aria-label="가맹점">
-      <input type="number" value="${it.amount}" data-rf="amount" aria-label="금액">
+      <div class="top"><b class="mch">${esc(it.merchant || '가맹점 확인 필요')}</b><b class="amt">${it.cancel ? '-' : ''}${won(it.amount)}</b></div>
+      <div class="src"><span>${esc([md(it.date), it.time].filter(Boolean).join(' '))}</span><span>${esc(it.account || '결제수단 미상')}</span>${it.src === 'sms' ? '' : '<span title="' + esc(it.raw) + '">명세서</span>'}</div>
+      ${it.cancel ? '<div class="warn">취소 건이에요. 추가하면 같은 날짜·금액의 원래 내역을 지워요.</div>' : ''}${isDup(it) ? '<div class="warn">같은 날 같은 금액 내역이 이미 있어요 (중복일 수 있어요)</div>' : ''}
+      <div class="ed"><div class="two"><label>날짜<input type="date" value="${esc(it.date)}" data-rf="date"></label><label>금액<input type="number" value="${it.amount}" data-rf="amount"></label></div>
+      <label>내용<input value="${esc(it.merchant)}" data-rf="merchant"></label></div>
       <select data-rf="category" aria-label="분류">${opts(it.category)}</select>
-      <div class="acts2 row" style="flex-wrap:nowrap"><button class="pri" data-ri-ok aria-label="추가">✅</button><button data-ri-no aria-label="버리기">🗑️</button></div>
+      <div class="two b"><button data-ri-no>삭제</button><button class="pri" data-ri-ok>추가</button></div>
+      <button type="button" class="q tg2" data-ri-edit>날짜·내용·금액 고치기</button>
     </div>`).join('') + (D.inbox.length > shown.length ? `<p class="small mute">나머지 ${D.inbox.length - shown.length}건은 이 화면을 처리한 뒤 보여요.</p>` : '');
 }
 function reviewItem(id) { const el = $(`[data-ri="${CSS.escape(id)}"]`), it = D.inbox.find(x => x.id === id); if (!el || !it) return null; el.querySelectorAll('[data-rf]').forEach(f => it[f.dataset.rf] = f.dataset.rf === 'amount' ? Math.abs(num(f.value)) : f.value); return it; }
@@ -2350,7 +2360,8 @@ $('#btnCsv').onclick = () => { const rows = [['날짜', '구분', '분류', '금
 
 // 확인 목록
 $('#revLater').onclick = () => $('#rev').close();
-$('#revAll').onclick = () => { const ids = D.inbox.slice(0, 120).map(x => x.id).filter(id => !$(`[data-ri="${CSS.escape(id)}"]`)?.classList.contains('dup')); const skipped = Math.min(120, D.inbox.length) - ids.length; acceptItems(ids); toast(`✅ ${ids.length}건 추가${skipped ? ` · 중복 의심 ${skipped}건은 남겨 뒀어요` : ''}`); };
+$('#revList').addEventListener('input', e => { const r = e.target.closest('[data-ri]'), f = e.target.dataset.rf; if (!r) return; if (f === 'merchant') r.querySelector('.mch').textContent = e.target.value || '가맹점 확인 필요'; if (f === 'amount') r.querySelector('.amt').textContent = won(Math.abs(num(e.target.value))); });
+$('#revAll').onclick = () => { const ids = D.inbox.slice(0, 120).map(x => x.id).filter(id => !$(`[data-ri="${CSS.escape(id)}"]`)?.classList.contains('dup')); const skipped = Math.min(120, D.inbox.length) - ids.length; acceptItems(ids); toast(`${ids.length}건 추가했어요${skipped ? ` · 중복 의심 ${skipped}건은 남겨 뒀어요` : ''}`); };
 
 // 클릭 (위임)
 document.addEventListener('click', async e => {
@@ -2361,6 +2372,7 @@ document.addEventListener('click', async e => {
   if ('openReview' in ds) openReview();
   if (ds.notiAct) { if (ds.notiAct === 'noti') APP?.openNotiAccess(); else if (ds.notiAct === 'sms') APP?.askSms(); else APP?.openAppInfo(); }
   if (ds.delNoti) commit(d => d.noti = d.noti.filter(r => r.id !== ds.delNoti));
+  if ('riEdit' in ds) { const r = b.closest('[data-ri]'), o = r.classList.toggle('editing'); b.textContent = o ? '접기' : '날짜·내용·금액 고치기'; }
   if ('riOk' in ds) acceptItems([b.closest('[data-ri]').dataset.ri]);
   if ('riNo' in ds) { const id = b.closest('[data-ri]').dataset.ri; commit(d => d.inbox = d.inbox.filter(x => x.id !== id), { keepSample: true }); renderReview(); }
   if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
