@@ -972,7 +972,7 @@ function normalize(d) {
   const gd = obj(d.goals);
   o.goals = { savePct: gd.savePct == null ? e.goals.savePct : num(gd.savePct), saveBase: arr(gd.saveBase, e.goals.saveBase).map(String) };
   for (const k of ['transactions', 'inbox', 'holdings', 'liabilities', 'snapshots', 'accounts']) o[k] = arr(d[k], []);
-  delete o.budgets; delete o.target; o.rules = obj(d.rules); for (const k in o.rules) if (k.length < 2) delete o.rules[k]; // 빈 단어 규칙 정리 (예전 '(주)…' 가맹점에서 생기던 것)
+  delete o.budgets; delete o.target; o.rules = obj(d.rules); for (const k in o.rules) if (k.length < 2) { delete o.rules[k]; RULE_FIX = true; } // 빈 단어 규칙 정리 (예전 '(주)…' 가맹점에서 생기던 것)
   o.noti = arr(d.noti, []).filter(r => r && r.key).map(r => ({ id: String(r.id || uid()), t: r.t === 'sms' ? 'sms' : 'app', key: String(r.key).trim(), name: String(r.name || ''), must: String(r.must || ''), not: String(r.not || ''), account: String(r.account || '') }));
   if (old) { for (const k in o.rules) o.rules[k] = mapC(o.rules[k]); for (const [n, t] of PAY_DEF) if (!o.accounts.some(a => a.name === n)) o.accounts.push({ name: n, type: t }); }
   o.fx = { USD: num(d.fx?.USD) || 1400, at: d.fx?.at || '' };
@@ -1329,7 +1329,8 @@ function commit(fn, opt = {}) {
   if (!opt.keepSample) D.isSample = false;
   D.updatedAt = new Date().toISOString(); upsertSnapshot(D); writeLocal(); render();
 }
-function replaceAll(nd, msg) { undoStack.push(JSON.stringify(D)); D = normalize(nd); reindex(); writeLocal(); render(); if (msg) toast(msg); }
+var RULE_FIX = false; const fixSave = () => { if (RULE_FIX && !D.isSample) { RULE_FIX = false; setTimeout(() => commit(() => {}), 0); } }; // 빈 규칙을 지웠으면 한 번 저장해서 드라이브에도 반영
+function replaceAll(nd, msg) { undoStack.push(JSON.stringify(D)); D = normalize(nd); reindex(); writeLocal(); render(); if (msg) toast(msg); fixSave(); }
 function undo() { const s = undoStack.pop(); if (!s) return; D = normalize(JSON.parse(s)); reindex(); D.updatedAt = new Date().toISOString(); writeLocal(); render(); if ($('#rev').open) renderReview(); toast('↩️ 되돌렸어요'); }
 
 /* =====================================================================
@@ -1387,7 +1388,7 @@ async function syncNow(opt = {}) {
       else if (r.rev !== S.rev) {
         if (S.dirty && r.data.updatedAt && r.data.updatedAt === S.sentAt) { S.rev = r.rev; } // 드라이브 것은 이 기기가 지난번에 보낸 것(응답만 못 받음): 묻지 않고 이 기기 것을 씀
         else if (S.dirty && !await chooseSide(r)) { S.rev = r.rev; }       // 이 기기 것으로 덮어쓰기
-        else { undoStack.push(JSON.stringify(D)); D = normalize(r.data); reindex(); S.rev = r.rev; S.dirty = false; writeLocal(true); render(); }
+        else { undoStack.push(JSON.stringify(D)); D = normalize(r.data); reindex(); S.rev = r.rev; S.dirty = false; writeLocal(true); render(); fixSave(); }
       }
       const items = inboxFromServer(r.inbox), ack = (r.inbox || []).map(x => x.id);
       if (items.length) { D.inbox.push(...items); reindex(); D.updatedAt = new Date().toISOString(); writeLocal(true); render(); S.dirty = true; }
@@ -2654,7 +2655,7 @@ function allMids() { return D.tree.flatMap(g => g.mids.map(m => m.name)); }
    17. 시작 — 확인 대기 항목이 있으면 팝업으로 물어봅니다
    ===================================================================== */
 D = loadLocal() || normalize(sampleData());
-reindex(); writeLocal(true);
+reindex(); writeLocal(true); fixSave();
 /* 접기 상태: 기기마다 따로 기억 (동기화 안 함). 처음엔 폰에서 data-mclose 항목을 접어 둠 */
 { const UK = 'fin-ui-v1', mob = matchMedia('(max-width:860px)').matches; let st = {}; try { st = JSON.parse(localStorage.getItem(UK) || '{}'); } catch {}
   document.querySelectorAll('details[data-keep]').forEach(el => {
