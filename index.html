@@ -972,7 +972,7 @@ function normalize(d) {
   const gd = obj(d.goals);
   o.goals = { savePct: gd.savePct == null ? e.goals.savePct : num(gd.savePct), saveBase: arr(gd.saveBase, e.goals.saveBase).map(String) };
   for (const k of ['transactions', 'inbox', 'holdings', 'liabilities', 'snapshots', 'accounts']) o[k] = arr(d[k], []);
-  delete o.budgets; delete o.target; o.rules = obj(d.rules);
+  delete o.budgets; delete o.target; o.rules = obj(d.rules); for (const k in o.rules) if (k.length < 2) delete o.rules[k]; // 빈 단어 규칙 정리 (예전 '(주)…' 가맹점에서 생기던 것)
   o.noti = arr(d.noti, []).filter(r => r && r.key).map(r => ({ id: String(r.id || uid()), t: r.t === 'sms' ? 'sms' : 'app', key: String(r.key).trim(), name: String(r.name || ''), must: String(r.must || ''), not: String(r.not || ''), account: String(r.account || '') }));
   if (old) { for (const k in o.rules) o.rules[k] = mapC(o.rules[k]); for (const [n, t] of PAY_DEF) if (!o.accounts.some(a => a.name === n)) o.accounts.push({ name: n, type: t }); }
   o.fx = { USD: num(d.fx?.USD) || 1400, at: d.fx?.at || '' };
@@ -1208,7 +1208,7 @@ function catOptions(type, sel, extra = []) {
 function monthProgress(ym) { const c = thisMonth(); return ym < c ? 1 : ym > c ? 0 : Number(todayStr().slice(8)) / daysIn(ym); }
 
 /* 자동 분류 */
-const mKey = s => String(s || '').replace(/\s+/g, '').replace(/[(（].*$/, '').replace(/(본점|지점|.{1,6}점)$/, '').toLowerCase();
+const mKey = s => String(s || '').replace(/\s+/g, '').replace(/^(\(주\)|（주）|㈜|주식회사)/, '').replace(/(.)[(（].*$/, '$1').replace(/^(.{2,})(본점|지점|.{2,6}점)$/, '$1').toLowerCase();
 /* 자동 분류 규칙: 가맹점 이름이 똑같으면 먼저, 아니면 규칙 단어가 들어 있으면 (긴 단어부터) */
 const ruleNorm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
 function ruleHit(merchant, d = D) {
@@ -2392,7 +2392,7 @@ $('#fTx').onsubmit = e => {
   e.preventDefault();
   const amount = Math.abs(num($('#txAmt').value)); if (!amount) return $('#txAmt').focus();
   const t = { id: uid(), date: $('#txDate').value || todayStr(), type: UI.txType, category: $('#txCat').value, amount, memo: $('#txMemo').value.trim(), account: $('#txAcct').value.trim(), src: '' };
-  commit(d => { d.transactions.push(t); if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.type === 'expense' && t.memo && UI.catTouched) d.rules[mKey(t.memo)] = t.category; });
+  commit(d => { d.transactions.push(t); if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.type === 'expense' && t.memo && UI.catTouched && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   if (!t.date.startsWith(UI.month)) { UI.month = t.date.slice(0, 7); render(); }
   $('#txAmt').value = ''; $('#txMemo').value = ''; UI.catTouched = false; $('#txMemo').focus();
   toast(`${emo(t.category)} ${t.category} ${won(t.amount)} 추가했어요`);
@@ -2434,7 +2434,7 @@ document.addEventListener('click', async e => {
     const r = await rP;
     if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r && r.split && r.type === 'expense' && Math.abs(r.mine) >= Math.abs(r.amount)) toast('내 몫이 결제 금액과 같거나 많아서 나눠 내지 않은 것으로 저장했어요');
-    if (r) commit(d => { const split = r.split, mine = Math.round(Math.abs(r.mine)); delete r.split; delete r.mine; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense') d.rules[mKey(t.memo)] = t.category; });
+    if (r) commit(d => { const split = r.split, mine = Math.round(Math.abs(r.mine)); delete r.split; delete r.mine; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   }
   if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
   if (b.id === 'btnFx') {
