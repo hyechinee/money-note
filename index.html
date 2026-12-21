@@ -417,8 +417,8 @@ td input.num{text-align:right;max-width:9.5em}
   #tCardTable .rt{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--call);color:var(--mute);font-size:11.5px;font-weight:600;vertical-align:2px}
   #tCardTable td:nth-child(4){display:none!important}
   /* 계산 금액 · 가계부 · 문턱 차감을 한 줄 3칸으로 (이름은 칸 위에 작게) */
-  #tCardTable tbody tr:not(.sum){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"nm nm nm dd" "c l f f";gap:6px 8px}
-  #tCardTable tbody tr:not(.sum) td:nth-child(1){grid-area:nm}#tCardTable tbody tr:not(.sum) td:last-child{grid-area:dd;align-self:start;margin:0}
+  #tCardTable tbody tr:not(.sum){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"nm nm nm" "c l f";gap:6px 10px}
+  #tCardTable tbody tr:not(.sum) td:nth-child(1){grid-area:nm}#tCardTable tbody tr:not(.sum) td:nth-child(1){white-space:nowrap}#tCardTable tbody tr:not(.sum) td:nth-child(1) .cx{white-space:normal;padding-right:5em}#tCardTable tbody tr:not(.sum) td:last-child{grid-area:1/1/2/4;align-self:start;justify-self:end;margin:0;white-space:nowrap}
   #tCardTable tbody tr:not(.sum) td:nth-child(3){grid-area:c}#tCardTable tbody tr:not(.sum) td:nth-child(2){grid-area:l}#tCardTable tbody tr:not(.sum) td:nth-child(5){grid-area:f}
   #tCardTable tbody tr:not(.sum) td:nth-child(2),#tCardTable tbody tr:not(.sum) td:nth-child(3),#tCardTable tbody tr:not(.sum) td:nth-child(5){display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12.5px;white-space:nowrap;min-width:0}
   #tCardTable tbody tr:not(.sum) td:nth-child(2),#tCardTable tbody tr:not(.sum) td:nth-child(5){align-self:stretch;justify-content:space-between;padding-bottom:6px}
