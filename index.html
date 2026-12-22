@@ -358,6 +358,16 @@ td input.num{text-align:right;max-width:9.5em}
 .slist .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slist .sb{grid-column:1;font-size:12.5px;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slist .rv{grid-row:1/3;grid-column:2;text-align:right;font-size:14px;white-space:nowrap}
 .slist .chip{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--call);color:var(--mute);font-size:11.5px;font-weight:600;vertical-align:1px}
 .slist .empty{padding:16px;text-align:center}
+h3.sub{margin:20px 0 6px;font-size:15px}
+.srow{display:flex;align-items:center;gap:10px;justify-content:space-between}.srow>button{flex:none}.srow>span{min-width:0}
+.tst{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st>div{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:14px;min-width:0}.st>div>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st button{min-height:28px;padding:0 10px;font-size:13px}
+.st i,.dotst::before{content:"";display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--up)}.st i.off,.dotst.err::before{background:var(--crit)}.dotst.busy::before{background:var(--mute)}
+.dotst{font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.box h3{margin:0 0 8px;font-size:15px}
+.btnlike{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 14px;cursor:pointer;margin:0;font-size:15px;color:var(--ink);background:var(--bg)}.btnlike:hover{background:var(--hover)}
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt2>*{width:100%;margin:0}
+@media(max-width:640px){.pc-only{display:none}}
 .mbr{display:none}@media(max-width:640px){.mbr{display:inline}}
 .lkdot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--c3);margin-left:4px}
 /* 분류별 12개월 미니 그래프 */
@@ -752,9 +762,10 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <details class="sec" id="noti" data-keep><summary><h2>폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
-    <div class="scroll" style="margin-top:8px"><table class="stack" id="notiTable"></table></div>
-    <div class="row" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">앱 알림</button><button id="btnNotiSms">문자 번호</button><span class="sp"></span><button class="q" id="btnNotiTest">원문 시험</button></div>
-    <p class="small mute" style="margin-top:6px">목록에 있는 것만 읽어요. 포함 단어는 하나라도 있으면 읽고, 제외 단어가 있으면 안 읽어요.</p>
+    <p class="small mute" style="margin:12px 0 8px">목록에 있는 것만 읽어요. 줄을 눌러 고쳐요.</p>
+    <div class="slist" id="notiList"></div>
+    <div class="bt2" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">앱 알림 추가</button><button id="btnNotiSms">문자 번호 추가</button></div>
+    <div class="srow tst"><span class="small mute">알림 원문이 잘 읽히는지 확인</span><button id="btnNotiTest">Test</button></div>
     </details>
 
     <details class="sec" id="secPay"><summary><h2>결제수단 <span class="r"><button id="btnAddAcc">결제수단 추가</button></span></h2></summary>
@@ -776,24 +787,24 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     </details>
 
     <details class="sec" id="sync"><summary><h2>연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
-    <h3 style="margin-top:6px">구글 드라이브 동기화</h3>
-    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">지금 맞추기</button><button id="btnSyncEdit">주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
-    <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">드라이브 ‘머니 노트/data.json’에 바로 저장, 매일 새벽 백업.</p>
+    <div class="box"><h3>구글 드라이브 동기화</h3>
+    <div id="syncOnRow" hidden><div class="srow"><span class="dotst" id="syncState"></span><button id="btnSyncNow">지금 맞추기</button></div>
+    <p class="small mute" id="syncOnNote" style="margin:4px 0 0">바로 저장되고, 매일 새벽 백업돼요.</p>
+    <div class="row" style="margin-top:6px"><button class="q" id="btnSyncEdit">주소·비밀키 바꾸기</button><button class="q" id="btnSyncOff" style="color:var(--crit)">연결 끊기</button></div></div>
     <div id="syncForm">
     <div class="callout b" id="syncCallout"><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">연결하기</button></div>
-    </div>
-    <h3 style="margin-top:22px">백업과 복원</h3>
-    <p class="small mute" style="margin-top:-4px">백업: <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a> ‘머니 노트 › 백업’(최근 60개) → 내려받아 ‘파일로 복원’.</p>
-    <div class="row">
+    </div></div>
+    <div class="box"><h3>백업과 복원</h3>
+    <p class="small mute" style="margin-top:-4px"><a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">드라이브 백업 폴더</a>에 최근 60개가 있어요.</p>
+    <div class="bt2">
       <button id="btnExport">JSON 파일 저장</button>
-      <label class="small mute" style="flex:1 1 260px;margin:0">파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
+      <label class="btnlike">파일로 복원<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
     </div>
-    <p class="small mute" style="margin-top:8px">복원하면 지금 데이터와 드라이브 data.json을 덮어써요.</p>
-    <h3 style="margin-top:22px">되돌리기·초기화</h3>
-    <div class="row"><button id="btnUndo" disabled>되돌리기</button><button id="btnClear" style="color:var(--down)">모든 데이터 지우기</button></div>
-    <p class="small mute">되돌리기: Ctrl+Z</p>
+    <p class="small mute" style="margin:6px 0 0">복원하면 지금 데이터를 덮어써요.</p></div>
+    <div class="box"><h3>되돌리기·초기화</h3>
+    <div class="bt2"><button id="btnUndo" disabled>되돌리기 <span class="small mute pc-only">Ctrl+Z</span></button><button id="btnClear" style="color:var(--crit)">모든 데이터 지우기</button></div></div>
     </details>
   </div>
 </section>
@@ -1393,8 +1404,8 @@ function syncStatus(st) {
     : syncState === 'busy' ? '드라이브와 맞추는 중…'
     : syncState === 'err' ? '드라이브 연결 안 됨 · 이 기기에 저장됨'
     : S.dirty ? '보낼 변경 있음' : '드라이브에 저장됨' + (S.at ? ' · ' + tm(S.at) : '');
-  const box = $('#syncState'); if (box) box.textContent = el.textContent;
-  const sum = $('#syncSum'); if (sum) sum.textContent = syncOn() ? el.textContent : '☁️ 연결 안 됨';
+  const box = $('#syncState'); if (box) { box.textContent = el.textContent; box.className = 'dotst ' + (syncState === 'err' ? 'err' : syncState === 'busy' ? 'busy' : ''); }
+  const sum = $('#syncSum'); if (sum) sum.textContent = syncOn() ? el.textContent : '연결 안 됨';
 }
 /* 폰이 보낸 원문 → 확인 대기 항목. 읽을 수 없는 글(광고 등)은 버립니다 */
 const doneInbox = id => { S.done = [...(S.done || []).filter(x => x !== id), id].slice(-300); saveS(); }; // 추가·삭제한 원문: 드라이브에서 지워지기 전에 또 받아도 다시 안 넣음
@@ -2231,19 +2242,14 @@ function renderNoti() {
   $('#notiN').textContent = D.noti.length ? D.noti.length + '개' : '';
   let st = '';
   if (APP) {
-    const i = appInfo(), ok = (on, lab, btn, act) => on ? `<span>✅ ${lab}</span>` : `<span>⚠️ ${lab} 꺼짐</span><button class="q" data-noti-act="${act}">${btn}</button>`;
-    st = `<div class="row" style="gap:6px 12px">${ok(i.noti, '알림 읽기', '켜기', 'noti')}${ok(i.sms, '문자 읽기', '허용', 'sms')}${i.pending ? `<span class="mute small">보낼 원문 ${i.pending}건</span>` : ''}</div>` +
+    const i = appInfo(), ok = (on, lab, btn, act) => `<div title="${lab} ${on ? '켜짐' : '꺼짐'}"><i class="${on ? '' : 'off'}"></i><span>${lab}${on ? ' <span class="small mute">켜짐</span>' : ''}</span>${on ? '' : `<button data-noti-act="${act}">${btn}</button>`}</div>`;
+    st = `<div class="st">${ok(i.noti, '알림', '켜기', 'noti')}${ok(i.sms, '문자', '허용', 'sms')}</div>${i.pending ? `<p class="small mute" style="margin:6px 0 0">보낼 원문 ${i.pending}건</p>` : ''}` +
       (!i.noti || !i.sms ? `<p class="small mute" style="margin:6px 0 0">회색으로 막히면 <button class="q" data-noti-act="info" style="min-height:22px;padding:0 4px">앱 정보</button> › ⋮ › ‘제한된 설정 허용’ 후 다시.</p>` : '');
   } else st = `<p class="small mute" style="margin:0">켜기·끄기는 폰 앱에서. 목록은 여기서도 고칠 수 있어요.</p>`;
   $('#notiState').innerHTML = st;
   const accOpts = sel => `<option value="">자동</option>` + D.accounts.map(a => `<option value="${esc(a.name)}"${a.name === sel ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (sel && !D.accounts.some(a => a.name === sel) ? `<option selected>${esc(sel)}</option>` : '');
-  $('#notiTable').innerHTML = D.noti.length ? `<thead><tr><th>읽을 앱·번호</th><th>포함 단어</th><th>제외 단어</th><th>결제수단</th><th></th></tr></thead><tbody>` + D.noti.map(r => `<tr>
-      <td><span title="${esc(r.key)}">${r.t === 'sms' ? '💬' : '🔔'} ${esc(r.name || r.key)}</span>${r.t === 'sms' ? ` <span class="mute small">${esc(r.key)}</span>` : ''}</td>
-      <td><input value="${esc(r.must)}" data-nr="${esc(r.id)}:must" placeholder="(전부)" aria-label="포함 단어" style="min-width:7em"></td>
-      <td><input value="${esc(r.not)}" data-nr="${esc(r.id)}:not" placeholder="(없음)" aria-label="제외 단어" style="min-width:7em"></td>
-      <td><select data-nr="${esc(r.id)}:account" aria-label="결제수단">${accOpts(r.account)}</select></td>
-      <td class="a"><button class="q" data-del-noti="${esc(r.id)}" aria-label="삭제">삭제</button></td></tr>`).join('') + '</tbody>'
-    : '<tbody><tr><td><div class="empty">아직 읽는 앱이 없어요. 아래에서 추가하세요.</div></td></tr></tbody>';
+  $('#notiList').innerHTML = D.noti.length ? D.noti.map(r => `<button type="button" data-edit-noti="${esc(r.id)}"><span class="nm">${r.t === 'sms' ? '💬' : '🔔'} ${esc(r.name || r.key)}${r.t === 'sms' ? ` <span class="small mute" style="font-weight:400">${esc(r.key)}</span>` : ''}</span><span class="sb">${[r.must ? '포함 ' + r.must : '전부 읽기', r.not ? '제외 ' + r.not : ''].filter(Boolean).join(' · ')}</span><span class="rv small mute">${esc(r.account || '결제수단 자동')}</span></button>`).join('')
+    : '<div class="empty small mute">아직 읽는 앱이 없어요. 아래에서 추가하세요.</div>';
 }
 async function addNotiApp() {
   let list = []; if (APP) try { list = JSON.parse(APP.apps() || '[]'); } catch {}
@@ -2629,6 +2635,14 @@ document.addEventListener('click', async e => {
     const r = await dialog({ title: a.name, text: n ? `내역 ${n}건에서 쓰고 있어요.` : '', fields: [{ id: 'type', label: '종류', type: 'select', options: Object.entries(ACC_TYPES), value: a.type }], extra: '삭제' });
     if (r?._extra) { if (n) return toast(`내역 ${n}건에서 쓰고 있어서 지울 수 없어요`); return commit(d => d.accounts = d.accounts.filter(x => x.name !== a.name)); }
     if (r) commit(d => { const x = d.accounts.find(y => y.name === a.name); if (x) x.type = r.type; });
+    return;
+  }
+  if (ds.editNoti) { // 폰 알림 읽기: 포함·제외 단어·결제수단·삭제
+    const r0 = D.noti.find(x => x.id === ds.editNoti); if (!r0) return;
+    const accOpts = `<option value="">자동</option>` + D.accounts.map(a => `<option value="${esc(a.name)}"${a.name === r0.account ? ' selected' : ''}>${esc(a.name)}</option>`).join('') + (r0.account && !D.accounts.some(a => a.name === r0.account) ? `<option selected>${esc(r0.account)}</option>` : '');
+    const r = await dialog({ title: r0.name || r0.key, text: r0.t === 'sms' ? `문자 ${r0.key}` : '앱 알림', fields: [{ id: 'must', label: '포함 단어 (쉼표, 비우면 전부)', value: r0.must }, { id: 'not', label: '제외 단어 (쉼표)', value: r0.not }, { id: 'account', label: '결제수단', html: accOpts }], extra: '삭제' });
+    if (r?._extra) return commit(d => d.noti = d.noti.filter(x => x.id !== r0.id));
+    if (r) commit(d => { const x = d.noti.find(y => y.id === r0.id); if (x) Object.assign(x, { must: r.must.trim(), not: r.not.trim(), account: r.account }); });
     return;
   }
   if (ds.delAcc) { const n = D.transactions.filter(t => t.account === ds.delAcc).length; if (n) return toast(`내역 ${n}건에서 쓰고 있어서 지울 수 없어요`); }
