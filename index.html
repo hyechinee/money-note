@@ -354,6 +354,7 @@ td input.num{text-align:right;max-width:9.5em}
 .acc li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc li>span:first-child:not(.pill){color:var(--mute);font-size:13px}
 .acc li.lk{margin-top:4px}.pill{display:inline-block;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.mbr{display:none}@media(max-width:640px){.mbr{display:inline}}
 .lkdot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--c3);margin-left:4px}
 /* 분류별 12개월 미니 그래프 */
 .spk{display:grid}
@@ -581,7 +582,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
   <a href="#data"><span class="e"><svg class="ico ic-data" viewBox="0 0 24 24" aria-hidden="true"><circle class="s" cx="12" cy="12" r="7"/><g class="l"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></g></svg></span>데이터·설정</a>
   <div class="grow"></div>
   <div class="foot">
-    <span id="saveInfo">💾 이 브라우저에 저장됨</span>
+    <span id="saveInfo">이 브라우저에 저장됨</span>
   </div>
 </aside>
 
@@ -653,7 +654,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <button class="pri" type="submit">추가</button>
     </form>
     
-    <p class="small mute" style="margin-top:8px">내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
+    <p class="small mute" style="margin-top:8px">내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장<br class="mbr"> → 연말정산 자동 반영</p>
 
     <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
     <div class="row" style="margin-bottom:10px">
@@ -681,7 +682,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <div>
         <h2>종목 지도 <span class="r"><select id="tmSel" style="width:auto;max-width:13em" aria-label="종목 지도 범위"></select></span></h2>
         <div class="tmap" id="tmap"></div>
-        <div class="legend" style="margin-top:8px"><span><i class="sw" style="background:var(--rise)"></i>수익</span><span><i class="sw" style="background:var(--fall)"></i>손실</span><span class="small">· 크기는 평가금액, 색이 진할수록 수익률이 커요</span></div>
+        <div class="legend" style="margin-top:8px"><span><i class="sw" style="background:var(--rise)"></i>수익</span><span><i class="sw" style="background:var(--fall)"></i>손실</span></div>
       </div>
     </div>
 
@@ -690,7 +691,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="acgrid" id="acCards"></div>
 
     <details class="sec" id="secHold" open data-keep data-mclose><summary>    <h2>보유 종목 <span class="r row"><button class="pri" id="btnAddH">종목 추가</button></span></h2></summary>
-    <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동 (국내 6자리 코드, 미국 티커).</p>
+    <p class="small mute" style="margin-top:-4px">현재가·환율은 열 때와 5분마다 자동.</p>
     <div class="row" style="margin-bottom:8px"><select id="hFilter" style="width:auto;flex:0 1 260px"></select></div>
     <div class="scroll"><table class="stack" id="hTable"></table></div>
     </details>
@@ -741,7 +742,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <h1>데이터·설정</h1>
 
     <details class="sec"><summary><h2>자동 분류 규칙 <span class="r row"><span class="mute small" id="ruleN"></span><button id="btnAddRule">규칙 추가</button></span></h2></summary>
-    <p class="small mute" style="margin-top:-4px">내용(가맹점)에 단어가 들어 있으면 그 분류로 넣어요. 눌러서 고치기.</p>
+    <p class="small mute" style="margin-top:-4px">내용(가맹점)에 단어가 들어 있으면 그 분류로 넣어요.</p>
     <div id="ruleList" class="rules"></div>
     </details>
 
@@ -772,22 +773,22 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <details class="sec" id="sync"><summary><h2>연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
     <h3 style="margin-top:6px">구글 드라이브 동기화</h3>
-    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">🔄 지금 맞추기</button><button id="btnSyncEdit">⚙️ 주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
+    <div class="row" id="syncOnRow" hidden><span id="syncState"></span><span class="sp"></span><button id="btnSyncNow">지금 맞추기</button><button id="btnSyncEdit">주소·비밀키 바꾸기</button><button id="btnSyncOff">연결 끊기</button></div>
     <p class="small mute" id="syncOnNote" hidden style="margin-top:6px">드라이브 ‘머니 노트/data.json’에 바로 저장, 매일 새벽 백업.</p>
     <div id="syncForm">
-    <div class="callout b" id="syncCallout"><span class="ci">☁️</span><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
+    <div class="callout b" id="syncCallout"><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">연결하기</button></div>
     </div>
     <h3 style="margin-top:22px">백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px">백업: <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">구글 드라이브</a> ‘머니 노트 › 백업’(최근 60개) → 내려받아 ‘파일로 복원’.</p>
     <div class="row">
-      <button id="btnExport">⬇️ JSON 파일 저장</button>
-      <label class="small mute" style="flex:1 1 260px;margin:0">📂 파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
+      <button id="btnExport">JSON 파일 저장</button>
+      <label class="small mute" style="flex:1 1 260px;margin:0">파일로 복원<input type="file" id="fileImport" accept=".json,application/json" style="width:100%"></label>
     </div>
     <p class="small mute" style="margin-top:8px">복원하면 지금 데이터와 드라이브 data.json을 덮어써요.</p>
     <h3 style="margin-top:22px">되돌리기·초기화</h3>
-    <div class="row"><button id="btnUndo" disabled>↩️ 되돌리기</button><button id="btnClear" style="color:var(--down)">🗑️ 모든 데이터 지우기</button></div>
+    <div class="row"><button id="btnUndo" disabled>되돌리기</button><button id="btnClear" style="color:var(--down)">모든 데이터 지우기</button></div>
     <p class="small mute">되돌리기: Ctrl+Z</p>
     </details>
   </div>
@@ -1384,10 +1385,10 @@ function syncStatus(st) {
   if (st !== undefined) syncState = st;
   const el = $('#saveInfo'); if (!el) return;
   const tm = s => s ? new Date(s).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
-  el.textContent = !syncOn() ? '💾 이 브라우저에 저장됨' + (S.lt ? ' · ' + tm(S.lt) : '')
-    : syncState === 'busy' ? '☁️ 드라이브와 맞추는 중…'
-    : syncState === 'err' ? '⚠️ 드라이브 연결 안 됨 · 이 기기에 저장됨'
-    : S.dirty ? '☁️ 보낼 변경 있음' : '☁️ 드라이브에 저장됨' + (S.at ? ' · ' + tm(S.at) : '');
+  el.textContent = !syncOn() ? '이 브라우저에 저장됨' + (S.lt ? ' · ' + tm(S.lt) : '')
+    : syncState === 'busy' ? '드라이브와 맞추는 중…'
+    : syncState === 'err' ? '드라이브 연결 안 됨 · 이 기기에 저장됨'
+    : S.dirty ? '보낼 변경 있음' : '드라이브에 저장됨' + (S.at ? ' · ' + tm(S.at) : '');
   const box = $('#syncState'); if (box) box.textContent = el.textContent;
   const sum = $('#syncSum'); if (sum) sum.textContent = syncOn() ? el.textContent : '☁️ 연결 안 됨';
 }
@@ -1483,7 +1484,7 @@ function renderSync() {
   if (!on) UI.syncEdit = false;
   $('#syncOnRow').hidden = $('#syncOnNote').hidden = !on; // 연결되면 상태 한 줄만, 주소·비밀키 칸은 ‘바꾸기’를 눌러야 보여요
   $('#syncForm').hidden = on && !UI.syncEdit;
-  $('#btnSyncEdit').textContent = UI.syncEdit ? '닫기' : '⚙️ 주소·비밀키 바꾸기';
+  $('#btnSyncEdit').textContent = UI.syncEdit ? '닫기' : '주소·비밀키 바꾸기';
   $('#btnSyncOn').textContent = on ? '다시 연결' : '연결하기';
   $('#syncCallout').hidden = on;
   if (UI.linkOn !== on) { $('#sync').open = !on; UI.linkOn = on; } // 연결 안 됐을 때만 펼쳐 둬요
@@ -1920,7 +1921,7 @@ function renderHousing() {
 function renderAcMonth() {
   const cur = thisMonth(), Y = UI.mYearA && UI.mYearA < thisYear() ? UI.mYearA : thisYear(), months = Array.from({ length: 12 }, (_, i) => `${Y}-${pad(i + 1)}`);
   $('#mRange').textContent = `${Y}년`;
-  $('#mHelp').textContent = `칸을 누르면 그 달 납입액·월말 평가액 입력, 계좌 이름을 누르면 설정. 이번 달 평가액은 자동.${D.accts.some(a => a.link) ? ' 📒 = 가계부에서 자동으로 들어온 돈.' : ''}`;
+  $('#mHelp').innerHTML = `칸: 납입액·월말 평가액 입력 · 계좌 이름: 설정${D.accts.some(a => a.link) ? ' · <i class="lkdot" style="margin:0 3px 1px 0"></i>가계부 연결' : ''} · <b style="color:var(--c1)">진한 숫자</b>는 직접 입력`;
   $$('[data-mshift="12"]').forEach(b => b.disabled = Y >= thisYear());
   if (!D.accts.length) { $('#acMonth').innerHTML = '<tbody><tr><td><div class="empty">계좌를 먼저 추가하세요.</div></td></tr></tbody>'; return; }
   const colTot = months.map(() => 0);
