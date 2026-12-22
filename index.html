@@ -121,6 +121,7 @@ details.sec>summary:hover h2{opacity:.8}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 @media(max-width:860px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1240px){.g2.hpanels,.g2.invtop{grid-template-columns:minmax(0,1fr)}} /* 좁은 PC 창: 나란히 두면 분포 목록 글자가 잘림 */
 .box{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
 
 /* KPI 카드 (노션 갤러리 느낌) */
@@ -141,6 +142,7 @@ details.sec>summary:hover h2{opacity:.8}
 .callouts{display:grid;gap:8px}
 .callout p{margin:0}
 /* 줄을 누르면 수정 창 (수정·삭제 버튼 대신) */
+#txList td:first-child{white-space:nowrap}
 tr[data-edit-tx],tr[data-edit-h],tr[data-edit-l]{cursor:pointer}
 tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:var(--hover)}
 /* ===== 폰 다듬기 (2026-12-21) ===== */
@@ -511,8 +513,8 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 .hpanel>.hbody{flex:1;display:flex;flex-direction:column;justify-content:center}
 .hpanel>.hfoot{margin:14px 0 0}
 .hpanels .bars{gap:12px}
-@media(min-width:861px){.hpanels{column-gap:64px}.hpanels .donutwrap{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px}.hpanels>.hpanel+.hpanel{position:relative}.hpanels>.hpanel+.hpanel::before{content:'';position:absolute;left:-32px;top:40px;bottom:0;border-left:1px solid var(--line)}}
-@media(max-width:860px){.hpanels>.hpanel+.hpanel{border-top:1px solid var(--line);margin-top:24px}}
+@media(min-width:1241px){.hpanels{column-gap:64px}.hpanels .donutwrap{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px}.hpanels>.hpanel+.hpanel{position:relative}.hpanels>.hpanel+.hpanel::before{content:'';position:absolute;left:-32px;top:40px;bottom:0;border-left:1px solid var(--line)}}
+@media(max-width:1240px){.hpanels>.hpanel+.hpanel{border-top:1px solid var(--line);margin-top:24px}}
 
 /* 세그먼트 버튼 */
 .seg{display:inline-flex;background:var(--call);border-radius:8px;padding:3px;gap:2px}
@@ -527,7 +529,7 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 /* 입력 폼 */
 .quick{display:grid;grid-template-columns:max-content 9.2em minmax(6em,1fr) minmax(6em,.8fr) minmax(6em,.9fr) minmax(6em,1.6fr) auto;gap:8px;align-items:center}
 .quick .seg{height:42px;align-items:center;justify-self:start}.quick .seg button{min-height:34px;padding:0 12px}.quick>button{padding-inline:18px}
-@media(max-width:900px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
+@media(max-width:1060px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
 @media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo{grid-column:1/-1}.quick>button{grid-column:1/-1}}
 
 /* 토글 (노션 토글) */
@@ -1442,7 +1444,7 @@ async function syncNow(opt = {}) {
       if (!S.dirty && !ack.length) break;
       S.sentAt = D.updatedAt; saveS(); // 보낸 내용 표시: 응답을 못 받아도 다음에 '내가 보낸 것'인지 알아봄
       const p = await api('push', { data: D, base: S.rev, ack });
-      if (p.ok) { S.rev = p.rev; if (D.updatedAt === S.sentAt) S.dirty = false; else { S.soft = false; syncAgain = true; } /* 보내는 사이에 또 바꿨으면 한 번 더 보냄 */ if (items.length) { toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`); if (!$('#rev').open) setTimeout(openReview, 300); } break; }
+      if (p.ok) { S.rev = p.rev; if (D.updatedAt === S.sentAt) S.dirty = false; else { S.soft = false; syncAgain = true; } /* 보내는 사이에 또 바꿨으면 한 번 더 보냄 */ if (items.length) { toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`); if (!$('#rev').open) setTimeout(autoReview, 300); } break; }
       if (!p.conflict) throw new Error(p.error || '저장 실패');
       r = p; // 그 사이 다른 기기가 저장함: 다시 맞춤
     }
@@ -1538,7 +1540,7 @@ function appTake() {
   if (!items.length) return;
   commit(d => d.inbox.push(...items), { keepSample: true });
   toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`);
-  if (!$('#rev').open) setTimeout(openReview, 300);
+  if (!$('#rev').open) setTimeout(autoReview, 300);
 }
 /* 폰 앱이 새 원문이 생기거나 권한이 바뀌면 부름 */
 window.mnNative = what => { if (what === 'perm') { if (UI.view === 'data') renderNoti(); return; } appTake(); syncNow(); };
@@ -1782,6 +1784,8 @@ function renderFlow() {
 
 /* ---------- 확인 대기 목록 (폰 문자·알림에서 읽은 항목) ---------- */
 const isDup = it => !it.cancel && D.transactions.some(t => t.type === 'expense' && t.date === it.date && t.amount === it.amount);
+// 저절로 여는 확인 팝업: 다른 팝업을 쓰는 중이면 그게 닫힌 뒤에
+function autoReview() { if (!D.inbox.length || $('#rev').open) return; const g = $('#dlg'); if (g.open) g.addEventListener('close', () => setTimeout(autoReview, 300), { once: true }); else openReview(); }
 function openReview() { if (!D.inbox.length) return toast('확인할 내역이 없어요 👍'); renderReview(); if (!$('#rev').open) $('#rev').showModal(); }
 function renderReview() {
   if (!D.inbox.length) { $('#rev').close(); return; }
@@ -2757,7 +2761,7 @@ reindex(); upsertSnapshot(D); writeLocal(true); fixSave();
 }
 route();
 appTake();
-if (D.inbox.length) setTimeout(openReview, 400);
+if (D.inbox.length) setTimeout(autoReview, 400);
 syncNow();
 }
 </script>
