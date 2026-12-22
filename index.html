@@ -2170,7 +2170,7 @@ function renderTaxHist(t, refund) {
   const now = t ? `<tr class="now"><td><b>${taxYear()} 예상</b></td><td class="n">${won(t.g)}</td><td class="n">${won(t.total)}</td><td class="n">${won(Math.round(paidOf() * 1.1))}</td><td class="n"><b>${rf(refund)}</b></td><td class="n">${(t.total / t.g * 100).toFixed(1)}%</td></tr>` : '';
   $('#tHist').innerHTML = `<thead><tr><th>연도</th><th class="n">총급여</th><th class="n">결정세액</th><th class="n">기납부세액</th><th class="n">환급</th><th class="n">실효세율</th></tr></thead><tbody>${now}` +
     years.map(y => { const h = H[y] || {}; return `<tr><td>${y}</td>${cell(y, 'gross', h.gross)}${cell(y, 'decided', h.decided)}${cell(y, 'paid', h.paid)}<td class="n">${rf(histRefund(h))}</td><td class="n">${h.gross && h.decided != null ? (h.decided / h.gross * 100).toFixed(1) + '%' : '<span class="mute">·</span>'}</td></tr>`; }).join('') +
-    `</tbody><tfoot><tr><td colspan="6" class="small mute">원천징수영수증의 소득세+지방소득세 합계로 넣기. 환급 = 기납부 − 결정.</td></tr></tfoot>`;
+    `</tbody>`;
 }
 /* 공제 항목 카드: 한도 막대 + 금액 입력 + 채우면 더 받는 돈 */
 function renderTaxItems(t) {
