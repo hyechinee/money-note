@@ -653,11 +653,11 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <button class="pri" type="submit">추가</button>
     </form>
     
-    <p class="small mute" style="margin-top:8px">💡 내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
+    <p class="small mute" style="margin-top:8px">내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장 → 연말정산 자동 반영</p>
 
     <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
     <div class="row" style="margin-bottom:10px">
-      <input id="txSearch" type="search" placeholder="🔎 내용·분류·결제수단 검색" style="flex:1 1 220px;width:auto">
+      <input id="txSearch" type="search" placeholder="내용·분류·결제수단 검색" style="flex:1 1 220px;width:auto">
       <select id="txFilter" style="flex:0 1 200px;width:auto"></select>
     </div>
     <div id="txList"></div>
@@ -1681,7 +1681,7 @@ function renderLedger() {
   if (!sel.value) sel.selectedIndex = 0;
   if (!$('#txDate').value) $('#txDate').value = todayStr();
   const op = (v, l) => `<option value="${esc(v)}"${v === UI.cat ? ' selected' : ''}>${esc(l)}</option>`, unk = [...new Set(D.transactions.filter(t => t.type === 'expense' && !CI.group[t.category]).map(t => t.category))];
-  $('#txFilter').innerHTML = op('', '🏷️ 모든 분류') + D.tree.map(g => `<optgroup label="${esc(g.emoji + ' ' + g.name)}">${op('g:' + g.name, `${g.emoji} ${g.name} 전체`)}${g.mids.map(m => op('m:' + m.name, `　${m.emoji} ${m.name}`) + m.subs.map(c => op(c, `　　${emo(c)} ${c}`)).join('')).join('')}</optgroup>`).join('') +
+  $('#txFilter').innerHTML = op('', '모든 분류') + D.tree.map(g => `<optgroup label="${esc(g.emoji + ' ' + g.name)}">${op('g:' + g.name, `${g.emoji} ${g.name} 전체`)}${g.mids.map(m => op('m:' + m.name, `　${m.emoji} ${m.name}`) + m.subs.map(c => op(c, `　　${emo(c)} ${c}`)).join('')).join('')}</optgroup>`).join('') +
     (unk.length ? `<optgroup label="❔ 미분류">${unk.map(c => op(c, `${emo(c)} ${c}`)).join('')}</optgroup>` : '') + `<optgroup label="💰 수입">${op('income', '💰 수입 전체')}${D.categories.income.map(c => op(c, `　${emo(c)} ${c}`)).join('')}</optgroup>`;
   const q = UI.q.trim().toLowerCase(), c = UI.cat;
   const match = t => !c || (c === 'income' ? t.type === 'income' : c.startsWith('g:') ? t.type === 'expense' && groupOf(t.category).name === c.slice(2) : c.startsWith('m:') ? t.type === 'expense' && midOf(t.category).name === c.slice(2) : t.category === c);
@@ -2295,7 +2295,7 @@ $('#flowTable').addEventListener('pointermove', flowTip); $('#flowTable').addEve
 $('#flowTable').addEventListener('pointerleave', hideTip);
 /* ---------- 폰: 기본 선택 창(화면 전체) 대신 작은 목록 ---------- */
 { const MOBI = matchMedia('(max-width:860px)'); let pick = null, t0 = null;
-  if (matchMedia('(max-width:600px)').matches) $('#txSearch').placeholder = '🔎 검색';
+  if (matchMedia('(max-width:600px)').matches) $('#txSearch').placeholder = '검색';
   const closePick = () => { pick?.remove(); pick = null; };
   const optH = o => `<button type="button" class="po${o.selected ? ' on' : ''}" data-v="${esc(o.value)}"${o.disabled ? ' disabled' : ''}>${esc(o.textContent)}</button>`;
   function openPick(sel) {
