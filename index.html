@@ -1837,8 +1837,8 @@ function fitNames() { if (!matchMedia('(max-width:640px)').matches) return; requ
 function renderInvest() {
   const n = netWorth(D), g = n.assets - n.cost, ym = thisMonth();
   const monthIn = D.accts.reduce((s, a) => s + acctFlows(a).filter(f => f.date.startsWith(ym)).reduce((x, f) => x + f.amount, 0), 0);
-  $('#iCards').innerHTML = [['총 평가액', wonK(n.assets) + '원', won(n.assets)], ['🧱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`],
-    ['📈 수익', `<span class="${g >= 0 ? 'rise' : 'fall'}">${g >= 0 ? '+' : ''}${wonK(g)}원</span>`, n.cost ? `원금 대비 ${pct(g / n.cost * 100)}` : ''], ['📥 이번 달 납입', won(monthIn), '가계부 연결 + 직접 기록']]
+  $('#iCards').innerHTML = [['총 평가액', wonK(n.assets) + '원', won(n.assets)], ['📈 수익', `<span class="${g >= 0 ? 'rise' : 'fall'}">${g >= 0 ? '+' : ''}${wonK(g)}원</span>`, n.cost ? `원금 대비 ${pct(g / n.cost * 100)}` : ''],
+    ['🧱 납입 원금', wonK(n.cost) + '원', `${won(n.cost)} · 계좌에 넣은 돈`], ['📥 이번 달 납입', won(monthIn), '가계부 연결 + 직접 기록']]
     .map(([k, v, s]) => `<div class="card"><div class="k">${noEmo(k)}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
   // 도넛: 계좌 유형별
