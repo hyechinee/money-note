@@ -364,7 +364,9 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 .st{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st>div{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:14px;min-width:0}.st>div>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st button{min-height:28px;padding:0 10px;font-size:13px}
 .st i,.dotst::before{content:"";display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--up)}.st i.off,.dotst.err::before{background:var(--crit)}.dotst.busy::before{background:var(--mute)}
 .dotst{font-size:14px;display:inline-flex;align-items:center;gap:7px}
-.box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.box h3{margin:0 0 8px;font-size:15px}
+.ibtn{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%}.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ibtn.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#sync[open] #syncSum{display:none}
+.sbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.sbox h3{margin:0 0 8px;font-size:15px}
 .btnlike{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 14px;cursor:pointer;margin:0;font-size:15px;color:var(--ink);background:var(--bg)}.btnlike:hover{background:var(--hover)}
 .bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt2>*{width:100%;margin:0}
 @media(max-width:640px){.pc-only{display:none}}
@@ -762,7 +764,7 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
 
     <details class="sec" id="noti" data-keep><summary><h2>폰 알림 읽기 <span class="r mute small" id="notiN"></span></h2></summary>
     <div id="notiState"></div>
-    <p class="small mute" style="margin:12px 0 8px">목록에 있는 것만 읽어요. 줄을 눌러 고쳐요.</p>
+    <p class="small mute" style="margin:12px 0 8px">목록에 있는 것만 읽어요.</p>
     <div class="slist" id="notiList"></div>
     <div class="bt2" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">앱 알림 추가</button><button id="btnNotiSms">문자 번호 추가</button></div>
     <div class="srow tst"><span class="small mute">알림 원문이 잘 읽히는지 확인</span><button id="btnNotiTest">Test</button></div>
@@ -787,23 +789,23 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     </details>
 
     <details class="sec" id="sync"><summary><h2>연동·백업 <span class="r mute small" id="syncSum"></span></h2></summary>
-    <div class="box"><h3>구글 드라이브 동기화</h3>
-    <div id="syncOnRow" hidden><div class="srow"><span class="dotst" id="syncState"></span><button id="btnSyncNow">지금 맞추기</button></div>
+    <div class="sbox"><h3>구글 드라이브 동기화</h3>
+    <div id="syncOnRow" hidden><div class="srow"><span class="dotst" id="syncState"></span><button class="ibtn" id="btnSyncNow" aria-label="지금 맞추기" title="지금 맞추기"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button></div>
     <p class="small mute" id="syncOnNote" style="margin:4px 0 0">바로 저장되고, 매일 새벽 백업돼요.</p>
-    <div class="row" style="margin-top:6px"><button class="q" id="btnSyncEdit">주소·비밀키 바꾸기</button><button class="q" id="btnSyncOff" style="color:var(--crit)">연결 끊기</button></div></div>
+    <div class="bt2" style="margin-top:8px"><button id="btnSyncEdit">주소·비밀키 바꾸기</button><button id="btnSyncOff" style="color:var(--crit)">연결 끊기</button></div></div>
     <div id="syncForm">
     <div class="callout b" id="syncCallout"><div><b>아직 이 기기에만 저장돼요.</b><br><span class="small">내 구글 드라이브에 ‘머니 노트 서버’(Apps Script)를 만들고, 받은 주소와 비밀키를 아래에 넣으면 폰과 PC가 같은 데이터를 써요. 만드는 법은 ‘설치안내.md’에 있어요.</span></div></div>
     <div class="row"><input id="syncUrl" placeholder="웹 앱 주소 (https://script.google.com/macros/s/…/exec)" style="flex:2 1 260px;width:auto" aria-label="웹 앱 주소"><input id="syncKey" type="password" placeholder="비밀키" style="flex:1 1 140px;width:auto" aria-label="비밀키" autocomplete="off"></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="btnSyncOn">연결하기</button></div>
     </div></div>
-    <div class="box"><h3>백업과 복원</h3>
+    <div class="sbox"><h3>백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px"><a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">드라이브 백업 폴더</a>에 최근 60개가 있어요.</p>
     <div class="bt2">
       <button id="btnExport">JSON 파일 저장</button>
       <label class="btnlike">파일로 복원<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
     </div>
     <p class="small mute" style="margin:6px 0 0">복원하면 지금 데이터를 덮어써요.</p></div>
-    <div class="box"><h3>되돌리기·초기화</h3>
+    <div class="sbox"><h3>되돌리기·초기화</h3>
     <div class="bt2"><button id="btnUndo" disabled>되돌리기 <span class="small mute pc-only">Ctrl+Z</span></button><button id="btnClear" style="color:var(--crit)">모든 데이터 지우기</button></div></div>
     </details>
   </div>
@@ -1404,7 +1406,7 @@ function syncStatus(st) {
     : syncState === 'busy' ? '드라이브와 맞추는 중…'
     : syncState === 'err' ? '드라이브 연결 안 됨 · 이 기기에 저장됨'
     : S.dirty ? '보낼 변경 있음' : '드라이브에 저장됨' + (S.at ? ' · ' + tm(S.at) : '');
-  const box = $('#syncState'); if (box) { box.textContent = el.textContent; box.className = 'dotst ' + (syncState === 'err' ? 'err' : syncState === 'busy' ? 'busy' : ''); }
+  const box = $('#syncState'); if (box) { box.textContent = el.textContent; box.className = 'dotst ' + (syncState === 'err' ? 'err' : syncState === 'busy' ? 'busy' : ''); $('#btnSyncNow')?.classList.toggle('spin', syncState === 'busy'); }
   const sum = $('#syncSum'); if (sum) sum.textContent = syncOn() ? el.textContent : '연결 안 됨';
 }
 /* 폰이 보낸 원문 → 확인 대기 항목. 읽을 수 없는 글(광고 등)은 버립니다 */
