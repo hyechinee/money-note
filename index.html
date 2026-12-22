@@ -2508,7 +2508,9 @@ document.addEventListener('click', async e => {
       { id: 'noDed', label: '🌏 카드 공제 제외 (해외 결제·면세점)', type: 'checkbox', value: noDedOf(t) }] });
     const fAmt = $('#f_amount'), fSplit = $('#f_split'), fMine = $('#f_mine'), fType = $('#f_type');
     const syncSplit = () => { const on = fType.value === 'expense'; fSplit.closest('label').hidden = !on; $('#f_noDed').closest('label').hidden = !on; fMine.closest('label').hidden = !on || !fSplit.checked; fMine.required = on && fSplit.checked; };
-    fSplit.onchange = () => { if (fSplit.checked && fMine.value === '') fMine.value = commaStr(Math.round(Math.abs(num(fAmt.value)) / 2)); syncSplit(); if (fSplit.checked) fMine.select(); };
+    const half = () => commaStr(Math.round(Math.abs(num(fAmt.value)) / 2)); let autoMine = '';
+    fSplit.onchange = () => { if (fSplit.checked) fMine.value = autoMine = half(); syncSplit(); };
+    fAmt.addEventListener('input', () => { if (fSplit.checked && fMine.value === autoMine) fMine.value = autoMine = half(); });
     $('#f_category').addEventListener('change', () => { const c = $('#f_category').value; if (D.categories.income.includes(c)) fType.value = 'income'; else if (CI.group[c]) fType.value = 'expense'; syncSplit(); });
     fType.onchange = syncSplit; syncSplit();
     const r = await rP;
