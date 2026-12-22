@@ -2119,7 +2119,7 @@ function renderTax() {
   // 카드 진행 막대
   const cap = t.floor + t.baseLim / .3, scale = Math.max(cap, t.cardTotal) * 1.08;
   const reachFull = t.dedRaw >= t.baseLim;
-  $('#tCardBar').innerHTML = `<div class="track" style="height:18px;margin:34px 0 8px"><div class="fill" style="width:${(t.cardTotal / scale * 100).toFixed(1)}%;background:${t.cardTotal < t.floor ? 'var(--cx)' : 'var(--c3)'}"></div>
+  $('#tCardBar').innerHTML = `<div class="track" style="height:18px;margin:34px 0 8px"><div class="fill" style="width:${(t.cardTotal / scale * 100).toFixed(1)}%;background:${t.cardTotal < t.floor ? 'var(--cx)' : 'var(--hb)'}"></div>
     <div class="mk" style="left:${(t.floor / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;bottom:22px;left:-3em;white-space:nowrap;font-size:12px">문턱 25% ${wonK(t.floor)}</span></div>
     <div class="mk" style="left:${(Math.min(cap, scale) / scale * 100).toFixed(1)}%"><span class="small" style="position:absolute;top:22px;right:-1em;white-space:nowrap;font-size:12px">한도 ${wonK(cap)}</span></div></div>
     <div class="csum"><div><span>${D.tax.basis === 'proj' && proj > 1 ? `연말 예상 사용액 <span class="nw">×${proj.toFixed(2)}</span>` : '카드 사용 합계'}</span><b>${won(t.cardTotal)}</b></div><div><span>공제액 · 한도 ${wonK(t.baseLim)}</span><b class="ac">${won(t.cardDed)}</b></div></div>`;
@@ -2198,11 +2198,11 @@ function renderTaxItems(t) {
     let bar = '', st = '';
     if (it.ok && it.lim) {
       const pct = Math.min(100, it.have / it.lim * 100), left = Math.max(0, it.lim - it.have), more = left ? gain(it.room || { [it.keys[0][0]]: left }) : 0;
-      bar = `<div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:${pct >= 100 ? 'var(--c3)' : 'var(--c1)'}"></div></div>`;
+      bar = `<div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:var(--hb)"></div></div>`;
       st = `<div class="st"><span>${wonK(it.have)} / ${wonK(it.lim)}</span><span>${left ? `${wonK(left)} 더 채우면 <b>+${wonK(more)}</b>` : '✅ 한도 다 채움'}</span></div>`;
     } else if (it.ok && it.floor) {
       const sc = Math.max(it.floor * 1.25, it.have), over = it.have > it.floor;
-      bar = `<div class="track"><div class="fill" style="width:${(it.have / sc * 100).toFixed(1)}%;background:${over ? 'var(--c3)' : 'var(--cx)'}"></div><div class="mk" style="left:${(it.floor / sc * 100).toFixed(1)}%"></div></div>`;
+      bar = `<div class="track"><div class="fill" style="width:${(it.have / sc * 100).toFixed(1)}%;background:${over ? 'var(--hb)' : 'var(--cx)'}"></div><div class="mk" style="left:${(it.floor / sc * 100).toFixed(1)}%"></div></div>`;
       st = `<div class="st"><span>${wonK(it.have)}</span><span>${over ? '문턱 넘음' : `문턱까지 ${wonK(it.floor - it.have)}`}</span></div>`;
     } else if (it.ok) st = `<div class="st"><span>${it.have ? wonK(it.have) : '기록 없음'}</span><span></span></div>`;
     return `<div class="ti${it.ok ? '' : ' off'}"><div class="h"><b>${it.e} ${it.n}</b><span class="gain">${it.ok ? (it.save >= 1 ? `−${won(it.save)}` : '<span class="mute small">0원</span>') : `<span class="mute small">${it.why}</span>`}</span></div>${bar}${st}<div class="ins">${ins}</div><div class="small mute">${it.note}</div></div>`;
