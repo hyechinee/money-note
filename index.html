@@ -768,7 +768,6 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div id="notiState"></div>
     <div class="slist" id="notiList" style="margin-top:12px"></div>
     <div class="bt2" id="notiBtns" style="margin-top:8px"><button id="btnNotiApp">앱 알림 추가</button><button id="btnNotiSms">문자 번호 추가</button></div>
-    <div class="srow tst"><span class="small mute">알림 원문이 잘 읽히는지 확인</span><button id="btnNotiTest">Test</button></div>
     </details>
 
     <details class="sec" id="secPay"><summary><h2>결제수단 <span class="r"><button id="btnAddAcc">결제수단 추가</button></span></h2></summary>
@@ -802,8 +801,8 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
     <div class="sbox"><h3>백업과 복원</h3>
     <p class="small mute" style="margin-top:-4px"><a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">드라이브 백업 폴더</a>에 최근 60개가 있어요.</p>
     <div class="bt2">
-      <button id="btnExport">JSON 파일 저장</button>
-      <label class="btnlike">파일로 복원<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+      <button id="btnExport">JSON 파일로 저장</button>
+      <label class="btnlike">JSON 파일 불러오기<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
     </div>
     <p class="small mute" style="margin:6px 0 0">복원하면 지금 데이터를 덮어써요.</p></div>
     <div class="sbox"><h3>되돌리기·초기화</h3>
@@ -2441,7 +2440,7 @@ $('#btnUndo').onclick = $('#btnUndo2').onclick = undo; // PC는 Ctrl+Z, 폰은 �
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $('#mYear').onchange = $('#mMon').onchange = () => { UI.month = `${$('#mYear').value}-${pad($('#mMon').value)}`; render(); };
 $('#btnInbox').onclick = openReview;
-$('#btnNotiApp').onclick = addNotiApp; $('#btnNotiSms').onclick = addNotiSms; $('#btnNotiTest').onclick = testNoti;
+$('#btnNotiApp').onclick = addNotiApp; $('#btnNotiSms').onclick = addNotiSms;
 
 // 기록하기
 /* 수입·저축투자 분류면 결제수단을 '계좌이체'로 먼저 채워 둠 (직접 쓴 값은 그대로) */
