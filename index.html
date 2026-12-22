@@ -234,7 +234,7 @@ tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:va
   .pg-icon{font-size:44px;margin-top:-26px}
   .page>h1{font-size:26px;margin:6px 0 2px}
   .page>h1+.cards,.page>h1+section,.page>h1+div:not(.row){margin-top:12px}
-  .page>.desc{font-size:13px;margin-bottom:12px}
+  .page>.desc{font-size:13px;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .htop{gap:10px}
   .htop>.cards{order:-1}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -283,7 +283,6 @@ label>input,label>select,label>textarea{color:var(--ink)}
 .tf select{text-align-last:right}
 .tf input[type=checkbox]{justify-self:end}
 .tf .u{color:var(--mute);font-size:13px}
-@media(max-width:640px){.tf{grid-template-columns:minmax(0,1fr) 8.6em 1.1em}.tf input:not([type=checkbox]){font-size:14px}.tf>span:first-child{white-space:normal}}
 .props.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:28px}
 .tis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .ti{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start;background:var(--bg)}
@@ -373,9 +372,8 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 #sync[open] #syncSum{display:none}
 .sbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}.sbox h3{margin:0 0 8px;font-size:15px}
 .btnlike{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 14px;cursor:pointer;margin:0;font-size:15px;color:var(--ink);background:var(--bg)}.btnlike:hover{background:var(--hover)}
-.bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt2>*{width:100%;margin:0;min-width:0;text-align:center}
-@media(max-width:640px){.bt2>button,.bt2>.btnlike{padding-inline:4px;font-size:14px;letter-spacing:-.02em}}
-@media(max-width:640px){.pc-only{display:none}.slist .nm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal}.slist .chip{margin-left:0;white-space:nowrap}}
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt2>*{width:100%;margin:0}
+@media(max-width:640px){.pc-only{display:none}}
 .mbr{display:none}@media(max-width:640px){.mbr{display:inline}}
 .lkdot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--c3);margin-left:4px}
 /* 분류별 12개월 미니 그래프 */
@@ -426,7 +424,7 @@ h3.sub{margin:20px 0 6px;font-size:15px}
   #lTable td:nth-child(4)::before{white-space:nowrap}
   #lTable td.a{position:absolute;right:0;bottom:6px}
   /* 보유 종목: 이름·평가금액 / 계좌·손익 / 수량·평단·현재가·수정 */
-  #hTable tr{grid-template-columns:minmax(60px,max-content) auto minmax(0,1fr) auto;grid-template-areas:"nm nm nm v" "tk tk tk pl" "q av cu cu";gap:3px 6px}#hTable td:nth-child(3){margin-right:8px}
+  #hTable tr{grid-template-columns:60px auto minmax(0,1fr) auto;grid-template-areas:"nm nm nm v" "tk tk tk pl" "q av cu cu";gap:3px 6px}#hTable td:nth-child(3){margin-right:8px}
   #hTable td:nth-child(4) .small{font-size:inherit;margin-left:3px}#hTable td:nth-child(4) .small::before{content:"("}#hTable td:nth-child(4) .small::after{content:")"}
   #hTable td:nth-child(1){display:contents}#hTable td:nth-child(1)>br{display:none}
   #hTable td:nth-child(1)>b{grid-area:nm;min-width:0;font-size:14.5px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -531,7 +529,7 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 /* 입력 폼 */
 .quick{display:grid;grid-template-columns:max-content 9.2em minmax(6em,1fr) minmax(6em,.8fr) minmax(6em,.9fr) minmax(6em,1.6fr) auto;gap:8px;align-items:center}
 .quick .seg{height:42px;align-items:center;justify-self:start}.quick .seg button{min-height:34px;padding:0 12px}.quick>button{padding-inline:18px}
-@media(max-width:1100px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
+@media(max-width:1060px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
 @media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo{grid-column:1/-1}.quick>button{grid-column:1/-1}}
 
 /* 토글 (노션 토글) */
@@ -1276,9 +1274,7 @@ function smsItem(text, d = D) {
   let date = todayStr();
   if (dm) { let yy = now.getFullYear(); const mo = Number(dm[1]), da = Number(dm[2]); if (mo > now.getMonth() + 1) yy--; if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) date = `${yy}-${pad(mo)}-${pad(da)}`; }
   const cm = raw.match(CARD_RE);
-  let account = cm ? (cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + (/체크/.test(raw) ? ' 체크카드' : '카드')) : '';
-  const known = d.accounts.find(a => account && a.name.replace(/\s/g, '').startsWith(account.replace(/\s|카드$/g, '')));
-  if (known) account = known.name;
+  const account = cm ? (cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + (/체크/.test(raw) ? ' 체크카드' : '카드')) : '';
   // 가맹점: 시간 뒤 ~ '누적' 앞, 없으면 금액/일시불 뒤. 카드 이름은 ‘○○카드’일 때만 지움 (가맹점 ‘카카오T’·‘현대백화점’은 남김)
   let tail = '';
   if (tm) tail = raw.slice(raw.indexOf(tm[0]) + tm[0].length);
@@ -1492,7 +1488,7 @@ async function fetchPrices(show) {
     }, { auto: true });
     const mk = [...miss].sort().join('|'), newMiss = mk !== (S.pMiss || ''); // 못 찾은 종목은 목록이 바뀔 때만 알려 줌
     S.pAt = r.at; S.pMiss = mk; saveS();
-    if (show || (miss.size && newMiss)) toast(`✅ 현재가 ${hit}개${r.usd ? ' · 환율' : ''} 업데이트${miss.size ? ` · 못 찾은 종목: ${[...miss].slice(0, 3).join(', ')}${miss.size > 3 ? ' …' : ''} (종목을 눌러 코드를 ‘거래소:코드’로 바꿔 보세요)` : ''}`);
+    if (show || (miss.size && newMiss)) toast(`✅ 현재가 ${hit}개${r.usd ? ' · 환율' : ''} 업데이트${miss.size ? ` · 못 찾은 종목: ${[...miss].slice(0, 3).join(', ')}${miss.size > 3 ? ' …' : ''} (✏️에서 코드를 ‘거래소:코드’로 바꿔 보세요)` : ''}`);
   } catch (e) { if (show) toast('⚠️ 현재가를 못 가져왔어요: ' + e.message); }
 }
 let pBusy = false, pOpened = false;
@@ -2108,7 +2104,7 @@ function renderTax() {
   const T = D.tax, g = num(T.salary);
   $$('[data-basis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.basis === T.basis));
   if (!g) {
-    $('#tCards').innerHTML = ''; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>아래 ‘기본 정보’에 총급여를 넣어 주세요.</b> 나머지는 가계부에서 채워요.</div></div>';
+    $('#tCards').innerHTML = ''; $('#tTips').innerHTML = '<div class="callout b"><span class="ci">👋</span><div><b>아래 ‘⚙️ 기본 정보’에 총급여를 넣어 주세요.</b> 나머지는 가계부에서 채워요.</div></div>';
     $('#tCardBar').innerHTML = ''; $('#tCardTable').innerHTML = ''; $('#tHits').innerHTML = ''; $('#tItems').innerHTML = ''; $('#tItemsOff').innerHTML = ''; $('#tSteps').innerHTML = ''; $('#tItemSum').textContent = '';
     $('#taxBaseBox').innerHTML = taxBaseHtml(); $('#taxbase').open = true; renderTaxHist(null); return;
   }
@@ -2246,7 +2242,7 @@ function renderData() {
   }).join('') : '<div class="empty small mute">결제수단을 추가해 보세요.</div>';
   const rk = Object.entries(D.rules);
   $('#ruleN').textContent = rk.length + '개';
-  $('#ruleList').innerHTML = rk.length ? rk.sort((a, b) => (CI.expense.indexOf(a[1]) - CI.expense.indexOf(b[1])) || a[0].localeCompare(b[0], 'ko')).map(([k, c]) => `<button type="button" class="rule tag t${GROUP_TAG[CI.gi[groupOf(c).name] % GROUP_TAG.length] ?? 0}" data-edit-rule="${esc(k)}"><b>${esc(k)}</b><span class="mute">→</span>${esc(emo(c))} ${esc(c)}</button>`).join('') : '<span class="small mute">아직 규칙이 없어요. 내역을 고치면 자동으로 배우고, ‘규칙 추가’로 직접 넣을 수도 있어요.</span>';
+  $('#ruleList').innerHTML = rk.length ? rk.sort((a, b) => (CI.expense.indexOf(a[1]) - CI.expense.indexOf(b[1])) || a[0].localeCompare(b[0], 'ko')).map(([k, c]) => `<button type="button" class="rule tag t${GROUP_TAG[CI.gi[groupOf(c).name] % GROUP_TAG.length] ?? 0}" data-edit-rule="${esc(k)}"><b>${esc(k)}</b><span class="mute">→</span>${esc(emo(c))} ${esc(c)}</button>`).join('') : '<span class="small mute">아직 규칙이 없어요. 내역을 고치면 자동으로 배우고, ➕로 직접 넣을 수도 있어요.</span>';
 }
 /* ---------- 데이터·설정 › 폰 알림 읽기 (허용 목록) ---------- */
 function renderNoti() {
