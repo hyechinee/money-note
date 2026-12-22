@@ -361,6 +361,8 @@ td input.num{text-align:right;max-width:9.5em}
 h3.sub{margin:20px 0 6px;font-size:15px}
 .srow{display:flex;align-items:center;gap:10px;justify-content:space-between}.srow>button{flex:none}.srow>span{min-width:0}
 .tst{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+.va{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.va>button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;min-height:32px;font-size:14px;color:var(--ink);cursor:pointer}
+.sw2{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;flex:none;transition:background .2s}.sw2::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}.sw2.on{background:var(--up)}.sw2.on::after{left:19px}
 .st{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st>div{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;font-size:14px;min-width:0}.st>div>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st button{min-height:28px;padding:0 10px;font-size:13px}
 .st i,.dotst::before{content:"";display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--up)}.st i.off,.dotst.err::before{background:var(--crit)}.dotst.busy::before{background:var(--mute)}
 .dotst{font-size:14px;display:inline-flex;align-items:center;gap:7px}
@@ -2244,8 +2246,8 @@ function renderNoti() {
   $('#notiN').textContent = D.noti.length ? D.noti.length + '개' : '';
   let st = '';
   if (APP) {
-    const i = appInfo(), ok = (on, lab, btn, act) => `<div title="${lab} ${on ? '켜짐' : '꺼짐'}"><i class="${on ? '' : 'off'}"></i><span>${lab}${on ? ' <span class="small mute">켜짐</span>' : ''}</span>${on ? '' : `<button data-noti-act="${act}">${btn}</button>`}</div>`;
-    st = `<div class="st">${ok(i.noti, '알림', '켜기', 'noti')}${ok(i.sms, '문자', '허용', 'sms')}</div>${i.pending ? `<p class="small mute" style="margin:6px 0 0">보낼 원문 ${i.pending}건</p>` : ''}` +
+    const i = appInfo(), ok = (on, lab, act) => `<button type="button" role="switch" aria-checked="${on}" data-noti-act="${on && act === 'sms' ? 'info' : act}" title="${lab} ${on ? '켜짐 · 누르면 폰 설정' : '꺼짐 · 눌러서 켜기'}"><span class="sw2${on ? ' on' : ''}"></span>${lab}</button>`;
+    st = `<div class="va">${ok(i.noti, '🔔 알림 읽기', 'noti')}${ok(i.sms, '💬 문자 읽기', 'sms')}</div>${i.pending ? `<p class="small mute" style="margin:6px 0 0">보낼 원문 ${i.pending}건</p>` : ''}` +
       (!i.noti || !i.sms ? `<p class="small mute" style="margin:6px 0 0">회색으로 막히면 <button class="q" data-noti-act="info" style="min-height:22px;padding:0 4px">앱 정보</button> › ⋮ › ‘제한된 설정 허용’ 후 다시.</p>` : '');
   } else st = `<p class="small mute" style="margin:0">켜기·끄기는 폰 앱에서. 목록은 여기서도 고칠 수 있어요.</p>`;
   $('#notiState').innerHTML = st;
