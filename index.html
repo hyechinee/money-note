@@ -1274,9 +1274,7 @@ function smsItem(text, d = D) {
   let date = todayStr();
   if (dm) { let yy = now.getFullYear(); const mo = Number(dm[1]), da = Number(dm[2]); if (mo > now.getMonth() + 1) yy--; if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) date = `${yy}-${pad(mo)}-${pad(da)}`; }
   const cm = raw.match(CARD_RE);
-  let account = cm ? (cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + (/체크/.test(raw) ? ' 체크카드' : '카드')) : '';
-  const known = d.accounts.find(a => account && a.name.replace(/\s/g, '').startsWith(account.replace(/\s|카드$/g, '')));
-  if (known) account = known.name;
+  const account = cm ? (cm[1].replace(/^(KB)?국민$/, 'KB국민').replace('비씨', 'BC') + (/체크/.test(raw) ? ' 체크카드' : '카드')) : '';
   // 가맹점: 시간 뒤 ~ '누적' 앞, 없으면 금액/일시불 뒤. 카드 이름은 ‘○○카드’일 때만 지움 (가맹점 ‘카카오T’·‘현대백화점’은 남김)
   let tail = '';
   if (tm) tail = raw.slice(raw.indexOf(tm[0]) + tm[0].length);
@@ -1345,8 +1343,11 @@ function notiItem(x, d = D) {
   if (dt && dt[3]) time = `${pad(dt[3])}:${dt[4]}`; else if (tm) time = `${pad(tm[1])}:${tm[2]}`;
   const rule = notiRule(x, d);
   let account = rule && rule.account || it.account;
-  const known = !rule?.account && d.accounts.find(a => account && a.name.replace(/\s/g, '').startsWith(account.replace(/\s|카드$/g, '')));
-  if (known) account = known.name;
+  if (!rule?.account && account && !d.accounts.some(a => a.name === account)) { // 원문에 결제수단 이름이 통째로 있으면 그것, 없으면 같은 카드사가 하나일 때만 (여럿이면 비워서 직접 고르게)
+    const key = s => s.replace(/\s/g, ''), body = key(it.merchant ? flat.replace(it.merchant, '') : flat);
+    const same = d.accounts.filter(a => key(a.name).startsWith(account.replace(/\s|카드$/g, ''))), full = same.filter(a => body.includes(key(a.name))).sort((a, b) => b.name.length - a.name.length);
+    if (same.length) account = full[0]?.name || (same.length === 1 ? same[0].name : '');
+  }
   const merchant = it.merchant || '가맹점 확인 필요';
   return { id: x.id || uid(), date, time, amount: it.amount, merchant, account, category: guessCat(merchant, d), raw, src: 'sms', cancel: !!it.cancel };
 }
