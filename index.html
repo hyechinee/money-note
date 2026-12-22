@@ -1002,7 +1002,7 @@ function normalize(d) {
   o.fx = { USD: num(d.fx?.USD) || 1400, at: d.fx?.at || '' };
   const v4 = c => v < 4 && c === '월세 (대출금)' ? '전세대출 이자' : c;
   const rawTx = o.transactions; /* mine: 나눠 낸 결제에서 내 몫 (없으면 전액이 내 몫) */
-  o.transactions = o.transactions.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), type: t.type === 'income' ? 'income' : 'expense', category: v4(mapC(String(t.category || '기타'))), amount: Math.abs(num(t.amount)), memo: String(t.memo || ''), account: String(t.account || ''), src: t.src || '' })).map((t, i) => { const m = rawTx[i]?.mine; if (t.type === 'expense' && m != null && m !== '' && num(m) >= 0 && num(m) < t.amount) t.mine = Math.round(num(m)); return t; });
+  o.transactions = o.transactions.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), type: t.type === 'income' ? 'income' : 'expense', category: v4(mapC(String(t.category || '기타'))), amount: Math.abs(num(t.amount)), memo: String(t.memo || ''), account: String(t.account || ''), src: t.src || '' })).map((t, i) => { const m = rawTx[i]?.mine; if (t.type === 'expense' && m != null && m !== '' && num(m) >= 0 && num(m) < t.amount) t.mine = Math.round(num(m)); const nd = rawTx[i]?.noDed; if (t.type === 'expense' && typeof nd === 'boolean') t.noDed = nd; return t; });
   o.inbox = o.inbox.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), time: String(t.time || ''), amount: Math.abs(num(t.amount)), merchant: String(t.merchant || ''), account: String(t.account || ''), category: mapC(String(t.category || '기타')), raw: String(t.raw || ''), src: String(t.src || 'sms'), cancel: !!t.cancel }));
   o.holdings = o.holdings.map(h => ({ id: h.id || uid(), name: String(h.name || '이름 없음'), ticker: String(h.ticker || ''), account: String(h.account || '').trim() || '계좌 미지정', currency: h.currency === 'USD' ? 'USD' : 'KRW', sector: String(h.sector || ''), qty: num(h.qty), avgPrice: num(h.avgPrice), avgKrw: num(h.avgKrw), price: num(h.price), updatedAt: h.updatedAt || '', _cls: h.assetClass }));
   // 투자 계좌
@@ -1214,6 +1214,10 @@ const isSaving = c => !!CI.group[c]?.saving;
 const add2 = (o, k, v) => o[k] = (o[k] || 0) + v;
 /* 나눠 낸 결제: 통계에는 내 몫만, 연말정산·결제수단 사용액은 결제 전액(amount) */
 const mineOf = t => t.mine != null ? t.mine : t.amount;
+/* 카드 공제 제외(해외 사용·면세점): noDed 직접 지정이 우선, 없으면 내용 글자로 판단 */
+const NODED_RE = /\b(USD|EUR|JPY|CNY|GBP|HKD|SGD|AUD|CAD|CHF|THB|VND|TWD|PHP)\s*\d|해외|면세점|듀티\s?프리|duty\s?free/i;
+const autoNoDed = m => NODED_RE.test(m || '');
+const noDedOf = t => t.noDed ?? autoNoDed(t.memo);
 /* 한 달 합계: exp = 소비 (저축·투자 대분류 제외), save = 저축·투자, base = 저축 목표 기준 수입 (월급여) */
 function monthSum(ym) {
   let inc = 0, exp = 0, save = 0, shared = 0; const byCat = {}, byMid = {}, byGroup = {}, byInc = {};
@@ -1819,7 +1823,7 @@ function acceptItems(ids) {
         const i = d.transactions.findIndex(t => t.type === 'expense' && t.amount === it.amount && (t.date === it.date || mKey(t.memo) === mKey(it.merchant)));
         if (i >= 0) d.transactions.splice(i, 1); else miss++;
       } else {
-        d.transactions.push({ id: uid(), date: it.date, type: 'expense', category: it.category, amount: it.amount, memo: it.merchant, account: it.account, src: it.src });
+        d.transactions.push({ id: uid(), date: it.date, type: 'expense', category: it.category, amount: it.amount, memo: it.merchant, account: it.account, src: it.src, ...(autoNoDed(it.merchant) ? { noDed: true } : {}) });
         if (it.account && !d.accounts.some(a => a.name === it.account)) d.accounts.push({ name: it.account, type: guessAccType(it.account) });
         const k = mKey(it.merchant); if (k.length >= 2 && !/^[(（]/.test(k) && it.merchant !== '가맹점 확인 필요') d.rules[k] = it.category;
       }
@@ -2043,7 +2047,8 @@ function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
     if (has('pension', c)) r.pension += t.amount;
     if (has('jeonse', c)) r.jeonse += t.amount;
     if (has('housingSav', c)) r.housingSav += t.amount;
-    const card = ty !== 'none' && !isSaving(c) && !has('noCard', c) && !donate && !insure && !rent;
+    const cardOk = ty !== 'none' && !isSaving(c) && !has('noCard', c) && !donate && !insure && !rent, nd = cardOk && noDedOf(t), card = cardOk && !nd;
+    if (nd) hit('🌏 해외·면세점 (카드 공제 제외)');
     if (card) {
       if (has('transit', c)) r.transit += t.amount;
       else if (MARKET_RE.test(m) && !NOT_MARKET_RE.test(m)) { r.market += t.amount; hit('🥬 전통시장'); }
@@ -2499,16 +2504,17 @@ document.addEventListener('click', async e => {
       { id: 'category', label: '분류', html: `<optgroup label="💰 수입">${catOptions('income', t.category)}</optgroup>` + catOptions('expense', t.category, [t.category]) },
       { id: 'amount', label: '금액(원)', type: 'number', value: t.amount, required: true }, { id: 'memo', label: '내용', value: t.memo }, { id: 'account', label: '결제수단', value: t.account, list: 'acctList' },
       { id: 'split', label: '🤝 나눠 냄 (일부 돌려받음)', type: 'checkbox', value: t.mine != null },
-      { id: 'mine', label: '내 몫(원) · 통계엔 내 몫, 연말정산엔 전액', type: 'number', value: t.mine ?? '' }] });
+      { id: 'mine', label: '내 몫(원) · 통계엔 내 몫, 연말정산엔 전액', type: 'number', value: t.mine ?? '' },
+      { id: 'noDed', label: '🌏 카드 공제 제외 (해외 결제·면세점)', type: 'checkbox', value: noDedOf(t) }] });
     const fAmt = $('#f_amount'), fSplit = $('#f_split'), fMine = $('#f_mine'), fType = $('#f_type');
-    const syncSplit = () => { const on = fType.value === 'expense'; fSplit.closest('label').hidden = !on; fMine.closest('label').hidden = !on || !fSplit.checked; fMine.required = on && fSplit.checked; };
+    const syncSplit = () => { const on = fType.value === 'expense'; fSplit.closest('label').hidden = !on; $('#f_noDed').closest('label').hidden = !on; fMine.closest('label').hidden = !on || !fSplit.checked; fMine.required = on && fSplit.checked; };
     fSplit.onchange = () => { if (fSplit.checked && fMine.value === '') fMine.value = commaStr(Math.round(Math.abs(num(fAmt.value)) / 2)); syncSplit(); if (fSplit.checked) fMine.select(); };
     $('#f_category').addEventListener('change', () => { const c = $('#f_category').value; if (D.categories.income.includes(c)) fType.value = 'income'; else if (CI.group[c]) fType.value = 'expense'; syncSplit(); });
     fType.onchange = syncSplit; syncSplit();
     const r = await rP;
     if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r && r.split && r.type === 'expense' && Math.abs(r.mine) >= Math.abs(r.amount)) toast('내 몫이 결제 금액과 같거나 많아서 나눠 내지 않은 것으로 저장했어요');
-    if (r) commit(d => { const t = d.transactions.find(x => x.id === ds.editTx); if (!t) return toast('다른 기기에서 지운 내역이라 저장하지 못했어요'); const split = r.split, mine = Math.round(Math.abs(r.mine)); delete r.split; delete r.mine; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
+    if (r) commit(d => { const t = d.transactions.find(x => x.id === ds.editTx); if (!t) return toast('다른 기기에서 지운 내역이라 저장하지 못했어요'); const split = r.split, mine = Math.round(Math.abs(r.mine)), nd = !!r.noDed; delete r.split; delete r.mine; delete r.noDed; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.type === 'expense') t.noDed = nd; else delete t.noDed; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   }
   if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
   if (b.id === 'btnFx') {
