@@ -507,9 +507,8 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 .dlist b{font-weight:600;text-align:right;min-width:3.5em}
 .dlist .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dlist .amt{display:block;line-height:1.3}
-/* 홈 분포 목록: 이름·금액·비율 한 줄 */
-.dlist.inl div{grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px}.dlist.inl b{min-width:3.2em}.dlist.inl div>span{display:contents}.dlist.inl .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:860px){.dlist.inl .nm{font-size:14.5px}}
+/* 홈 분포 목록: 폰에서만 이름·금액·비율 한 줄 */
+@media(max-width:860px){.dlist.inl div{grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px}.dlist.inl b{min-width:3.2em}.dlist.inl .nm{font-size:14.5px}.dlist.inl div>span{display:contents}.dlist.inl .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}}
 .hpanel{display:flex;flex-direction:column}
 .hpanel>.hbody{flex:1;display:flex;flex-direction:column;justify-content:center}
 .hpanel>.hfoot{margin:14px 0 0}
