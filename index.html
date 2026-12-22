@@ -893,6 +893,7 @@ const GOALS_DEF = { savePct: 50, saveBase: ['월급여'] };
 const OLD_MAP = { '식비': '외식·배달', '카페·간식': '편의점·카페', '교통': '대중교통', '주거·관리비': '관리비', '통신': '통신비', '쇼핑': '생활_기타', '의료·건강': '병원·약국', '안경·렌즈': '병원·약국',
   '문화·여가': '여행·문화', '운동': '운동', '경조사': '축의·조의', '기부': '기타', '보험': '보험', '교육': '기타', '기타': '기타', '급여': '월급여', '부수입': '기타수익', '이자·배당': '주식 배당금', '기타수입': '기타수익' };
 const GROUP_TAG = [5, 4, 3, 7, 6, 2, 1, 8]; // 대분류 순서별 태그 색 (t0 = 미분류)
+const GROUP_COL = [1, 6, 4, 5, 7, 2, 8, 3]; // 태그 색과 같은 계열의 그래프 색(--cN): 하늘·세이지·버터·핑크·라벤더·복숭아·코랄·민트
 /* 투자 계좌 종류: [이모지, 이름, 분포 묶음] */
 const KINDS = { general: ['📊', '일반 위탁', 'general'], isa: ['🌱', 'ISA', 'isa'], pension: ['🧓', '연금저축', 'pension'], irp: ['🧓', 'IRP', 'pension'], dc: ['🏢', '퇴직연금(DC)', 'pension'], deposit: ['🐷', '예적금', 'deposit'], cma: ['💵', 'CMA·파킹', 'cash'] };
 const AGROUPS = [['general', '일반 위탁'], ['isa', 'ISA'], ['pension', '연금 (퇴직·개인)'], ['deposit', '예적금'], ['cash', '현금 (CMA)']]; // 순서 = 차트 색 순서
@@ -1721,7 +1722,7 @@ function renderBreak(ym, s) {
   const prev = [1, 2, 3].map(k => monthSum(addMonth(ym, -k))).filter(x => x.exp || x.save), avg = (key, name) => prev.length ? prev.reduce((a, x) => a + (x[key][name] || 0), 0) / prev.length : 0;
   const prog = monthProgress(ym), word = prog < 1 ? '이맘때 평균' : '평소';
   const dl = (v, a0, short = true, fixed = false, inv = false) => { const a = a0 * (fixed ? 1 : prog); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${short ? '비슷' : word + '과 비슷'}</span>` : `<span class="small ${(d > 0) !== inv ? 'down' : 'up'}">${short ? '' : word + '보다 '}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
-  const gcol = g => g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
+  const gcol = g => g === NO_G ? 'var(--cx)' : `var(--c${GROUP_COL[(CI.gi[g.name] ?? 0) % 8]})`;
   const groups = [...D.tree, ...(s.byGroup['미분류'] ? [NO_G] : [])], spend = groups.filter(g => !g.saving), saving = groups.filter(g => g.saving);
   const midsOf = g => g === NO_G ? [{ ...NO_M, subs: Object.keys(s.byCat).filter(c => !CI.group[c]) }] : g.mids;
   const expAvg3 = spend.reduce((a, g) => a + avg('byGroup', g.name), 0), tot = s.exp || 1;
@@ -1764,7 +1765,7 @@ function renderFlow() {
   // inv: 수입·저축처럼 많을수록 좋은 줄은 ▲를 좋은 색으로
   const fd = (v, pv, long, fixed = false, inv = false) => { const a = pv * (fixed ? 1 : fp); if (!a) return '<span class="mute small">—</span>'; const d = v - a; return Math.abs(d) / a < .05 ? `<span class="mute small">${long ? fw + '과 ' : ''}비슷</span>` : `<span class="small ${(d > 0) !== inv ? 'down' : 'up'}">${long ? fw + '보다 ' : ''}${d > 0 ? '▲' : '▼'} ${wonK(Math.abs(d))}</span>`; };
   const INC_G = { name: '수입', emoji: '💰', saving: false, mids: [], income: true };
-  const col = g => g.income ? 'var(--c1)' : g.saving ? 'var(--c3)' : g === NO_G ? 'var(--cx)' : `var(--c${(CI.gi[g.name] ?? 0) % 8 + 1})`;
+  const col = g => g.income ? 'var(--c1)' : g.saving ? 'var(--c3)' : g === NO_G ? 'var(--cx)' : `var(--c${GROUP_COL[(CI.gi[g.name] ?? 0) % 8]})`;
   const list = rows.map(([g, m, v]) => ({ g, m, v, av: avgOf(v), pv: prevAvg(v) }));
   const incV = sums.map(x => x.inc); if (incV.some(Boolean)) list.push({ g: INC_G, m: { name: '수입', emoji: '💰' }, v: incV, av: avgOf(incV), pv: prevAvg(incV) });
   const subVals = (g, m) => {
