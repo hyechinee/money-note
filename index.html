@@ -158,9 +158,9 @@ tr[data-edit-tx]:hover,tr[data-edit-h]:hover,tr[data-edit-l]:hover{background:va
 #tCardTable .rt{display:none}#tCardTable .cx{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 @media(max-width:600px){
   /* 기록하기: 구분·날짜 / 금액 / 분류·결제수단 / 내용 / 추가 */
-  .quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ty dt" "am am" "ct ac" "me me" "go go";gap:6px}
+  .quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ty dt" "am am" "ct ac" "me me" "nt nt" "go go";gap:6px}
   .quick .seg{grid-area:ty;height:38px}.quick .seg button{min-height:30px;flex:1}
-  .quick #txDate{grid-area:dt}.quick #txCat{grid-area:ct}.quick #txAcct{grid-area:ac}.quick #txMemo{grid-area:me}.quick>button{grid-area:go;min-height:40px}
+  .quick #txDate{grid-area:dt}.quick #txCat{grid-area:ct}.quick #txAcct{grid-area:ac}.quick #txMemo{grid-area:me}.quick #txNote{grid-area:nt}.quick>button{grid-area:go;min-height:40px}
   .quick #txAmt{grid-area:am;font-size:20px;font-weight:700;min-height:46px;text-align:right}
   .quick select,.quick input{min-width:0}
   #txSearch{flex:1 1 55%!important}#txFilter{flex:0 0 42%!important}
@@ -359,6 +359,8 @@ td input.num{text-align:right;max-width:9.5em}
 .acc li.lk{margin-top:4px}.pill{display:inline-block;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .slist{border:1px solid var(--line);border-radius:10px;overflow:hidden}.slist>button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:0;font:inherit;color:inherit;cursor:pointer}.slist>button:last-child{border-bottom:0}.slist>button:hover{background:var(--hover)}
 .slist .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slist .sb{grid-column:1;font-size:12.5px;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slist .rv{grid-row:1/3;grid-column:2;text-align:right;font-size:14px;white-space:nowrap}
+.txl .nt{color:var(--mute)}
+#revList .rnote{width:100%;margin-top:6px}
 .chip.nd{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--call);color:var(--mute);font-size:11.5px;font-weight:600;white-space:nowrap;vertical-align:1px}
 .slist .chip{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--call);color:var(--mute);font-size:11.5px;font-weight:600;vertical-align:1px}
 .slist .empty{padding:16px;text-align:center}
@@ -529,10 +531,10 @@ h3.sub{margin:20px 0 6px;font-size:15px}
 .monthnav select option{font-size:16px;font-weight:400}
 
 /* 입력 폼 */
-.quick{display:grid;grid-template-columns:max-content 9.2em minmax(6em,1fr) minmax(6em,.8fr) minmax(6em,.9fr) minmax(6em,1.6fr) auto;gap:8px;align-items:center}
+.quick{display:grid;grid-template-columns:max-content 9.2em minmax(8em,1.1fr) minmax(6em,.8fr) minmax(7.5em,.9fr) minmax(5em,1fr) minmax(5em,1fr) auto;gap:8px;align-items:center}
 .quick .seg{height:42px;align-items:center;justify-self:start}.quick .seg button{min-height:34px;padding:0 12px}.quick>button{padding-inline:18px}
-@media(max-width:1060px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:span 2}}
-@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo{grid-column:1/-1}.quick>button{grid-column:1/-1}}
+@media(max-width:1060px){.quick{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.quick #txMemo{grid-column:1/3}.quick #txNote{grid-column:3/4}.quick>button{grid-column:3/4}}
+@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.quick .seg{grid-column:1}.quick #txMemo,.quick #txNote{grid-column:1/-1}.quick>button{grid-column:1/-1}}
 
 /* 토글 (노션 토글) */
 details.tg{border-radius:8px}
@@ -672,11 +674,12 @@ ol.steps{margin:6px 0;padding-left:1.3em}ol.steps li{margin:4px 0}
       <select id="txCat" aria-label="분류"></select>
       <input type="number" id="txAmt" inputmode="numeric" min="0" required placeholder="금액" aria-label="금액">
       <select id="txAcct" aria-label="결제수단"></select>
-      <input id="txMemo" placeholder="내용" aria-label="내용">
+      <input id="txMemo" placeholder="사용처" aria-label="사용처">
+      <input id="txNote" placeholder="메모" aria-label="메모">
       <button class="pri" type="submit">추가</button>
     </form>
     
-    <p class="small mute" style="margin-top:8px">내용에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장<br class="mbr"> → 연말정산 자동 반영</p>
+    <p class="small mute" style="margin-top:8px">사용처·메모에 안경·렌즈, 기부·후원, 고향사랑, 월세, 보험, 시장<br class="mbr"> → 연말정산 자동 반영</p>
 
     <details class="sec" id="secTx" open data-keep data-mclose><summary><h2>내역 <span class="r"><button class="q" id="btnCsv">⬇️ CSV</button></span></h2></summary>
     <div class="row" style="margin-bottom:10px">
@@ -1003,7 +1006,7 @@ function normalize(d) {
   o.fx = { USD: num(d.fx?.USD) || 1400, at: d.fx?.at || '' };
   const v4 = c => v < 4 && c === '월세 (대출금)' ? '전세대출 이자' : c;
   const rawTx = o.transactions; /* mine: 나눠 낸 결제에서 내 몫 (없으면 전액이 내 몫) */
-  o.transactions = o.transactions.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), type: t.type === 'income' ? 'income' : 'expense', category: v4(mapC(String(t.category || '기타'))), amount: Math.abs(num(t.amount)), memo: String(t.memo || ''), account: String(t.account || ''), src: t.src || '' })).map((t, i) => { const m = rawTx[i]?.mine; if (t.type === 'expense' && m != null && m !== '' && num(m) >= 0 && num(m) < t.amount) t.mine = Math.round(num(m)); const nd = rawTx[i]?.noDed; if (t.type === 'expense' && typeof nd === 'boolean') t.noDed = nd; return t; });
+  o.transactions = o.transactions.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), type: t.type === 'income' ? 'income' : 'expense', category: v4(mapC(String(t.category || '기타'))), amount: Math.abs(num(t.amount)), memo: String(t.memo || ''), note: String(t.note || ''), account: String(t.account || ''), src: t.src || '' })).map((t, i) => { const m = rawTx[i]?.mine; if (t.type === 'expense' && m != null && m !== '' && num(m) >= 0 && num(m) < t.amount) t.mine = Math.round(num(m)); const nd = rawTx[i]?.noDed; if (t.type === 'expense' && typeof nd === 'boolean') t.noDed = nd; return t; });
   o.inbox = o.inbox.map(t => ({ id: t.id || uid(), date: String(t.date || todayStr()).slice(0, 10), time: String(t.time || ''), amount: Math.abs(num(t.amount)), merchant: String(t.merchant || ''), account: String(t.account || ''), category: mapC(String(t.category || '기타')), raw: String(t.raw || ''), src: String(t.src || 'sms'), cancel: !!t.cancel }));
   o.holdings = o.holdings.map(h => ({ id: h.id || uid(), name: String(h.name || '이름 없음'), ticker: String(h.ticker || ''), account: String(h.account || '').trim() || '계좌 미지정', currency: h.currency === 'USD' ? 'USD' : 'KRW', sector: String(h.sector || ''), qty: num(h.qty), avgPrice: num(h.avgPrice), avgKrw: num(h.avgKrw), price: num(h.price), updatedAt: h.updatedAt || '', _cls: h.assetClass }));
   // 투자 계좌
@@ -1167,7 +1170,7 @@ const acctHold = (a, d = D) => d.holdings.filter(h => h.account === a.name);
 /* 가계부 내역 한 건에서 이 계좌 몫. 한 소분류를 여러 계좌가 나눠 쓰면 내용의 키워드로 구분하고,
    ‘연금저축50, IRP50’처럼 한 건에 여러 계좌가 있으면 적힌 숫자 비율로(숫자가 없으면 똑같이) 나눠요. 내용이 비어 있으면 첫 계좌로 */
 function linkShare(a, t, d = D) {
-  const kwOf = x => x.kw.trim().toLowerCase(), memo = t.memo.toLowerCase(), on = d.accts.filter(x => x.link === t.category && (!x.from || t.date >= x.from));
+  const kwOf = x => x.kw.trim().toLowerCase(), memo = txText(t).toLowerCase(), on = d.accts.filter(x => x.link === t.category && (!x.from || t.date >= x.from));
   const hit = on.filter(x => kwOf(x) && memo.includes(kwOf(x)));
   if (!hit.length) return !on.includes(a) ? 0 : !kwOf(a) || (on.length > 1 && !memo.trim() && on.every(kwOf) && on[0] === a) ? t.amount : 0;
   if (!hit.includes(a)) return 0;
@@ -1215,10 +1218,12 @@ const isSaving = c => !!CI.group[c]?.saving;
 const add2 = (o, k, v) => o[k] = (o[k] || 0) + v;
 /* 나눠 낸 결제: 통계에는 내 몫만, 연말정산·결제수단 사용액은 결제 전액(amount) */
 const mineOf = t => t.mine != null ? t.mine : t.amount;
+/* memo = 사용처(가게 이름, 자동 분류 규칙·취소 찾기용), note = 메모(자유). 단어로 판단하는 나머지 기능은 둘을 합쳐 봐요 */
+const txText = t => t.note ? `${t.memo} ${t.note}` : t.memo;
 /* 카드 공제 제외(해외 사용·면세점): noDed 직접 지정이 우선, 없으면 내용 글자로 판단 */
 const NODED_RE = /\b(USD|EUR|JPY|CNY|GBP|HKD|SGD|AUD|CAD|CHF|THB|VND|TWD|PHP)\s*\d|해외|면세점|듀티\s?프리|duty\s?free/i;
 const autoNoDed = m => NODED_RE.test(m || '');
-const noDedOf = t => t.noDed ?? autoNoDed(t.memo);
+const noDedOf = t => t.noDed ?? autoNoDed(txText(t));
 /* 한 달 합계: exp = 소비 (저축·투자 대분류 제외), save = 저축·투자, base = 저축 목표 기준 수입 (월급여) */
 function monthSum(ym) {
   let inc = 0, exp = 0, save = 0, shared = 0; const byCat = {}, byMid = {}, byGroup = {}, byInc = {};
@@ -1713,14 +1718,14 @@ function renderLedger() {
     (unk.length ? `<optgroup label="❔ 미분류">${unk.map(c => op(c, `${emo(c)} ${c}`)).join('')}</optgroup>` : '') + `<optgroup label="💰 수입">${op('income', '💰 수입 전체')}${D.categories.income.map(c => op(c, `　${emo(c)} ${c}`)).join('')}</optgroup>`;
   const q = UI.q.trim().toLowerCase(), c = UI.cat;
   const match = t => !c || (c === 'income' ? t.type === 'income' : c.startsWith('g:') ? t.type === 'expense' && groupOf(t.category).name === c.slice(2) : c.startsWith('m:') ? t.type === 'expense' && midOf(t.category).name === c.slice(2) : t.category === c);
-  const list = txOfMonth(UI.month).filter(match).filter(t => !q || `${t.memo} ${t.category} ${midOf(t.category).name} ${t.account}`.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+  const list = txOfMonth(UI.month).filter(match).filter(t => !q || `${t.memo} ${t.note} ${t.category} ${midOf(t.category).name} ${t.account}`.toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
   $('#txList').innerHTML = list.length ? txTable(list) : `<div class="empty">${q || UI.cat ? '조건에 맞는 내역이 없어요.' : '이 달의 내역이 없어요. 위에서 기록해 보세요 📝'}</div>`;
 }
 function txTable(list) {
-  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>내용</th></tr></thead><tbody>` +
+  return `<div class="scroll"><table class="stack txl"><thead><tr><th>날짜</th><th>분류</th><th class="n">금액</th><th>결제수단</th><th>사용처 · 메모</th></tr></thead><tbody>` +
     list.map(t => `<tr data-edit-tx="${esc(t.id)}" title="눌러서 수정·삭제"><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${tagOf(t.category, t.type)}</td>` +
       `<td class="n ${t.type === 'income' ? 'up' : ''}">${t.type === 'income' ? '+' : '-'}${won(t.amount)}${t.mine != null ? `<br><span class="small mute" title="나눠 낸 결제: 통계에는 내 몫만 들어가요">🤝 내 몫 ${won(t.mine)}</span>` : ''}</td>` +
-      `<td class="mute">${esc(t.account)}</td><td><span class="mt">${esc(t.memo)}</span>${(t.type === 'expense' && accType(t.account) !== 'none' && noDedOf(t)) ? ` <span class="chip nd" title="해외 결제·면세점: 카드 공제에서 빠져요">공제 제외</span>` : ''}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
+      `<td class="mute">${esc(t.account)}</td><td><span class="mt">${esc(t.memo)}${t.note ? `<span class="nt">${t.memo ? ' · ' : ''}${esc(t.note)}</span>` : ''}</span>${(t.type === 'expense' && accType(t.account) !== 'none' && noDedOf(t)) ? ` <span class="chip nd" title="해외 결제·면세점: 카드 공제에서 빠져요">공제 제외</span>` : ''}${t.src ? ` <span class="mute small">${t.src === 'sms' ? '💬' : '📄'}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
 }
 
 /* ---------- 대분류 › 중분류 › 소분류 (3개월 평균과 비교) ---------- */
@@ -1807,10 +1812,11 @@ function renderReview() {
       <div class="src"><span>${esc([md(it.date), it.time].filter(Boolean).join(' '))}</span><span>${esc(it.account || '결제수단 미상')}</span>${it.src === 'sms' ? '' : '<span title="' + esc(it.raw) + '">명세서</span>'}</div>
       ${it.cancel ? '<div class="warn">취소 건이에요. 추가하면 같은 날짜·금액의 원래 내역을 지워요.</div>' : ''}${isDup(it) ? '<div class="warn">같은 날 같은 금액 내역이 이미 있어요 (중복일 수 있어요)</div>' : ''}
       <div class="ed"><div class="two"><label>날짜<input type="date" value="${esc(it.date)}" data-rf="date"></label><label>금액<input type="number" value="${it.amount}" data-rf="amount"></label></div>
-      <label>내용<input value="${esc(it.merchant)}" data-rf="merchant"></label></div>
+      <label>사용처<input value="${esc(it.merchant)}" data-rf="merchant"></label></div>
       <select data-rf="category" aria-label="분류">${opts(it.category)}</select>
+      <input class="rnote" value="${esc(it.note || '')}" data-rf="note" placeholder="메모 (누구랑 등)" aria-label="메모">
       <div class="two b"><button data-ri-no>삭제</button><button class="pri" data-ri-ok>추가</button></div>
-      <button type="button" class="q tg2" data-ri-edit>날짜·내용·금액 고치기</button>
+      <button type="button" class="q tg2" data-ri-edit>날짜·사용처·금액 고치기</button>
     </div>`).join('') + (D.inbox.length > shown.length ? `<p class="small mute">나머지 ${D.inbox.length - shown.length}건은 이 화면을 처리한 뒤 보여요.</p>` : '');
 }
 function reviewItem(id) { const el = $(`[data-ri="${CSS.escape(id)}"]`), it = D.inbox.find(x => x.id === id); if (!el || !it) return null; el.querySelectorAll('[data-rf]').forEach(f => it[f.dataset.rf] = f.dataset.rf === 'amount' ? Math.abs(num(f.value)) : f.value); return it; }
@@ -1824,7 +1830,7 @@ function acceptItems(ids) {
         const i = d.transactions.findIndex(t => t.type === 'expense' && t.amount === it.amount && (t.date === it.date || mKey(t.memo) === mKey(it.merchant)));
         if (i >= 0) d.transactions.splice(i, 1); else miss++;
       } else {
-        d.transactions.push({ id: uid(), date: it.date, type: 'expense', category: it.category, amount: it.amount, memo: it.merchant, account: it.account, src: it.src, ...(autoNoDed(it.merchant) ? { noDed: true } : {}) });
+        d.transactions.push({ id: uid(), date: it.date, type: 'expense', category: it.category, amount: it.amount, memo: it.merchant, ...(it.note?.trim() ? { note: it.note.trim() } : {}), account: it.account, src: it.src, ...(autoNoDed(it.merchant) ? { noDed: true } : {}) });
         if (it.account && !d.accounts.some(a => a.name === it.account)) d.accounts.push({ name: it.account, type: guessAccType(it.account) });
         const k = mKey(it.merchant); if (k.length >= 2 && !/^[(（]/.test(k) && it.merchant !== '가맹점 확인 필요') d.rules[k] = it.category;
       }
@@ -2043,7 +2049,7 @@ function ledgerYear(before) { // before(YYYY-MM): 그 달 전까지만
   const low = num(D.tax.salary) <= TAX.card.base[0], C = TAX_CATS, has = (k, c) => C[k].includes(D.taxAs[c] || c);
   for (const t of D.transactions) {
     if (t.type !== 'expense' || !t.date.startsWith(y) || (before && t.date >= before)) continue;
-    const c = t.category, m = t.memo, ty = accType(t.account), hit = k => r.hits.push({ k, t });
+    const c = t.category, m = txText(t), ty = accType(t.account), hit = k => r.hits.push({ k, t });
     const home = /고향사랑/.test(m), donate = home || DONATE_RE.test(m), insure = (has('insurance', c) || INSURE_RE.test(m)) && !NOT_INSURE_RE.test(m), rent = /월세/.test(m);
     if (has('pension', c)) r.pension += t.amount;
     if (has('jeonse', c)) r.jeonse += t.amount;
@@ -2150,7 +2156,7 @@ function renderTax() {
   else tips.push(['🎉', 'g', '카드 공제 기본한도를 다 채웠어요. 남은 기간에는 혜택(할인·적립) 좋은 카드를 쓰는 편이 이득이에요.']);
   if (t.medBase > 0 && t.medical === 0) tips.push(['💊', '', `의료비 ${won(t.medBase)}는 총급여 3%(${won(g * .03)})를 넘지 않아 공제가 없어요. 맞벌이라면 소득이 적은 쪽에 몰아주는 게 유리해요.`]);
   if (t.housingDed) tips.push(['🏠', 'g', `전세대출 원리금 소득공제 <b>${won(t.housingDed)}</b> 반영 (절세 약 ${won(t.housingDed * t.marg * 1.1)}). 회사에 ‘주택임차차입금 원리금상환증명서’ 내기.`]);
-  $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>내용</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(t.memo)}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">내용에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
+  $('#tHits').innerHTML = L.hits.length ? `<table class="stack"><thead><tr><th>날짜</th><th>반영 항목</th><th>사용처 · 메모</th><th>분류</th><th class="n">금액</th></tr></thead><tbody>${L.hits.map(({ k, t }) => `<tr><td>${esc(t.date.slice(5).replace('-', '.'))}</td><td>${esc(k)}</td><td>${esc(txText(t))}</td><td>${tagOf(t.category)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">사용처·메모에 안경·기부·후원·고향사랑·월세·보험·시장이 들어간 올해 내역이 없어요.</div>';
   $('#tTips').innerHTML = tips.map(([e, c, h]) => `<div class="callout ${c}"><span class="ci">${e}</span><div>${h}</div></div>`).join('');
 
   const st = [['총급여', t.g], ['− 근로소득공제', workDed(t.g)], ['= 근로소득금액', t.earned], ['− 인적공제 (1인 150만)', t.personal], ['− 4대보험료', t.social], ['− 카드 소득공제', t.cardDed], ['− 주택자금 소득공제', t.housingDed], ['= 과세표준', t.base], ['× 세율 → 산출세액', t.calc],
@@ -2471,15 +2477,15 @@ $('#txMemo').oninput = e => { if (UI.txType === 'expense' && !UI.catTouched && e
 $('#fTx').onsubmit = e => {
   e.preventDefault();
   const amount = Math.abs(num($('#txAmt').value)); if (!amount) return $('#txAmt').focus();
-  const t = { id: uid(), date: $('#txDate').value || todayStr(), type: UI.txType, category: $('#txCat').value, amount, memo: $('#txMemo').value.trim(), account: $('#txAcct').value.trim(), src: '' };
+  const t = { id: uid(), date: $('#txDate').value || todayStr(), type: UI.txType, category: $('#txCat').value, amount, memo: $('#txMemo').value.trim(), note: $('#txNote').value.trim(), account: $('#txAcct').value.trim(), src: '' };
   commit(d => { d.transactions.push(t); if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.type === 'expense' && t.memo && UI.catTouched && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   if (!t.date.startsWith(UI.month)) { UI.month = t.date.slice(0, 7); render(); }
-  $('#txAmt').value = ''; $('#txMemo').value = ''; UI.catTouched = false; $('#txMemo').focus();
+  $('#txAmt').value = ''; $('#txMemo').value = ''; $('#txNote').value = ''; UI.catTouched = false; $('#txMemo').focus();
   toast(`${emo(t.category)} ${t.category} ${won(t.amount)} 추가했어요`);
 };
 $('#txSearch').oninput = e => { UI.q = e.target.value; renderLedger(); };
 $('#txFilter').onchange = e => { UI.cat = e.target.value; renderLedger(); };
-$('#btnCsv').onclick = () => { const rows = [['날짜', '구분', '분류', '금액', '내 몫', '내용', '결제수단'], ...txOfMonth(UI.month).sort((a, b) => a.date.localeCompare(b.date)).map(t => [t.date, t.type === 'income' ? '수입' : '지출', t.category, t.amount, t.type === 'income' ? '' : mineOf(t), t.memo, t.account])]; download(`가계부-${UI.month}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); };
+$('#btnCsv').onclick = () => { const rows = [['날짜', '구분', '분류', '금액', '내 몫', '사용처', '메모', '결제수단'], ...txOfMonth(UI.month).sort((a, b) => a.date.localeCompare(b.date)).map(t => [t.date, t.type === 'income' ? '수입' : '지출', t.category, t.amount, t.type === 'income' ? '' : mineOf(t), t.memo, t.note || '', t.account])]; download(`가계부-${UI.month}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv'); };
 
 // 확인 목록
 $('#revLater').onclick = () => $('#rev').close(); $('#rev').addEventListener('close', keepEdits);
@@ -2495,7 +2501,7 @@ document.addEventListener('click', async e => {
   if ('openReview' in ds) openReview();
   if (ds.notiAct) { if (ds.notiAct === 'noti') APP?.openNotiAccess(); else if (ds.notiAct === 'sms') APP?.askSms(); else APP?.openAppInfo(); }
   if (ds.delNoti) commit(d => d.noti = d.noti.filter(r => r.id !== ds.delNoti));
-  if ('riEdit' in ds) { const r = b.closest('[data-ri]'), o = r.classList.toggle('editing'); b.textContent = o ? '접기' : '날짜·내용·금액 고치기'; }
+  if ('riEdit' in ds) { const r = b.closest('[data-ri]'), o = r.classList.toggle('editing'); b.textContent = o ? '접기' : '날짜·사용처·금액 고치기'; }
   if ('riOk' in ds) acceptItems([b.closest('[data-ri]').dataset.ri]);
   if ('riNo' in ds) { const id = b.closest('[data-ri]').dataset.ri; keepEdits(); doneInbox(id); commit(d => d.inbox = d.inbox.filter(x => x.id !== id), { keepSample: true }); renderReview(); }
   if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
@@ -2503,7 +2509,7 @@ document.addEventListener('click', async e => {
     const t = D.transactions.find(x => x.id === ds.editTx); if (!t) return;
     const rP = dialog({ title: '✏️ 내역 수정', extra: '삭제', fields: [{ id: 'date', label: '날짜', type: 'date', value: t.date, required: true }, { id: 'type', label: '구분', type: 'select', options: [['expense', '지출'], ['income', '수입']], value: t.type },
       { id: 'category', label: '분류', html: `<optgroup label="💰 수입">${catOptions('income', t.category)}</optgroup>` + catOptions('expense', t.category, [t.category]) },
-      { id: 'amount', label: '금액(원)', type: 'number', value: t.amount, required: true }, { id: 'memo', label: '내용', value: t.memo }, { id: 'account', label: '결제수단', value: t.account, list: 'acctList' },
+      { id: 'amount', label: '금액(원)', type: 'number', value: t.amount, required: true }, { id: 'memo', label: '사용처', value: t.memo }, { id: 'note', label: '메모', value: t.note || '' }, { id: 'account', label: '결제수단', value: t.account, list: 'acctList' },
       { id: 'split', label: '🤝 나눠 냄 (일부 돌려받음)', type: 'checkbox', value: t.mine != null },
       { id: 'mine', label: '내 몫(원) · 통계엔 내 몫, 연말정산엔 전액', type: 'number', value: t.mine ?? '' },
       { id: 'noDed', label: '🌏 카드 공제 제외 (해외 결제·면세점)', type: 'checkbox', value: noDedOf(t) }] });
@@ -2517,7 +2523,7 @@ document.addEventListener('click', async e => {
     const r = await rP;
     if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
     if (r && r.split && r.type === 'expense' && Math.abs(r.mine) >= Math.abs(r.amount)) toast('내 몫이 결제 금액과 같거나 많아서 나눠 내지 않은 것으로 저장했어요');
-    if (r) commit(d => { const t = d.transactions.find(x => x.id === ds.editTx); if (!t) return toast('다른 기기에서 지운 내역이라 저장하지 못했어요'); const split = r.split, mine = Math.round(Math.abs(r.mine)), nd = !!r.noDed; delete r.split; delete r.mine; delete r.noDed; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), account: r.account.trim() }); if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.type === 'expense') t.noDed = nd; else delete t.noDed; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
+    if (r) commit(d => { const t = d.transactions.find(x => x.id === ds.editTx); if (!t) return toast('다른 기기에서 지운 내역이라 저장하지 못했어요'); const split = r.split, mine = Math.round(Math.abs(r.mine)), nd = !!r.noDed; delete r.split; delete r.mine; delete r.noDed; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), note: r.note.trim(), account: r.account.trim() }); if (!t.note) delete t.note; if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.type === 'expense') t.noDed = nd; else delete t.noDed; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   }
   if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
   if (b.id === 'btnFx') {
