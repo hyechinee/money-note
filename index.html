@@ -1426,12 +1426,17 @@ function syncStatus(st) {
 }
 /* 폰이 보낸 원문 → 확인 대기 항목. 읽을 수 없는 글(광고 등)은 버립니다 */
 const doneInbox = id => { S.done = [...(S.done || []).filter(x => x !== id), id].slice(-300); saveS(); }; // 추가·삭제한 원문: 드라이브에서 지워지기 전에 또 받아도 다시 안 넣음
+/* 같은 결제가 두 경로(일반 문자 + 메시지 앱 알림)로 오면 하나만: 날짜·시각·금액·(누적액 또는 가맹점)이 같으면 같은 결제 */
+const paySig = it => { if (!it.time) return ''; const cum = (it.raw || '').match(/누적\s*([\d,]+)/); return [it.date, it.time, it.amount, it.cancel ? 'c' : '', cum ? num(cum[1]) : mKey(it.merchant)].join('|'); };
 function inboxFromServer(list) {
-  const have = new Set([...D.inbox.map(x => x.id), ...(S.done || [])]), out = [];
+  const have = new Set([...D.inbox.map(x => x.id), ...(S.done || [])]), sigs = new Set([...D.inbox.map(paySig), ...(S.sigs || [])].filter(Boolean)), out = [];
   for (const x of list || []) {
     if (!x || have.has(x.id)) continue;
     const it = notiItem(x); if (!it) continue;
-    it.app = x.app || ''; have.add(it.id); out.push(it);
+    const sg = paySig(it); have.add(it.id);
+    if (sg && sigs.has(sg)) continue;
+    if (sg) { sigs.add(sg); S.sigs = [...(S.sigs || []), sg].slice(-300); }
+    it.app = x.app || ''; out.push(it);
   }
   return out;
 }
