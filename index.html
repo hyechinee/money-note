@@ -1391,7 +1391,7 @@ function bgRender() {
 }
 var RULE_FIX = false; const fixSave = () => { if (RULE_FIX && !D.isSample) { RULE_FIX = false; setTimeout(() => commit(() => {}, { auto: true }), 0); } }; // 빈 규칙을 지웠으면 한 번 저장해서 드라이브에도 반영
 function replaceAll(nd, msg) { undoStack.push(JSON.stringify(D)); D = normalize(nd); reindex(); writeLocal(); render(); if (msg) toast(msg); fixSave(); }
-function undo() { const s = undoStack.pop(); if (!s) return; const box = D.inbox; D = normalize(JSON.parse(s)); { const has = new Set(D.inbox.map(x => x.id)); D.inbox.push(...box.filter(x => !has.has(x.id))); } /* 그 사이 폰에서 온 결제는 남김 */ reindex(); upsertSnapshot(D); D.updatedAt = new Date().toISOString(); writeLocal(); render(); if ($('#rev').open) renderReview(); toast('↩️ 되돌렸어요'); }
+function undo() { const s = undoStack.pop(); if (!s) return; const box = D.inbox; D = normalize(JSON.parse(s)); { const has = new Set(D.inbox.map(x => x.id)); D.inbox.push(...box.filter(x => !has.has(x.id))); } /* 그 사이 폰에서 온 결제는 남김 */ reindex(); upsertSnapshot(D); D.updatedAt = new Date().toISOString(); writeLocal(); render(); if ($('#rev').open) renderReview(); toast('되돌렸어요'); }
 
 /* =====================================================================
    6-1. 구글 드라이브 동기화 (Apps Script 서버)
@@ -1463,16 +1463,16 @@ async function syncNow(opt = {}) {
       if (!S.dirty && !ack.length) break;
       S.sentAt = D.updatedAt; saveS(); // 보낸 내용 표시: 응답을 못 받아도 다음에 '내가 보낸 것'인지 알아봄
       const p = await api('push', { data: D, base: S.rev, ack });
-      if (p.ok) { S.rev = p.rev; if (D.updatedAt === S.sentAt) S.dirty = false; else { S.soft = false; syncAgain = true; } /* 보내는 사이에 또 바꿨으면 한 번 더 보냄 */ if (items.length) { toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`); if (!$('#rev').open) setTimeout(autoReview, 300); } break; }
+      if (p.ok) { S.rev = p.rev; if (D.updatedAt === S.sentAt) S.dirty = false; else { S.soft = false; syncAgain = true; } /* 보내는 사이에 또 바꿨으면 한 번 더 보냄 */ if (items.length) { toast(`폰에서 온 결제 ${items.length}건이 확인을 기다려요`); if (!$('#rev').open) setTimeout(autoReview, 300); } break; }
       if (!p.conflict) throw new Error(p.error || '저장 실패');
       r = p; // 그 사이 다른 기기가 저장함: 다시 맞춤
     }
     S.at = new Date().toISOString(); saveS(); syncStatus('ok');
-    if (opt.toast) toast('☁️ 드라이브와 맞췄어요');
+    if (opt.toast) toast('드라이브와 맞췄어요');
     autoPrices();
   } catch (e) {
     saveS(); syncStatus('err');
-    if (opt.toast) toast('⚠️ 동기화 실패: ' + (e.name === 'AbortError' ? '응답이 없어요' : e.message));
+    if (opt.toast) toast('동기화 실패: ' + (e.name === 'AbortError' ? '응답이 없어요' : e.message));
   } finally {
     syncBusy = false;
     if (syncAgain) { syncAgain = false; setTimeout(syncNow, 300); }
@@ -1495,7 +1495,7 @@ function gfSymbol(h) {
 async function fetchPrices(show) {
   if (!syncOn()) { if (show) toast('먼저 데이터·설정에서 구글 드라이브 동기화를 연결해 주세요'); return; }
   const syms = [...new Set(D.holdings.map(gfSymbol).filter(Boolean))];
-  if (show) toast('🔄 현재가를 가져오는 중… (10초쯤 걸려요)');
+  if (show) toast('현재가를 가져오는 중… (10초쯤 걸려요)');
   try {
     const r = await api('prices', { symbols: syms }); if (!r.ok) throw new Error(r.error);
     let hit = 0; const miss = new Set();
@@ -1505,8 +1505,8 @@ async function fetchPrices(show) {
     }, { auto: true });
     const mk = [...miss].sort().join('|'), newMiss = mk !== (S.pMiss || ''); // 못 찾은 종목은 목록이 바뀔 때만 알려 줌
     S.pAt = r.at; S.pMiss = mk; saveS();
-    if (show || (miss.size && newMiss)) toast(`✅ 현재가 ${hit}개${r.usd ? ' · 환율' : ''} 업데이트${miss.size ? ` · 못 찾은 종목: ${[...miss].slice(0, 3).join(', ')}${miss.size > 3 ? ' …' : ''} (✏️에서 코드를 ‘거래소:코드’로 바꿔 보세요)` : ''}`);
-  } catch (e) { if (show) toast('⚠️ 현재가를 못 가져왔어요: ' + e.message); }
+    if (show || (miss.size && newMiss)) toast(`현재가 ${hit}개${r.usd ? ' · 환율' : ''} 업데이트${miss.size ? ` · 못 찾은 종목: ${[...miss].slice(0, 3).join(', ')}${miss.size > 3 ? ' …' : ''} (✏️에서 코드를 ‘거래소:코드’로 바꿔 보세요)` : ''}`);
+  } catch (e) { if (show) toast('현재가를 못 가져왔어요: ' + e.message); }
 }
 let pBusy = false, pOpened = false;
 setInterval(() => { if (document.visibilityState === 'visible' && syncOn()) autoPrices(); }, 5 * 6e4);
@@ -1558,7 +1558,7 @@ function appTake() {
   const items = inboxFromServer(list);
   if (!items.length) return;
   commit(d => d.inbox.push(...items), { keepSample: true });
-  toast(`📥 폰에서 온 결제 ${items.length}건이 확인을 기다려요`);
+  toast(`폰에서 온 결제 ${items.length}건이 확인을 기다려요`);
   if (!$('#rev').open) setTimeout(autoReview, 300);
 }
 /* 폰 앱이 새 원문이 생기거나 권한이 바뀌면 부름 */
@@ -2297,7 +2297,7 @@ async function testNoti() {
   const r = await dialog({ title: '🧪 원문 시험', text: '알림·문자 글을 붙여 넣으면 어떻게 읽히는지 보여줘요.', fields: [{ id: 'text', label: '원문', type: 'textarea' }], ok: '읽어 보기' });
   if (!r || !r.text.trim()) return;
   const it = notiItem({ text: r.text, src: 'push', at: new Date().toISOString() });
-  toast(it ? `${it.cancel ? '↩️ 취소 · ' : ''}${it.date} ${it.time} · ${won(it.amount)} · ${it.merchant}${it.account ? ' · ' + it.account : ''}` : '읽을 수 없는 글이에요 (결제 실패·광고 등)');
+  toast(it ? `${it.cancel ? '취소 · ' : ''}${it.date} ${it.time} · ${won(it.amount)} · ${it.merchant}${it.account ? ' · ' + it.account : ''}` : '읽을 수 없는 글이에요 (결제 실패·광고 등)');
 }
 /* ‘☕ 편의점·카페, 🧻 생활용품’ → [{e, n}] */
 const EMO_RE = /^([\p{Extended_Pictographic}\p{Regional_Indicator}][\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D]*)\s*(.*)$/u;
@@ -2442,13 +2442,13 @@ function toast(msg) { document.querySelector('.toast')?.remove(); const t = docu
    15. 내보내기 / 가져오기
    ===================================================================== */
 function download(name, text, type) {
-  if (window.MoneyNoteApp) { let w = ''; try { w = MoneyNoteApp.saveFile(name, text); } catch {} return toast(w ? '⬇️ ' + w : '저장하지 못했어요'); } // 폰 앱: 다운로드 폴더로
-  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('⬇️ ' + name); }
+  if (window.MoneyNoteApp) { let w = ''; try { w = MoneyNoteApp.saveFile(name, text); } catch {} return toast(w ? w : '저장하지 못했어요'); } // 폰 앱: 다운로드 폴더로
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('' + name); }
   catch { toast('이 화면에서는 파일 저장이 막혀 있어요. PC에서 저장하거나 드라이브의 백업 폴더를 쓰세요.'); }
 }
 function importText(text) {
   let d; try { d = normalize(JSON.parse(text)); } catch (e) { return toast('JSON을 읽지 못했어요: ' + e.message); }
-  d.updatedAt = new Date().toISOString(); d.isSample = false; replaceAll(d, `✅ 복원했어요 · 내역 ${d.transactions.length}건`);
+  d.updatedAt = new Date().toISOString(); d.isSample = false; replaceAll(d, `복원했어요 · 내역 ${d.transactions.length}건`);
 }
 const csvCell = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g, '""')}"` : v;
 
@@ -2509,7 +2509,7 @@ document.addEventListener('click', async e => {
   if ('riEdit' in ds) { const r = b.closest('[data-ri]'), o = r.classList.toggle('editing'); b.textContent = o ? '접기' : '날짜·사용처·금액 고치기'; }
   if ('riOk' in ds) acceptItems([b.closest('[data-ri]').dataset.ri]);
   if ('riNo' in ds) { const id = b.closest('[data-ri]').dataset.ri; keepEdits(); doneInbox(id); commit(d => d.inbox = d.inbox.filter(x => x.id !== id), { keepSample: true }); renderReview(); }
-  if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
+  if (ds.delTx) { commit(d => d.transactions = d.transactions.filter(x => x.id !== ds.delTx)); toast('삭제했어요 · 되돌리기 가능'); }
   if (ds.editTx) {
     const t = D.transactions.find(x => x.id === ds.editTx); if (!t) return;
     const rP = dialog({ title: '✏️ 내역 수정', extra: '삭제', fields: [{ id: 'date', label: '날짜', type: 'date', value: t.date, required: true }, { id: 'type', label: '구분', type: 'select', options: [['expense', '지출'], ['income', '수입']], value: t.type },
@@ -2526,11 +2526,11 @@ document.addEventListener('click', async e => {
     $('#f_category').addEventListener('change', () => { const c = $('#f_category').value; if (D.categories.income.includes(c)) fType.value = 'income'; else if (CI.group[c]) fType.value = 'expense'; syncSplit(); });
     fType.onchange = syncSplit; syncSplit();
     const r = await rP;
-    if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
+    if (r?._extra) { commit(d => d.transactions = d.transactions.filter(x => x.id !== t.id)); return toast('삭제했어요 · 되돌리기 가능'); }
     if (r && r.split && r.type === 'expense' && Math.abs(r.mine) >= Math.abs(r.amount)) toast('내 몫이 결제 금액과 같거나 많아서 나눠 내지 않은 것으로 저장했어요');
     if (r) commit(d => { const t = d.transactions.find(x => x.id === ds.editTx); if (!t) return toast('다른 기기에서 지운 내역이라 저장하지 못했어요'); const split = r.split, mine = Math.round(Math.abs(r.mine)), nd = !!r.noDed; delete r.split; delete r.mine; delete r.noDed; if (D.categories.income.includes(r.category)) r.type = 'income'; else if (CI.group[r.category]) r.type = 'expense'; Object.assign(t, r, { amount: Math.abs(r.amount), memo: r.memo.trim(), note: r.note.trim(), account: r.account.trim() }); if (!t.note) delete t.note; if (split && t.type === 'expense' && mine < t.amount) t.mine = mine; else delete t.mine; if (t.type === 'expense') t.noDed = nd; else delete t.noDed; if (t.account && !d.accounts.some(a => a.name === t.account)) d.accounts.push({ name: t.account, type: guessAccType(t.account) }); if (t.memo && t.type === 'expense' && mKey(t.memo).length >= 2) d.rules[mKey(t.memo)] = t.category; });
   }
-  if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
+  if (ds.delH) { commit(d => d.holdings = d.holdings.filter(x => x.id !== ds.delH)); toast('삭제했어요 · 되돌리기 가능'); }
   if (b.id === 'btnFx') {
     const r = await dialog({ title: '💵 USD 환율', text: '미국 종목 원화 환산용. 앱 열 때 자동으로 갱신돼요.', fields: [{ id: 'usd', label: '1달러 = ? 원', type: 'number', value: D.fx.USD }] });
     if (r && num(r.usd) > 0) commit(d => { d.fx.USD = num(r.usd); d.fx.at = new Date().toISOString(); });
@@ -2549,7 +2549,7 @@ document.addEventListener('click', async e => {
       if (!hs.length || !price) { miss.push(m[1].trim()); continue; }
       hs.forEach(h => { h.price = price; h.updatedAt = new Date().toISOString(); }); hit += hs.length;
     } });
-    toast(`✅ ${hit}개 현재가·환율을 바꿨어요${miss.length ? ` · 못 찾은 것: ${miss.slice(0, 4).join(', ')}${miss.length > 4 ? ' …' : ''}` : ''}`);
+    toast(`${hit}개 현재가·환율을 바꿨어요${miss.length ? ` · 못 찾은 것: ${miss.slice(0, 4).join(', ')}${miss.length > 4 ? ' …' : ''}` : ''}`);
   }
   if (ds.editH || b.id === 'btnAddH') {
     if (!D.accts.some(a => !isCashKind(a))) return toast('먼저 ‘계좌 추가’로 투자 계좌를 만들어 주세요');
@@ -2559,7 +2559,7 @@ document.addEventListener('click', async e => {
     const r = await dialog({ title: ds.editH ? '✏️ 종목 수정' : '➕ 종목 추가', extra: ds.editH ? '삭제' : '', fields: [{ id: 'account', label: '계좌', html: accOpts }, { id: 'name', label: '종목명', value: h.name, required: true }, { id: 'ticker', label: '코드·티커 (선택)', value: h.ticker },
       { id: 'currency', label: '시장', type: 'select', options: [['KRW', '🇰🇷 한국 (원화)'], ['USD', '🇺🇸 미국 (달러)']], value: h.currency }, 
       { id: 'qty', label: '수량', type: 'number', value: h.qty }, { id: 'avgPrice', label: '평균매입가 (미국은 달러)', type: 'number', value: h.avgPrice }] }); // 현재가는 시트에서 자동으로 가져와서 칸 없음
-    if (r?._extra) { commit(d => d.holdings = d.holdings.filter(x => x.id !== h.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
+    if (r?._extra) { commit(d => d.holdings = d.holdings.filter(x => x.id !== h.id)); return toast('삭제했어요 · 되돌리기 가능'); }
     if (r) { const fetch1 = !ds.editH || r.ticker !== h.ticker || r.currency !== h.currency; commit(d => { const cur = d.holdings.find(x => x.id === h.id) || h; Object.assign(cur, r, { name: r.name.trim(), avgKrw: 0 }); if (!d.holdings.includes(cur)) d.holdings.push(cur); }); if (fetch1 && syncOn()) fetchPrices(false); } // 새 종목·코드 변경이면 현재가 바로 가져오기
   }
   if (ds.editAcct || b.id === 'btnAddAcct') {
@@ -2611,7 +2611,7 @@ document.addEventListener('click', async e => {
       if (r.amt) keep.push({ id: mans[0]?.id || uid(), date: mans[0]?.date || (m === thisMonth() ? todayStr() : `${m}-${pad(daysIn(m))}`), amount: r.amt, memo: r.memo.trim() });
       x.flows = keep;
     });
-    toast(r.amt ? `✍️ ${mLabel(m)} ${a.name}에 ${won(r.amt)} 기록했어요` : `🧹 ${mLabel(m)} 직접 기록을 지웠어요`);
+    toast(r.amt ? `${mLabel(m)} ${a.name}에 ${won(r.amt)} 기록했어요` : `${mLabel(m)} 직접 기록을 지웠어요`);
   }
   if (ds.delL) commit(d => d.liabilities = d.liabilities.filter(x => x.id !== ds.delL));
   if (b.id === 'btnHome') {
@@ -2637,7 +2637,7 @@ document.addEventListener('click', async e => {
     fields.push({ id: 'memo', label: '메모 (선택, 예: ○○은행 · 기준금리 COFIX+1.2)', value: l.memo });
     const r = await dialog({ title: ds.editL ? '✏️ 대출 수정' : '➕ 대출 추가', text: l.rates.length ? '금리가 바뀌면 표의 금리를 눌러 새 금리를 추가하세요.' : '', extra: ds.editL ? '삭제' : '', fields });
     const l0 = l;
-    if (r?._extra) { commit(d => d.liabilities = d.liabilities.filter(x => x.id !== l.id)); return toast('🗑️ 삭제했어요 · 되돌리기 가능'); }
+    if (r?._extra) { commit(d => d.liabilities = d.liabilities.filter(x => x.id !== l.id)); return toast('삭제했어요 · 되돌리기 가능'); }
     if (r) commit(d => { const l = d.liabilities.find(x => x.id === l0.id) || l0, { rate, from, ...rest } = r; Object.assign(l, rest, { name: r.name.trim(), resetMonths: num(r.resetMonths) }); if (rate > 0 && from) { l.rates = [{ from, rate }]; l.rate = rate; } if (!d.liabilities.includes(l)) d.liabilities.push(l); });
   }
   if (ds.basis) commit(d => d.tax.basis = ds.basis, { keepSample: true });
@@ -2684,7 +2684,7 @@ document.addEventListener('click', async e => {
     if (r._extra) return commit(d => delete d.rules[k0]);
     const w = ruleNorm(r.word); if (w.length < 2) return toast('단어는 두 글자 이상으로 적어 주세요');
     commit(d => { if (k0 && k0 !== w) delete d.rules[k0]; d.rules[w] = r.cat; });
-    toast(`🧠 '${w}' → ${emo(r.cat)} ${r.cat}`);
+    toast(`'${w}' → ${emo(r.cat)} ${r.cat}`);
   }
 });
 // 값 변경 (위임)
@@ -2720,13 +2720,13 @@ document.addEventListener('change', e => {
     else if (k === 'subs') {
       let res; const before = JSON.stringify(D);
       commit(d => { res = applyList(d, m.subs, v, CI.expense.filter(c => !m.subs.includes(c)).concat(d.categories.income)); if (Array.isArray(res)) d.tree[+gi].mids[+mi].subs = res; });
-      if (!Array.isArray(res)) { undoStack.pop(); D = normalize(JSON.parse(before)); reindex(); writeLocal(); render(); toast('⚠️ ' + res); }
+      if (!Array.isArray(res)) { undoStack.pop(); D = normalize(JSON.parse(before)); reindex(); writeLocal(); render(); toast(res); }
     }
   }
   if (el.id === 'incList') {
     let res; const before = JSON.stringify(D);
     commit(d => { res = applyList(d, d.categories.income, el.value, CI.expense); if (Array.isArray(res)) { if (!res.length) res = ' 수입 분류는 하나 이상 있어야 해요'; else d.categories.income = res; } });
-    if (!Array.isArray(res)) { undoStack.pop(); D = normalize(JSON.parse(before)); reindex(); writeLocal(); render(); toast('⚠️ ' + res); }
+    if (!Array.isArray(res)) { undoStack.pop(); D = normalize(JSON.parse(before)); reindex(); writeLocal(); render(); toast(res); }
   }
   if (ds.acc) commit(d => { const a = d.accounts.find(x => x.name === ds.acc); if (a) a.type = el.value; });
 });
@@ -2744,10 +2744,10 @@ $('#btnSyncOn').onclick = async () => {
   const old = { url: S.url, key: S.key };
   S.url = url; S.key = key;
   try { const r = await api('ping'); if (!r.ok) throw new Error(r.error); }
-  catch (e) { Object.assign(S, old); return toast('⚠️ 연결 실패: ' + (e.name === 'AbortError' ? '응답이 없어요' : e.message)); }
+  catch (e) { Object.assign(S, old); return toast('연결 실패: ' + (e.name === 'AbortError' ? '응답이 없어요' : e.message)); }
   if (url !== old.url) S.rev = -1;
   S.dirty = !D.isSample && (D.transactions.length > 0 || D.holdings.length > 0); // 이 기기에 진짜 데이터가 있으면 드라이브 것과 비교해 물어봄
-  UI.syncEdit = false; saveS(); renderSync(); toast('🔗 연결했어요. 드라이브와 맞추는 중…'); await syncNow({ toast: true }); render();
+  UI.syncEdit = false; saveS(); renderSync(); toast('연결했어요. 드라이브와 맞추는 중…'); await syncNow({ toast: true }); render();
 };
 $('#btnSyncNow').onclick = () => syncNow({ toast: true });
 $('#btnSyncEdit').onclick = () => { UI.syncEdit = !UI.syncEdit; renderSync(); };
@@ -2760,10 +2760,10 @@ $('#fileImport').onchange = async e => {
   if (!await dialog({ title: '📂 이 파일로 복원할까요?', text: `‘${f.name}’ 내용으로 지금 데이터를 통째로 바꿔요.${syncOn() ? ' 드라이브의 데이터도 함께 바뀌어요.' : ''} 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.`, ok: '복원하기', danger: true })) return;
   importText(await f.text());
 };
-$('#btnClear').onclick = async () => { const r = await dialog({ title: '🗑️ 모든 데이터를 지울까요?', text: `내역, 자산, 연말정산 정보가 모두 지워져요.${syncOn() ? ' 드라이브의 데이터도 비워져요(어제까지의 사본은 백업 폴더에 남아요).' : ''} 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.`, ok: '모두 지우기', danger: true }); if (r) { commit(d => Object.assign(d, emptyData())); toast('🌱 빈 노트로 시작해요'); } };
+$('#btnClear').onclick = async () => { const r = await dialog({ title: '모든 데이터를 지울까요?', text: `내역, 자산, 연말정산 정보가 모두 지워져요.${syncOn() ? ' 드라이브의 데이터도 비워져요(어제까지의 사본은 백업 폴더에 남아요).' : ''} 바로 다음에는 ‘되돌리기’로 복구할 수 있어요.`, ok: '모두 지우기', danger: true }); if (r) { commit(d => Object.assign(d, emptyData())); toast('빈 노트로 시작해요'); } };
 async function delAcct(a) {
   const n = acctHold(a).length;
-  if (!await dialog({ title: `🗑️ ‘${a.name}’ 계좌를 지울까요?`, text: `${n ? `종목 ${n}개와 ` : ''}직접 적은 납입 기록이 함께 지워져요. 가계부 내역은 그대로예요.`, ok: '지우기', danger: true })) return;
+  if (!await dialog({ title: `‘${a.name}’ 계좌를 지울까요?`, text: `${n ? `종목 ${n}개와 ` : ''}직접 적은 납입 기록이 함께 지워져요. 가계부 내역은 그대로예요.`, ok: '지우기', danger: true })) return;
   commit(d => { d.accts = d.accts.filter(x => x.id !== a.id); d.holdings = d.holdings.filter(h => h.account !== a.name); }); UI.hAcct = '';
   }
 function uniqName(base, list) { let n = base, i = 2; while (list.includes(n)) n = `${base} ${i++}`; return n; }
