@@ -847,8 +847,6 @@ const num = v => { const n = Number(String(v ?? '').replace(/,/g, '')); return N
 /* 숫자 입력 칸: 천 단위 쉼표 (type=number 칸은 화면에 나올 때 글자 칸으로 바꿔요. 값은 num()이 쉼표를 빼고 읽어요) */
 const commaStr = s => { s = String(s ?? '').replace(/[^\d.\-]/g, ''); const neg = s.startsWith('-'); s = s.replace(/-/g, ''); const i = s.indexOf('.'), ip = (i < 0 ? s : s.slice(0, i)).replace(/^0+(?=\d)/, ''), fp = i < 0 ? '' : '.' + s.slice(i + 1).replace(/\./g, ''); return (neg ? '-' : '') + ip.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + fp; };
 function commaInput(el) { const v = el.value, c = el.selectionStart ?? v.length, keep = v.slice(0, c).replace(/[^\d.\-]/g, '').length, nv = commaStr(v); if (nv === v) return; el.value = nv; if (document.activeElement !== el) return; let k = 0, p = 0; while (p < nv.length && k < keep) { if (/[\d.\-]/.test(nv[p])) k++; p++; } el.setSelectionRange(p, p); }
-/* 음수가 필요한 칸: 폰 키보드는 type=number일 때만 - 키를 보여줘서, 입력하는 동안만 number로 바꿔요 */
-function signedNum(f) { if (!f) return; f.addEventListener('focus', () => { const v = num(f.value); f.classList.remove('num'); f.type = 'number'; f.step = 'any'; f.value = v ? String(v) : ''; }); f.addEventListener('blur', () => { const v = f.value; f.type = 'text'; f.classList.add('num'); f.value = commaStr(v); }); }
 function numify(root) { root.querySelectorAll?.('input[type=number], input[inputmode=decimal]:not(.num)').forEach(el => { if (el.type === 'number') { el.inputMode = el.step === '1' || el.step === '10000' || el.inputMode === 'numeric' ? 'numeric' : 'decimal'; el.type = 'text'; } el.classList.add('num'); el.autocomplete = 'off'; el.value = commaStr(el.value); if (/^-?\d+(\.\d+)?$/.test(el.placeholder)) el.placeholder = commaStr(el.placeholder); }); }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches?.('input') ? numify(n.parentNode || n) : numify(n))))).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener('input', e => { if (e.target.classList?.contains('num')) commaInput(e.target); }, true);
@@ -2607,7 +2605,7 @@ document.addEventListener('click', async e => {
     const rP = dialog({ title: `✍️ ${a.name} · ${mLabel(m)} 납입`, ok: '저장',
       text: `${led ? `📒 가계부에서 자동으로 ${won(led)}이 들어왔어요. 아래에는 그 밖에 넣은 돈만 적으세요. ` : a.link ? '이 달은 가계부에서 들어온 돈이 없어요. ' : ''}${mans.length > 1 ? `직접 기록 ${mans.length}건(합계 ${won(man)})은 저장하면 한 건으로 합쳐져요. ` : ''}0이나 빈칸으로 저장하면 이 달 직접 기록을 지워요. 뺀 돈은 음수로 적어요.`,
       fields: [{ id: 'amt', label: '직접 넣은 돈 (원)', type: 'number', value: man || '' }, { id: 'memo', label: '메모 (예: 회사 적립)', value: mans.map(f => f.memo).filter(Boolean)[0] || (a.kind === 'dc' ? '회사 적립' : '') }] });
-    setTimeout(() => signedNum($('#f_amt'))); // 음수 입력: 칸을 누르는 동안만 숫자형(-가 있는 키보드), 벗어나면 쉼표 표시
+    setTimeout(() => { const f = $('#f_amt'); if (f) f.inputMode = 'text'; }); // 음수 입력: 갤럭시 숫자 키보드엔 - 가 없어서 일반 글자 키보드로
     const r = await rP;
     if (!r) return;
     commit(d => {
