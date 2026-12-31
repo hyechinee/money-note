@@ -1186,7 +1186,7 @@ function acctFlows(a, d = D) {
   return out.sort((x, y) => x.date.localeCompare(y.date));
 }
 const acctPrincipal = (a, d = D, upto = '9999') => a.base + acctFlows(a, d).filter(f => f.date <= upto).reduce((s, f) => s + f.amount, 0);
-const acctValue = (a, d = D) => acctHold(a, d).reduce((s, h) => s + hValue(d, h), 0) + (isCashKind(a) ? (a.cash ? a.cash + (a.link ? linkSum(a, d) - a.cashL : 0) : acctPrincipal(a, d)) : 0); // 예적금·CMA는 잔액을 비우면 원금으로. 적은 잔액 + 그 뒤 가계부에서 들어온 돈(cashL = 잔액을 적을 때까지 들어온 돈)
+const acctValue = (a, d = D) => acctHold(a, d).reduce((s, h) => s + hValue(d, h), 0) + (isCashKind(a) ? acctPrincipal(a, d) : 0); // 예적금·CMA 잔액 = 누적 원금(시작 원금 + 넣고 뺀 돈). cash·cashL 필드는 데이터에만 남고 안 씀
 const principalAt = (d, ym) => d.accts.reduce((s, a) => s + acctPrincipal(a, d, ym + '-31'), 0);
 function penAccts(d = D) {
   const y = String(taxYear());
@@ -2569,9 +2569,9 @@ document.addEventListener('click', async e => {
       { id: 'kind', label: '종류', type: 'select', options: Object.entries(KINDS).map(([k, [e, l]]) => [k, `${e} ${l}`]), value: a.kind },
       { id: 'link', label: '가계부 소분류 연결 (여기로 이체한 돈 = 납입 원금)', html: `<option value="">연결 안 함</option>` + subs.map(c => `<option value="${esc(c)}"${c === a.link ? ' selected' : ''}>${esc(emo(c))} ${esc(c)}</option>`).join('') },
       { id: 'kw', label: '내용 키워드 (한 소분류를 여러 계좌가 나눠 쓸 때, 예: IRP)', value: a.kw },
-      { id: 'cash', label: '지금 잔액', type: 'number', value: a.cash ? Math.round(acctValue(a)) : '' }, { id: 'base', label: '시작 원금 (앱 쓰기 전에 넣은 돈)', type: 'number', value: a.base || '' }] });
-    /* 종류에 맞는 칸만: 투자 계좌는 시작 원금, CMA·예적금은 지금 잔액. 내용 키워드는 연결 소분류를 골랐을 때만 */
-    const showF = () => { const cash = isCashKind({ kind: $('#f_kind').value }); $('#f_cash').closest('label').hidden = !cash; $('#f_base').closest('label').hidden = cash; $('#f_kw').closest('label').hidden = !$('#f_link').value; };
+      { id: 'base', label: '시작 원금 (앱 쓰기 전에 넣은 돈)', type: 'number', value: a.base || '' }] });
+    /* 내용 키워드는 연결 소분류를 골랐을 때만 */
+    const showF = () => { $('#f_kw').closest('label').hidden = !$('#f_link').value; };
     $('#f_kind').onchange = $('#f_link').onchange = showF; showF();
     const r = await rP;
     if (r && r._extra) return delAcct(a);
@@ -2579,7 +2579,7 @@ document.addEventListener('click', async e => {
     if (r) {
       const nm = r.name.trim(); if (!nm) return; if (D.accts.some(x => x.name === nm && x.id !== a.id)) return toast('이미 있는 계좌 이름이에요');
       commit(d => { const a = d.accts.find(x => x.id === a0.id) || a0, old = a.name, isNew = !d.accts.includes(a), cashK = ['cma', 'deposit'].includes(r.kind);
-        Object.assign(a, r, { name: nm, kw: r.link ? r.kw.trim() : '', from: !r.link ? '' : r.link === a.link ? a.from || '' : thisMonth(), cash: cashK ? r.cash : 0, base: cashK && isNew ? r.cash : r.base });
+        Object.assign(a, r, { name: nm, kw: r.link ? r.kw.trim() : '', from: !r.link ? '' : r.link === a.link ? a.from || '' : thisMonth(), base: r.base });
         a.cashL = 0; if (cashK && a.link) { if (isNew) d.accts.push(a); a.cashL = linkSum(a, d); } /* 연결은 소분류를 고른 달부터. 새 CMA·예적금은 처음 잔액 = 시작 원금 */ if (old && old !== nm) d.holdings.forEach(h => { if (h.account === old) h.account = nm; }); if (!d.accts.includes(a)) d.accts.push(a); });
       if (!ds.editAcct) UI.hAcct = a.id; render();
     }
@@ -2612,7 +2612,6 @@ document.addEventListener('click', async e => {
       const x = d.accts.find(y => y.id === aid), keep = x.flows.filter(f => !f.date.startsWith(m));
       if (r.amt) keep.push({ id: mans[0]?.id || uid(), date: mans[0]?.date || (m === thisMonth() ? todayStr() : `${m}-${pad(daysIn(m))}`), amount: r.amt, memo: r.memo.trim() });
       x.flows = keep;
-      if (isCashKind(x) && x.cash) x.cash += (r.amt || 0) - man; // CMA·예적금: 넣고 뺀 돈은 잔액에도 같이(수익은 그대로)
     });
     toast(r.amt ? `${mLabel(m)} ${a.name}에 ${won(r.amt)} 기록했어요` : `${mLabel(m)} 직접 기록을 지웠어요`);
   }
