@@ -2603,10 +2603,9 @@ document.addEventListener('click', async e => {
     const [aid, m] = ds.mcell.split('|'), a = D.accts.find(x => x.id === aid); if (!a) return;
     const inM = acctFlows(a).filter(f => f.date.startsWith(m)), led = inM.filter(f => f.src === 'ledger').reduce((x, f) => x + f.amount, 0), mans = a.flows.filter(f => f.date.startsWith(m)), man = mans.reduce((x, f) => x + f.amount, 0);
     const r = await dialog({ title: `✍️ ${a.name} · ${mLabel(m)} 납입`, ok: '저장',
-      text: `${led ? `📒 가계부에서 자동으로 ${won(led)}이 들어왔어요. 아래에는 그 밖에 넣은 돈만 적으세요. ` : a.link ? '이 달은 가계부에서 들어온 돈이 없어요. ' : ''}${mans.length > 1 ? `직접 기록 ${mans.length}건(합계 ${won(man)})은 저장하면 한 건으로 합쳐져요. ` : ''}0이나 빈칸으로 저장하면 이 달 직접 기록을 지워요.`,
-      fields: [{ id: 'amt', label: '직접 넣은 돈 (원)', type: 'number', value: man ? Math.abs(man) : '' }, { id: 'out', label: '뺀 돈 (출금)', type: 'checkbox', value: man < 0 }, { id: 'memo', label: '메모 (예: 회사 적립)', value: mans.map(f => f.memo).filter(Boolean)[0] || (a.kind === 'dc' ? '회사 적립' : '') }] });
+      text: `${led ? `📒 가계부에서 자동으로 ${won(led)}이 들어왔어요. 아래에는 그 밖에 넣은 돈만 적으세요. ` : a.link ? '이 달은 가계부에서 들어온 돈이 없어요. ' : ''}${mans.length > 1 ? `직접 기록 ${mans.length}건(합계 ${won(man)})은 저장하면 한 건으로 합쳐져요. ` : ''}0이나 빈칸으로 저장하면 이 달 직접 기록을 지워요. 뺀 돈은 음수로 적어요.`,
+      fields: [{ id: 'amt', label: '직접 넣은 돈 (원)', type: 'number', value: man || '' }, { id: 'memo', label: '메모 (예: 회사 적립)', value: mans.map(f => f.memo).filter(Boolean)[0] || (a.kind === 'dc' ? '회사 적립' : '') }] });
     if (!r) return;
-    r.amt = (r.out ? -1 : 1) * Math.abs(r.amt || 0);
     commit(d => {
       const x = d.accts.find(y => y.id === aid), keep = x.flows.filter(f => !f.date.startsWith(m));
       if (r.amt) keep.push({ id: mans[0]?.id || uid(), date: mans[0]?.date || (m === thisMonth() ? todayStr() : `${m}-${pad(daysIn(m))}`), amount: r.amt, memo: r.memo.trim() });
