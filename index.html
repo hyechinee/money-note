@@ -2612,6 +2612,7 @@ document.addEventListener('click', async e => {
       const x = d.accts.find(y => y.id === aid), keep = x.flows.filter(f => !f.date.startsWith(m));
       if (r.amt) keep.push({ id: mans[0]?.id || uid(), date: mans[0]?.date || (m === thisMonth() ? todayStr() : `${m}-${pad(daysIn(m))}`), amount: r.amt, memo: r.memo.trim() });
       x.flows = keep;
+      if (isCashKind(x) && x.cash) x.cash += (r.amt || 0) - man; // CMA·예적금: 넣고 뺀 돈은 잔액에도 같이(수익은 그대로)
     });
     toast(r.amt ? `${mLabel(m)} ${a.name}에 ${won(r.amt)} 기록했어요` : `${mLabel(m)} 직접 기록을 지웠어요`);
   }
